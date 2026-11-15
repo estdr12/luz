@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creador de Invitaciones</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --color-primario: #9e6b55;
+            --color-secundario: #faf6f2;
+            --color-superficie: #ffffff;
+            --color-texto: #2a2421;
+            --color-texto-suave: #6e635d;
+            --color-borde: rgba(158, 107, 85, 0.22);
+        }
+
+        body {
+            background-color: var(--color-secundario);
+            color: var(--color-texto);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .font-serif-editorial {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .font-caligrafia {
+            font-family: 'Great Vibes', cursive;
+            color: var(--color-primario);
+        }
+
+        .border-elegante {
+            border-color: var(--color-borde);
+        }
+
+        .input-estilo {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: rgba(250, 246, 242, 0.6);
+            border: 1px solid var(--color-borde);
+            font-size: 0.8125rem;
+            color: var(--color-texto);
+            transition: all 0.3s ease;
+        }
+
+        .input-estilo:focus {
+            outline: none;
+            border-color: var(--color-primario);
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+<body class="antialiased py-12 px-4 selection:bg-[#9e6b55] selection:text-white">
+
+    <main class="max-w-xl mx-auto bg-[var(--color-superficie)] shadow-[0_20px_60px_-15px_rgba(42,36,33,0.08)] border border-elegante p-8 sm:p-12 relative">
+        
+        <!-- Marco interior fino estilo revista -->
+        <div class="absolute inset-4 border border-elegante pointer-events-none"></div>
+
+        <!-- Encabezado -->
+        <header class="text-center space-y-3 mb-10 pt-4">
+            <span class="uppercase tracking-[0.35em] text-[10px] font-semibold text-[var(--color-texto-suave)]">Panel de Creación</span>
+            <h1 class="font-caligrafia text-6xl">Luz Invitaciones</h1>
+            <p class="font-serif-editorial italic text-lg text-[var(--color-texto-suave)]">Diseña tu invitación digital en segundos</p>
+        </header>
+
+        <form id="form-creador" onsubmit="generarEnlace(event)" class="space-y-8">
+            
+            <!-- SECCIÓN 1: Datos Principales -->
+            <div class="space-y-4">
+                <div class="border-b border-elegante pb-2">
+                    <h2 class="font-serif-editorial text-xl font-semibold text-primario">1. Información del Evento</h2>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Nombre Quinceañera</label>
+                        <input type="text" id="in-nombre" required placeholder="Ej. Valeria" class="input-estilo">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Fecha y Hora</label>
+                        <input type="datetime-local" id="in-fecha" required class="input-estilo">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Frase de Bienvenida</label>
+                    <textarea id="in-frase" rows="2" class="input-estilo">Hay momentos en la vida que imaginamos, soñamos y esperamos. Uno de esos momentos ha llegado.</textarea>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 2: Padres -->
+            <div class="space-y-4">
+                <div class="border-b border-elegante pb-2">
+                    <h2 class="font-serif-editorial text-xl font-semibold text-primario">2. Padres</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Nombre del Papá</label>
+                        <input type="text" id="in-padre" required placeholder="Sr. Roberto Gómez" class="input-estilo">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Nombre de la Mamá</label>
+                        <input type="text" id="in-madre" required placeholder="Sra. Elena Ruiz" class="input-estilo">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 3: Ubicaciones -->
+            <div class="space-y-4">
+                <div class="border-b border-elegante pb-2">
+                    <h2 class="font-serif-editorial text-xl font-semibold text-primario">3. Lugares y Ceremonia</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Ceremonia Religiosa</label>
+                        <input type="text" id="in-ceremonia" required placeholder="Parroquia del Sagrado Corazón" class="input-estilo">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Recepción</label>
+                        <input type="text" id="in-recepcion" required placeholder="Hacienda Los Arcos" class="input-estilo">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN 4: Regalos y Personalización -->
+            <div class="space-y-4">
+                <div class="border-b border-elegante pb-2">
+                    <h2 class="font-serif-editorial text-xl font-semibold text-primario">4. Regalos &amp; Estilo</h2>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">CLABE Interbancaria</label>
+                        <input type="text" id="in-clabe" placeholder="0121 8001 5482 9301 44" class="input-estilo font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Color Temático</label>
+                        <input type="color" id="in-color" value="#9e6b55" class="w-full h-[38px] p-1 bg-[var(--color-secundario)] border border-elegante cursor-pointer">
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-4 bg-[#9e6b55] text-white text-[11px] uppercase tracking-[0.25em] font-medium hover:opacity-90 transition-opacity">
+                Generar Enlace de Invitación
+            </button>
+        </form>
+
+        <!-- Caja de Resultado (Oculta al inicio) -->
+        <div id="caja-resultado" class="hidden mt-8 p-6 bg-[var(--color-secundario)] border border-elegante space-y-4 text-center">
+            <div class="space-y-1">
+                <span class="text-[9px] uppercase tracking-[0.3em] text-[#9e6b55] font-semibold">¡Listo para enviar!</span>
+                <h3 class="font-serif-editorial text-2xl">Tu invitación ha sido creada</h3>
+            </div>
+            
+            <input type="text" id="url-generada" readonly class="w-full px-4 py-3 bg-white border border-elegante text-xs font-mono text-[var(--color-texto-suave)] text-center">
+            
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button onclick="copiarLink()" class="flex-1 py-3 bg-[#9e6b55] text-white text-[10px] uppercase tracking-[0.2em] font-medium hover:opacity-90 transition-opacity">
+                    Copiar Enlace
+                </button>
+                <a id="btn-abrir" href="#" target="_blank" class="flex-1 py-3 border border-[#9e6b55] text-[#9e6b55] text-[10px] uppercase tracking-[0.2em] font-medium hover:bg-[#9e6b55] hover:text-white transition-colors flex items-center justify-center">
+                    Ver Invitación
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        function generarEnlace(e) {
+            e.preventDefault();
+
+            // Formatear fecha legible para el Hero (Ej: 15 . Mayo . 2027)
+            const fechaRaw = new Date(document.getElementById('in-fecha').value);
+            const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            const fechaHero = `${fechaRaw.getDate()} . ${meses[fechaRaw.getMonth()]} . ${fechaRaw.getFullYear()}`;
+
+            // Crear objeto con los datos del formulario
+            const datosPersonalizados = {
+                nombre: document.getElementById('in-nombre').value,
+                fechaISO: document.getElementById('in-fecha').value,
+                fechaTextoHero: fechaHero,
+                frase: `"${document.getElementById('in-frase').value}"`,
+                padres: {
+                    padre: document.getElementById('in-padre').value,
+                    madre: document.getElementById('in-madre').value
+                },
+                ceremonia: {
+                    lugar: document.getElementById('in-ceremonia').value,
+                    hora: "18:00 Horas",
+                    mapaUrl: "https://maps.google.com/?q=" + encodeURIComponent(document.getElementById('in-ceremonia').value)
+                },
+                recepcion: {
+                    lugar: document.getElementById('in-recepcion').value,
+                    hora: "20:00 Horas",
+                    mapaUrl: "https://maps.google.com/?q=" + encodeURIComponent(document.getElementById('in-recepcion').value)
+                },
+                regalos: {
+                    clabe: document.getElementById('in-clabe').value || "0121 8001 5482 9301 44"
+                },
+                tema: {
+                    colorPrimario: document.getElementById('in-color').value,
+                    colorSecundario: "#faf6f2"
+                }
+            };
+
+            // Codificar a Base64 con soporte de acentos
+            const jsonString = JSON.stringify(datosPersonalizados);
+            const base64Data = btoa(unescape(encodeURIComponent(jsonString)));
+
+            // Construir URL limpia apuntando al index.html
+            const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/'));
+            const linkFinal = `${baseUrl}/index.html?data=${encodeURIComponent(base64Data)}`;
+
+            document.getElementById('url-generada').value = linkFinal;
+            document.getElementById('btn-abrir').href = linkFinal;
+            
+            const cajaResultado = document.getElementById('caja-resultado');
+            cajaResultado.classList.remove('hidden');
+            cajaResultado.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copiarLink() {
+            const input = document.getElementById('url-generada');
+            input.select();
+            navigator.clipboard.writeText(input.value);
+            alert("¡Enlace copiado al portapapeles!");
+        }
+    </script>
+</body>
+</html>

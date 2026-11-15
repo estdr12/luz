@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis XV Años</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* VARIABLES DE DISEÑO DINÁMICAS (Listas para conectar a Firebase/Supabase) */
+        :root {
+            --color-primario: #9e6b55;      /* Bronce / Terracota suave */
+            --color-secundario: #faf6f2;    /* Marfil cálido */
+            --color-superficie: #ffffff;    /* Blanco puro para tarjetas */
+            --color-texto: #2a2421;         /* Carbón cálido */
+            --color-texto-suave: #5e5d6e;   /* Topo elegante */
+            --color-borde: rgba(158, 107, 85, 0.22);
+        }
+
+        body {
+            background-color: var(--color-secundario);
+            color: var(--color-texto);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-serif-editorial {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .font-caligrafia {
+            font-family: 'Great Vibes', cursive;
+            color: var(--color-primario);
+        }
+
+        .text-primario { color: var(--color-primario); }
+        .bg-primario { background-color: var(--color-primario); }
+        .border-elegante { border-color: var(--color-borde); }
+
+        /* Animaciones de entrada al hacer scroll */
+        .revelar {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .revelar.activo {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Efecto zoom lento en portada */
+        @keyframes zoomLento {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.08); }
+        }
+        .animate-hero-bg {
+            animation: zoomLento 18s ease-in-out infinite alternate;
+        }
+
+        /* Botón flotante de música con onda sutil */
+        @keyframes pulsoSuave {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(158, 107, 85, 0.35); }
+            50% { box-shadow: 0 0 0 10px rgba(158, 107, 85, 0); }
+        }
+        .pulso-musica {
+            animation: pulsoSuave 2.5s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-[#9e6b55] selection:text-white">
+
+    <!-- BOTÓN FLOTANTE DE MÚSICA (Web Audio API Melodía Ambiental) -->
+    <button id="btn-musica" onclick="alternarMusica()" aria-label="Controlar música"
+        class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-white/90 backdrop-blur-md border border-elegante shadow-lg flex items-center justify-center text-primario hover:scale-105 transition-transform">
+        <svg id="icono-play" class="w-5 h-5 ml-0.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" />
+        </svg>
+        <svg id="icono-pause" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5" />
+        </svg>
+    </button>
+
+    <!-- CONTENEDOR PRINCIPAL CENTRADO TIPO REVISTA DIGITAL -->
+    <main class="max-w-lg mx-auto bg-[var(--color-superficie)] shadow-[0_20px_60px_-15px_rgba(42,36,33,0.08)] min-h-screen relative">
+
+        <!-- 1. PORTADA EDITORIAL (HERO) -->
+        <section class="relative h-[92vh] min-h-[600px] flex flex-col justify-between items-center text-center overflow-hidden p-8">
+            <div class="absolute inset-0 z-0 overflow-hidden">
+                <img id="render-foto-portada" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85" 
+                     alt="Portada XV Años" class="w-full h-full object-cover animate-hero-bg opacity-35">
+                <div class="absolute inset-0 bg-gradient-to-b from-[#faf6f2]/80 via-[#faf6f2]/40 to-[var(--color-superficie)]"></div>
+            </div>
+
+            <!-- Marco interior fino -->
+            <div class="absolute inset-5 border border-elegante pointer-events-none z-10"></div>
+
+            <!-- Encabezado superior -->
+            <div class="relative z-20 pt-8 space-y-2 revelar activo">
+                <span class="uppercase tracking-[0.35em] text-[10px] font-semibold text-[var(--color-texto-suave)]">Celebración de</span>
+                <p class="font-serif-editorial italic text-xl text-primario">Mis Quince Años</p>
+            </div>
+
+            <!-- Nombre Principal -->
+            <div class="relative z-20 my-auto space-y-4 revelar activo">
+                <h1 id="render-nombre" class="font-caligrafia text-7xl sm:text-8xl leading-none drop-shadow-sm">Valeria</h1>
+                <div class="flex items-center justify-center gap-3">
+                    <span class="h-[1px] w-10 bg-primario/40"></span>
+                    <p id="render-fecha-hero" class="font-serif-editorial uppercase tracking-[0.25em] text-sm font-semibold">15 . Mayo . 2027</p>
+                    <span class="h-[1px] w-10 bg-primario/40"></span>
+                </div>
+            </div>
+
+            <!-- Indicador de deslizamiento -->
+            <div class="relative z-20 pb-4 flex flex-col items-center gap-2 opacity-60">
+                <span class="text-[9px] uppercase tracking-[0.3em]">Desliza</span>
+                <svg class="w-4 h-4 animate-bounce text-primario" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+            </div>
+        </section>
+
+        <!-- 2. MENSAJE Y PADRES (FONDO BLANCO) -->
+        <section class="px-8 py-14 text-center space-y-8 revelar">
+            <div class="max-w-xs mx-auto space-y-4">
+                <svg class="w-6 h-6 mx-auto text-primario opacity-70" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                </svg>
+                <p id="render-frase" class="font-serif-editorial italic text-xl leading-relaxed text-[var(--color-texto-suave)]">
+                    "Hay momentos en la vida que imaginamos, soñamos y esperamos. Uno de esos momentos ha llegado."
+                </p>
+            </div>
+
+            <div class="pt-4 space-y-4">
+                <p class="uppercase tracking-[0.25em] text-[10px] font-semibold text-primario">Con la bendición de mis padres</p>
+                <div class="font-serif-editorial text-2xl space-y-1">
+                    <p id="render-padre">Sr. Roberto Gómez</p>
+                    <p class="text-sm italic text-primario">&amp;</p>
+                    <p id="render-madre">Sra. Elena Ruiz</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. CUENTA REGRESIVA MINIMALISTA (FONDO MARFIL) -->
+        <section class="px-8 py-12 bg-[var(--color-secundario)] border-y border-elegante text-center space-y-6 revelar">
+            <p class="uppercase tracking-[0.3em] text-[10px] font-semibold text-[var(--color-texto-suave)]">Cuenta Regresiva</p>
+            
+            <div class="grid grid-cols-4 gap-3 max-w-sm mx-auto">
+                <div class="py-4 px-2 bg-white border border-elegante">
+                    <span id="cd-dias" class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-primario block">00</span>
+                    <span class="text-[9px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mt-1 block">Días</span>
+                </div>
+                <div class="py-4 px-2 bg-white border border-elegante">
+                    <span id="cd-horas" class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-primario block">00</span>
+                    <span class="text-[9px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mt-1 block">Horas</span>
+                </div>
+                <div class="py-4 px-2 bg-white border border-elegante">
+                    <span id="cd-minutos" class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-primario block">00</span>
+                    <span class="text-[9px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mt-1 block">Min</span>
+                </div>
+                <div class="py-4 px-2 bg-white border border-elegante">
+                    <span id="cd-segundos" class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-primario block">00</span>
+                    <span class="text-[9px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mt-1 block">Seg</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. DÓNDE Y CUÁNDO (FONDO BLANCO) -->
+        <section class="px-8 py-16 space-y-10 revelar">
+            <div class="text-center space-y-2">
+                <span class="uppercase tracking-[0.3em] text-[10px] font-semibold text-primario">Ubicaciones</span>
+                <h2 class="font-serif-editorial text-3xl">Ceremonia &amp; Recepción</h2>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Tarjeta Ceremonia -->
+                <div class="p-8 border border-elegante text-center space-y-4 bg-[var(--color-secundario)]/40">
+                    <svg class="w-8 h-8 mx-auto text-primario" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m-1.5-1.5h3M6 21V10.5a6 6 0 1112 0V21M3 21h18M9 21v-5a3 3 0 016 0v5" />
+                    </svg>
+                    <div class="space-y-1">
+                        <h3 class="font-serif-editorial text-2xl">Ceremonia Religiosa</h3>
+                        <p id="render-ceremonia-lugar" class="text-sm font-medium">Parroquia del Sagrado Corazón</p>
+                        <p id="render-ceremonia-hora" class="text-xs text-[var(--color-texto-suave)] tracking-wider uppercase">18:00 Horas</p>
+                    </div>
+                    <div class="pt-2">
+                        <a id="render-ceremonia-mapa" href="https://maps.google.com" target="_blank"
+                           class="inline-flex items-center gap-2 px-6 py-2.5 border border-primario text-primario text-[11px] uppercase tracking-[0.2em] hover:bg-primario hover:text-white transition-colors duration-300">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                            </svg>
+                            Ver Mapa
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Tarjeta Recepción -->
+                <div class="p-8 border border-elegante text-center space-y-4 bg-[var(--color-secundario)]/40">
+                    <svg class="w-8 h-8 mx-auto text-primario" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 3h8l-1 7a3 3 0 01-6 0L8 3zm4 10v8m-3 0h6" />
+                    </svg>
+                    <div class="space-y-1">
+                        <h3 class="font-serif-editorial text-2xl">Recepción</h3>
+                        <p id="render-recepcion-lugar" class="text-sm font-medium">Hacienda Los Arcos</p>
+                        <p id="render-recepcion-hora" class="text-xs text-[var(--color-texto-suave)] tracking-wider uppercase">20:00 Horas</p>
+                    </div>
+                    <div class="pt-2">
+                        <a id="render-recepcion-mapa" href="https://maps.google.com" target="_blank"
+                           class="inline-flex items-center gap-2 px-6 py-2.5 border border-primario text-primario text-[11px] uppercase tracking-[0.2em] hover:bg-primario hover:text-white transition-colors duration-300">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                            </svg>
+                            Ver Mapa
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ITINERARIO EN LÍNEA DE TIEMPO VERTICAL (FONDO MARFIL) -->
+        <section class="px-8 py-14 bg-[var(--color-secundario)] border-y border-elegante space-y-10 revelar">
+            <div class="text-center space-y-2">
+                <span class="uppercase tracking-[0.3em] text-[10px] font-semibold text-primario">Programa</span>
+                <h2 class="font-serif-editorial text-3xl">Itinerario</h2>
+            </div>
+
+            <div id="render-itinerario" class="relative max-w-xs mx-auto pl-8 border-l border-primario/30 space-y-8">
+                <!-- Se llena dinámicamente desde JS -->
+            </div>
+        </section>
+
+        <!-- 6. CÓDIGO DE VESTIMENTA (SECCIÓN INDEPENDIENTE SOBRE FONDO BLANCO) -->
+        <section class="px-8 py-16 bg-[var(--color-superficie)] text-center revelar">
+            <div class="max-w-xs mx-auto space-y-4">
+                <svg class="w-8 h-8 mx-auto text-primario" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6a2 2 0 10-2-2m2 2l8 5.5a1 1 0 01-.57 1.82H4.57A1 1 0 014 11.5L12 6z" />
+                </svg>
+                <div class="space-y-1">
+                    <span class="uppercase tracking-[0.3em] text-[10px] font-semibold text-primario">Etiqueta</span>
+                    <h3 class="font-serif-editorial text-3xl">Código de Vestimenta</h3>
+                </div>
+                <p id="render-dresscode" class="text-xs uppercase tracking-[0.2em] font-semibold text-primario pt-1">Formal / Etiqueta</p>
+                <p id="render-dresscode-nota" class="text-xs text-[var(--color-texto-suave)] leading-relaxed">
+                    Reservamos el color blanco y tonos beige exclusivamente para la quinceañera.
+                </p>
+            </div>
+        </section>
+
+        <!-- 7. SUGERENCIA DE REGALO (SECCIÓN INDEPENDIENTE SOBRE FONDO MARFIL CON BORDES DEFINIDOS) -->
+        <section class="px-8 py-16 bg-[var(--color-secundario)] border-y border-elegante text-center revelar">
+            <div class="max-w-xs mx-auto space-y-4">
+                <svg class="w-8 h-8 mx-auto text-primario" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                </svg>
+                <div class="space-y-1">
+                    <span class="uppercase tracking-[0.3em] text-[10px] font-semibold text-primario">Obsequios</span>
+                    <h3 class="font-serif-editorial text-3xl">Sugerencia de Regalo</h3>
+                </div>
+                <p class="text-xs text-[var(--color-texto-suave)] leading-relaxed">
+                    Tu presencia es mi mayor alegría. Si deseas tener un detalle conmigo, contaremos con lluvia de sobres o transferencia.
+                </p>
+                <div class="p-5 bg-white border border-elegante space-y-2 shadow-sm">
+                    <p class="text-[10px] uppercase tracking-widest text-[var(--color-texto-suave)]">CLABE Interbancaria</p>
+                    <p id="render-clabe" class="text-xs font-mono font-semibold tracking-wider">0121 8001 5482 9301 44</p>
+                    <button onclick="copiarClabe()" id="btn-copiar"
+                        class="text-[10px] uppercase tracking-[0.2em] text-primario font-semibold hover:underline pt-1">
+                        Copiar Número
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. CONFIRMACIÓN DE ASISTENCIA (RSVP) Y PASE QR (FONDO BLANCO) -->
+        <section class="px-8 py-16 space-y-8 revelar">
+            <div class="text-center space-y-2">
+                <span class="uppercase tracking-[0.3em] text-[10px] font-semibold text-primario">Asistencia</span>
+                <h2 class="font-serif-editorial text-3xl">Confirma tu Lugar</h2>
+                <p class="text-xs text-[var(--color-texto-suave)]">Favor de confirmar antes del 1 de Mayo</p>
+            </div>
+
+            <!-- Formulario RSVP -->
+            <form id="form-rsvp" onsubmit="procesarConfirmacion(event)" class="space-y-4 max-w-sm mx-auto">
+                <div>
+                    <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Nombre Completo</label>
+                    <input type="text" id="rsvp-nombre" required placeholder="Ingresa tu nombre y apellido"
+                        class="w-full px-4 py-3 bg-[var(--color-secundario)]/60 border border-elegante text-xs focus:outline-none focus:border-primario transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Número de Pases</label>
+                    <select id="rsvp-pases" class="w-full px-4 py-3 bg-[var(--color-secundario)]/60 border border-elegante text-xs focus:outline-none focus:border-primario">
+                        <option value="1">1 Pase Personal</option>
+                        <option value="2" selected>2 Pases</option>
+                        <option value="3">3 Pases</option>
+                        <option value="4">4 Pases</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] uppercase tracking-[0.2em] text-[var(--color-texto-suave)] mb-1.5">Mensaje para la Quinceañera (Opcional)</label>
+                    <textarea id="rsvp-mensaje" rows="2" placeholder="Escribe tus buenos deseos..."
+                        class="w-full px-4 py-3 bg-[var(--color-secundario)]/60 border border-elegante text-xs focus:outline-none focus:border-primario"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-primario text-white text-[11px] uppercase tracking-[0.25em] font-medium hover:opacity-90 transition-opacity">
+                    Confirmar y Obtener Pase
+                </button>
+            </form>
+
+            <!-- Pase Digital con QR (Oculto hasta confirmar) -->
+            <div id="pase-digital" class="hidden max-w-xs mx-auto border border-primario p-6 text-center space-y-5 bg-[var(--color-secundario)]/50">
+                <div class="space-y-1">
+                    <span class="text-[9px] uppercase tracking-[0.3em] text-primario font-semibold">Pase de Acceso Oficial</span>
+                    <h3 id="pase-evento-titulo" class="font-serif-editorial text-2xl">XV Años de Valeria</h3>
+                </div>
+
+                <div class="bg-white p-4 inline-block border border-elegante">
+                    <div id="qrcode"></div>
+                </div>
+
+                <div class="space-y-1 border-t border-elegante pt-4">
+                    <p id="pase-invitado" class="font-serif-editorial text-xl font-semibold"></p>
+                    <p id="pase-cantidad" class="text-[11px] uppercase tracking-[0.2em] text-primario"></p>
+                    <p id="pase-codigo" class="text-[10px] font-mono text-[var(--color-texto-suave)] pt-1"></p>
+                </div>
+            </div>
+        </section>
+
+<!-- PIE DE PÁGINA -->
+<footer class="py-10 text-center border-t border-elegante space-y-2 bg-[var(--color-secundario)]/40">
+    <div class="flex items-center justify-center gap-2">
+        <p id="render-footer-nombre" class="font-caligrafia text-3xl">Valeria</p>
+        <span class="font-serif-editorial italic text-xl text-primario">Mis XV</span>
+    </div>
+    <p class="text-[10px] uppercase tracking-[0.25em] text-[var(--color-texto-suave)]">Te esperamos</p>
+</footer>
+
+    </main>
+
+    <script>
+        /* ==========================================================================
+           CONFIGURACIÓN DE VARIABLES DE LA INVITACIÓN
+           ========================================================================== */
+        const configuracionEvento = {
+            nombre: "María",
+            fechaISO: "2027-05-15T20:00:00",
+            fechaTextoHero: "15 . Mayo . 2027",
+            frase: "\"Hay momentos en la vida que imaginamos, soñamos y esperamos. Uno de esos momentos ha llegado.\"",
+            padres: {
+                padre: "Sr. Roberto Gómez",
+                madre: "Sra. Elena Ruiz"
+            },
+            ceremonia: {
+                lugar: "Parroquia del Sagrado Corazón",
+                hora: "18:00 Horas",
+                mapaUrl: "https://maps.google.com/?q=Hermosillo"
+            },
+            recepcion: {
+                lugar: "Hacienda Los Arcos",
+                hora: "20:00 Horas",
+                mapaUrl: "https://maps.google.com/?q=Hermosillo"
+            },
+            itinerario: [
+                { hora: "18:00", actividad: "Ceremonia Religiosa" },
+                { hora: "20:00", actividad: "Recepción y Cóctel de Bienvenida" },
+                { hora: "21:00", actividad: "Vals Principal y Brindis" },
+                { hora: "21:45", actividad: "Cena de Gala" },
+                { hora: "23:00", actividad: "Apertura de Pista" }
+            ],
+            vestimenta: {
+                tipo: "Formal / Etiqueta",
+                nota: "Reservamos el color blanco y tonos beige exclusivamente para la quinceañera."
+            },
+            regalos: {
+                clabe: "0121 8001 5482 9301 44"
+            },
+            tema: {
+                colorPrimario: "#9e6b55",
+                colorSecundario: "#faf6f2"
+            }
+        };
+
+        /* ==========================================================================
+           INYECCIÓN DE VARIABLES AL DOM
+           ========================================================================== */
+        function inicializarInvitacion(data) {
+            document.documentElement.style.setProperty('--color-primario', data.tema.colorPrimario);
+            document.documentElement.style.setProperty('--color-secundario', data.tema.colorSecundario);
+
+            document.getElementById('render-nombre').textContent = data.nombre;
+            document.getElementById('render-footer-nombre').textContent = data.nombre;
+            document.getElementById('pase-evento-titulo').textContent = `XV Años de ${data.nombre}`;
+            document.getElementById('render-fecha-hero').textContent = data.fechaTextoHero;
+            document.getElementById('render-frase').textContent = data.frase;
+
+            document.getElementById('render-padre').textContent = data.padres.padre;
+            document.getElementById('render-madre').textContent = data.padres.madre;
+
+            document.getElementById('render-ceremonia-lugar').textContent = data.ceremonia.lugar;
+            document.getElementById('render-ceremonia-hora').textContent = data.ceremonia.hora;
+            document.getElementById('render-ceremonia-mapa').href = data.ceremonia.mapaUrl;
+
+            document.getElementById('render-recepcion-lugar').textContent = data.recepcion.lugar;
+            document.getElementById('render-recepcion-hora').textContent = data.recepcion.hora;
+            document.getElementById('render-recepcion-mapa').href = data.recepcion.mapaUrl;
+
+            document.getElementById('render-dresscode').textContent = data.vestimenta.tipo;
+            document.getElementById('render-dresscode-nota').textContent = data.vestimenta.nota;
+            document.getElementById('render-clabe').textContent = data.regalos.clabe;
+
+            // Renderizar Itinerario
+            const contItinerario = document.getElementById('render-itinerario');
+            contItinerario.innerHTML = data.itinerario.map(item => `
+                <div class="relative">
+                    <span class="absolute -left-[37px] top-1 w-2.5 h-2.5 rounded-full bg-primario ring-4 ring-[var(--color-secundario)]"></span>
+                    <p class="text-[11px] font-semibold tracking-widest text-primario uppercase">${item.hora} HRS</p>
+                    <p class="font-serif-editorial text-lg mt-0.5">${item.actividad}</p>
+                </div>
+            `).join('');
+
+            iniciarCuentaRegresiva(new Date(data.fechaISO).getTime());
+        }
+
+        /* ==========================================================================
+           CUENTA REGRESIVA
+           ========================================================================== */
+        function iniciarCuentaRegresiva(fechaObjetivo) {
+            function actualizar() {
+                const ahora = new Date().getTime();
+                const diff = fechaObjetivo - ahora;
+                if (diff <= 0) return;
+
+                document.getElementById('cd-dias').textContent = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                document.getElementById('cd-horas').textContent = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                document.getElementById('cd-minutos').textContent = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                document.getElementById('cd-segundos').textContent = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+            }
+            actualizar();
+            setInterval(actualizar, 1000);
+        }
+
+        /* ==========================================================================
+           ANIMACIONES AL HACER SCROLL (INTERSECTION OBSERVER)
+           ========================================================================== */
+        const observador = new IntersectionObserver((entradas) => {
+            entradas.forEach(entrada => {
+                if (entrada.isIntersecting) {
+                    entrada.target.classList.add('activo');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.revelar').forEach(el => observador.observe(el));
+
+        /* ==========================================================================
+           COPIAR CLABE BANCARIA
+           ========================================================================== */
+        function copiarClabe() {
+            const clabe = configuracionEvento.regalos.clabe.replace(/\s+/g, '');
+            navigator.clipboard.writeText(clabe);
+            const btn = document.getElementById('btn-copiar');
+            btn.textContent = "Número Copiado";
+            setTimeout(() => btn.textContent = "Copiar Número", 2500);
+        }
+
+        /* ==========================================================================
+           CONFIRMACIÓN RSVP Y GENERACIÓN DE PASE QR
+           ========================================================================== */
+        function procesarConfirmacion(e) {
+            e.preventDefault();
+            const nombre = document.getElementById('rsvp-nombre').value.trim();
+            const pases = document.getElementById('rsvp-pases').value;
+            const codigoUnico = 'XV-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+
+            document.getElementById('form-rsvp').classList.add('hidden');
+            document.getElementById('pase-digital').classList.remove('hidden');
+
+            document.getElementById('pase-invitado').textContent = nombre;
+            document.getElementById('pase-cantidad').textContent = `${pases} ${pases === '1' ? 'Pase Asignado' : 'Pases Asignados'}`;
+            document.getElementById('pase-codigo').textContent = `FOLIO: ${codigoUnico}`;
+
+            const contenedorQR = document.getElementById('qrcode');
+            contenedorQR.innerHTML = "";
+            new QRCode(contenedorQR, {
+                text: `https://tudominio.com/validar?folio=${codigoUnico}&invitado=${encodeURIComponent(nombre)}&pases=${pases}`,
+                width: 150,
+                height: 150,
+                colorDark: "#2a2421",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        /* ==========================================================================
+           MÚSICA AMBIENTAL SUAVE (SINTETIZADOR DE PIANO SIN ARCHIVOS EXTERNOS)
+           ========================================================================== */
+        let audioCtx = null;
+        let musicaActiva = false;
+        let intervaloNotas = null;
+
+        function alternarMusica() {
+            const btn = document.getElementById('btn-musica');
+            const iconPlay = document.getElementById('icono-play');
+            const iconPause = document.getElementById('icono-pause');
+
+            if (!musicaActiva) {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                
+                musicaActiva = true;
+                btn.classList.add('pulso-musica');
+                iconPlay.classList.add('hidden');
+                iconPause.classList.remove('hidden');
+
+                const notas = [261.63, 329.63, 392.00, 493.88, 523.25, 493.88, 392.00, 329.63];
+                let indice = 0;
+
+                const tocarNota = () => {
+                    if (!musicaActiva) return;
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notas[indice % notas.length], audioCtx.currentTime);
+                    
+                    gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.04, audioCtx.currentTime + 0.15);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.8);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 1.9);
+                    indice++;
+                };
+
+                tocarNota();
+                intervaloNotas = setInterval(tocarNota, 850);
+            } else {
+                musicaActiva = false;
+                clearInterval(intervaloNotas);
+                btn.classList.remove('pulso-musica');
+                iconPlay.classList.remove('hidden');
+                iconPause.classList.add('hidden');
+            }
+        }
+    </script>
+
+    <script>
+        /* ==========================================================================
+           LECTURA DE DATOS DESDE LA URL (CREADOR DE INVITACIONES)
+           ========================================================================== */
+        const urlParams = new URLSearchParams(window.location.search);
+        const dataParam = urlParams.get('data');
+
+        if (dataParam) {
+            try {
+                // Decodificar Base64 de forma segura con soporte para acentos y caracteres especiales
+                const jsonDecodificado = decodeURIComponent(escape(atob(dataParam)));
+                const datosPersonalizados = JSON.parse(jsonDecodificado);
+
+                // Fusionar los datos personalizados sobre la configuración por defecto
+                // (Esto asegura que si algún campo faltaba, tome el valor base sin romper nada)
+                Object.assign(configuracionEvento, datosPersonalizados);
+            } catch (error) {
+                console.error("Error al decodificar los datos de la invitación:", error);
+            }
+        }
+
+        // Arrancar plantilla con los datos finales (ya sean los de María o los personalizados)
+        inicializarInvitacion(configuracionEvento);
+    </script>
+
+</body>
+</html>
