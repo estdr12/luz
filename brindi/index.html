@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crea tu invitación de XV años rápido, gratis y fácil</title>
+<meta name="description" content="Escribe los datos de tu fiesta y obtén una invitación digital de XV años lista para compartir.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--bg:#f8f4ef;--ink:#2a2125;--mut:#6e6468;--acc:#a85a69;--rose:#f7e6e9;--sage:#edf1ea;--sand:#f1e8df;--line:#e6ddd4;
+--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.btn{display:inline-block;border:0;cursor:pointer;background:var(--acc);color:#fff;border-radius:99px;padding:14px 26px;font:600 16px var(--sans);text-decoration:none;white-space:nowrap}
+
+/* navegación */
+/* barra fija con efecto blur */
+.navwrap{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;padding:16px 16px 0}
+nav{display:flex;align-items:center;justify-content:space-between;max-width:1120px;margin:0 auto;padding:10px 12px 10px 28px;border-radius:99px;
+background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.75);box-shadow:0 6px 24px rgba(60,40,30,.07);
+-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.logo{font-family:var(--serif);font-style:italic;font-size:28px;line-height:1.2;color:var(--acc)}
+.login{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:99px;padding:10px 22px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.login:hover{background:#fff}
+
+/* portada */
+.hero .wrap{display:grid;grid-template-columns:1.08fr .92fr;gap:30px;align-items:center;padding-top:56px;padding-bottom:70px}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6.2vw,72px);line-height:1.06;letter-spacing:-.01em;margin:0 0 22px}
+h1 em{color:var(--acc)}
+.lead{color:var(--mut);font-size:19px;max-width:520px;margin:0 0 30px}
+.pill{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:8px 8px 8px 26px;max-width:520px;box-shadow:0 8px 30px rgba(60,40,30,.09)}
+.pill input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 17px var(--sans);color:var(--ink)}
+.pill input::placeholder{color:#a79da0}
+@media(max-width:560px){.pill{flex-direction:column;align-items:stretch;border-radius:32px;padding:10px}.pill input{background:var(--sand);border-radius:99px;padding:15px 24px}}
+
+/* celular */
+.vis{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:520px}
+.arch{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:84%;height:96%;background:#f1d6dc;border-radius:260px 260px 28px 28px}
+.dot{position:absolute;right:0;top:10%;width:110px;height:110px;border-radius:50%;background:#f7cfc0}
+.phone{position:relative;z-index:2;width:250px;height:490px;display:flex;flex-direction:column;border:9px solid #1f1a1c;border-radius:40px;background:var(--bg);overflow:hidden;transform:rotate(5deg);box-shadow:0 26px 60px rgba(60,30,40,.28);margin-bottom:-60px}
+.p-top{text-align:center;padding:46px 14px 30px;background:linear-gradient(160deg,#e3b4bc,#fff)}
+.p-top small{display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase}
+.p-name{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1.1;color:var(--acc);margin:6px 0}
+.p-body{text-align:center;padding:22px 18px;font-size:13px;color:var(--mut)}
+.p-body b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink);margin-bottom:6px}
+.p-cd{display:flex;justify-content:center;gap:6px;margin-top:16px}
+.p-cd i{font-style:normal;background:#fff;border:1px solid var(--line);border-radius:10px;width:50px;padding:5px 0;font-size:10px}
+.p-cd i b{display:block;font-size:17px;margin:0;color:var(--acc);font-family:var(--sans);font-weight:600}
+.p-fam{flex:1;background:var(--sand);text-align:center;padding:20px 16px;font-size:12px;color:var(--mut)}
+.p-fam b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink);margin-bottom:6px}
+.p-fam span{display:block;font-weight:600;color:var(--ink);margin-top:6px}
+.float{position:absolute;z-index:3;left:0;top:70px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:12px 18px 12px 12px;box-shadow:0 12px 34px rgba(60,40,30,.13);font-size:14px;line-height:1.3}
+.float .ck{width:38px;height:38px;border-radius:50%;background:var(--sage);display:flex;align-items:center;justify-content:center;color:#4c6a52}
+.float b{display:block;font-size:15px}.float span{color:var(--mut)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-top:36px}.vis{min-height:500px}.float{left:4%}}
+
+/* secciones */
+.sec{padding:70px 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4.5vw,48px);line-height:1.1;margin:0}
+.sub{color:var(--mut);margin:10px 0 0;max-width:520px}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.c{background:#fff;border-radius:28px;padding:34px;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.c.wide{grid-column:span 4;flex-direction:row;align-items:center;gap:20px}
+.c.m{grid-column:span 2}
+.c.tint{background:var(--rose)}.c.sage{background:var(--sage)}.c.sand{background:var(--sand)}
+.ic{width:52px;height:52px;border-radius:16px;background:#f3ecf0;color:var(--acc);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.c.tint .ic,.c.sage .ic,.c.sand .ic{background:#fff}
+.ic svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+h3{font-size:21px;font-weight:600;margin:0 0 4px;line-height:1.25}
+.c p{margin:0;color:var(--mut);font-size:16px}
+.txt{flex:1}
+.minis{display:flex;justify-content:center;align-items:center;flex:1;height:190px;min-width:0}
+.mini{flex:none;width:112px;height:150px;border-radius:16px;padding:16px 8px;text-align:center;color:#fff;font-size:9px;letter-spacing:.25em;text-transform:uppercase;box-shadow:0 12px 26px rgba(40,30,30,.18)}
+.mini + .mini{margin-left:-26px}
+.mini i{display:block;font-family:var(--serif);font-size:22px;letter-spacing:0;text-transform:none;margin-top:10px}
+.mini.a{background:linear-gradient(160deg,#4a3a40,#1f1a1c);transform:translateY(10px) rotate(-8deg)}
+.mini.b{background:linear-gradient(160deg,#d9a1ab,#a85a69);transform:translateY(-8px);z-index:2}
+.mini.c3{background:linear-gradient(160deg,#8ea58f,#56705c);transform:translateY(10px) rotate(8deg)}
+.rsvp{background:#fff;border-radius:18px;padding:16px;margin-top:16px}
+.rsvp b{display:block;font-size:15px;margin-bottom:10px}
+.rsvp span{display:inline-block;font-size:14px;font-weight:500;border-radius:99px;padding:8px 14px;border:1px solid var(--line);margin:0 4px 4px 0}
+.rsvp span svg{width:14px;height:14px;vertical-align:-2px;margin-left:4px;stroke:#3f8f5b;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.rsvp span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+@media(max-width:1000px){.c.wide{flex-direction:column;align-items:flex-start}.minis{flex:none;width:100%}}
+@media(max-width:860px){.bento{grid-template-columns:1fr}.c.wide,.c.m{grid-column:auto}}
+
+/* pasos */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+.step{padding:30px 28px 10px 0}
+.step + .step{border-left:1px solid var(--line);padding-left:28px}
+.step em{font-family:var(--serif);font-size:54px;line-height:1;color:var(--acc)}
+.step h3{margin-top:14px}
+.step p{color:var(--mut);margin:0;font-size:16px}
+@media(max-width:860px){.steps{grid-template-columns:1fr}.step + .step{border-left:0;border-top:1px solid var(--line);padding-left:0}.step{padding-right:0}}
+
+/* cierre */
+.cta{background:var(--rose);border-radius:36px;text-align:center;padding:70px 24px;margin-bottom:60px}
+.cta p{color:var(--mut);margin:12px auto 28px;max-width:460px}
+footer{padding:0 0 40px;text-align:center;font-size:15px;color:var(--mut)}
+</style>
+</head>
+<body>
+
+<div class="navwrap">
+  <nav>
+    <span class="logo">Brindi</span>
+    <!-- Por ahora no hace nada; luego se enlazará al inicio de sesión -->
+    <button class="login" type="button">Iniciar sesión</button>
+  </nav>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Crea tu invitación de <em>XV años</em> rápido, gratis y fácil</h1>
+      <p class="lead">Escribe los datos de tu fiesta y obtén al instante una invitación elegante, con el nombre de cada familia y sus pases, lista para compartir desde el celular.</p>
+      <div class="pill">
+        <input type="text" placeholder="Nombre de la quinceañera" aria-label="Nombre de la quinceañera">
+        <button class="btn" type="button">Crea tu web gratis</button>
+      </div>
+    </div>
+
+    <div class="vis" aria-hidden="true">
+      <div class="arch"></div><div class="dot"></div>
+      <div class="float"><div class="ck"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div><div><b>Familia López viene</b><span>4 pases · hace 5 min</span></div></div>
+      <div class="phone">
+        <div class="p-top"><small>Mis</small><small style="font-size:12px">XV años</small><div class="p-name">Valentina</div><small>20 / 03 / 2027</small></div>
+        <div class="p-body"><b>Con mucho cariño</b>Hay momentos que se quedan para siempre en el corazón.
+          <div class="p-cd"><i><b>112</b>días</i><i><b>08</b>horas</i><i><b>45</b>min</i></div></div>
+        <div class="p-fam"><b>Mi familia</b><span>Mis padres</span>Laura y Carlos Méndez<span>Mis padrinos</span>Ana y Jorge Ruiz</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="funciones">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>Qué lleva tu invitación</h2><p class="sub">Todo lo que tus invitados necesitan, en un solo enlace.</p></div>
+    </div>
+    <div class="bento">
+      <article class="c wide">
+        <div class="txt"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg></div>
+          <h3>Una invitación que no parece plantilla</h3><p>Elige el color de tu XV y tus datos se acomodan solos en un diseño elegante, pensado para verse perfecto en el celular.</p></div>
+        <div class="minis" aria-hidden="true">
+          <div class="mini a">Mis XV<i>Ana</i></div><div class="mini b">Mis XV<i>Valentina</i></div><div class="mini c3">Mis XV<i>Sofía</i></div>
+        </div>
+      </article>
+      <article class="c m tint">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
+        <h3>Confirmaciones sin complicaciones</h3><p>Tus invitados confirman desde su enlace y te dejan un mensaje de buenos deseos.</p>
+        <div class="rsvp"><b>¿Nos acompañas?</b><span class="on">Sí, ahí estaré</span><span>5 pases <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+      </article>
+      <article class="c m">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg></div>
+        <h3>Pases por familia</h3><p>Un enlace por familia, con su nombre y los pases asignados. Cada una elige cuántos usará.</p>
+      </article>
+      <article class="c m sage">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
+        <h3>Ubicación e itinerario</h3><p>Ceremonia y recepción con su dirección, y la lista de actividades con su hora.</p>
+      </article>
+      <article class="c m sand">
+        <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M12 8C9.5 8 8 7 8 5.5S10 3 12 8zm0 0c2.5 0 4-1 4-2.5S14 3 12 8z"/></svg></div>
+        <h3>Cuenta regresiva y regalo</h3><p>Un contador para el gran día y un espacio para tu sugerencia de regalo.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="como" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head"><div><h2>Así de simple</h2><p class="sub">Tres pasos y tu invitación está lista.</p></div></div>
+    <div class="steps">
+      <div class="step"><em>1</em><h3>Llena los datos</h3><p>Nombre, fecha, lugar, padres, padrinos e itinerario.</p></div>
+      <div class="step"><em>2</em><h3>Elige tu color</h3><p>Un solo color y toda la invitación se adapta a tu estilo.</p></div>
+      <div class="step"><em>3</em><h3>Comparte el enlace</h3><p>Envía un enlace a cada familia y recibe sus confirmaciones.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="cta">
+    <h2>¿Lista para tus XV?</h2>
+    <p>Crea tu invitación hoy y deja que tus invitados vivan la emoción desde el primer momento.</p>
+    <button class="btn" type="button">Crea tu web gratis</button>
+  </div>
+</div>
+
+<footer>Brindi · Invitaciones digitales</footer>
+
+<script>
+(function(){
+  var inp = document.querySelector('.pill input');
+  function ir(conNombre){
+    var n = conNombre && inp ? inp.value.trim() : '';
+    location.href = 'crear.html' + (n ? '?nombre=' + encodeURIComponent(n) : '');
+  }
+  document.querySelector('.pill .btn').addEventListener('click', function(){ ir(true); });
+  if(inp) inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') ir(true); });
+  document.querySelector('.cta .btn').addEventListener('click', function(){ ir(false); });
+})();
+</script>
+</body>
+</html>
