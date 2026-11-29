@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu invitación · Brindi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&display=swap">
+<style>
+:root{--bg:#f8f4ef;--ink:#2a2125;--mut:#6e6468;--acc:#a85a69;--rose:#f1d6dc;--line:#e2d9d0;
+--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px 48px}
+[hidden]{display:none!important}
+
+/* barra superior */
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
+.logo{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.2;color:var(--acc)}
+.salir{background:none;border:0;color:var(--mut);font:500 15px var(--sans);cursor:pointer;padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+
+/* portada: lo único protagonista de la pantalla */
+.cover{--pc:#b76e79;position:relative;overflow:hidden;border-radius:30px;padding:64px 24px 58px;text-align:center;color:#3b2f2f;
+background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.2),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 55%,#fff) 0%,#fff 100%);
+box-shadow:0 14px 40px rgba(60,30,40,.12)}
+.cover::before{content:"";position:absolute;inset:14px;border:1px solid var(--pc);border-radius:200px 200px 14px 14px;pointer-events:none}
+.cover .mis{letter-spacing:.35em;text-transform:uppercase;font-size:13px}
+.cover .xv{font:400 24px/1.3 'Cormorant Garamond',Georgia,serif;letter-spacing:.25em;margin-top:4px}
+.cover .nm{font-family:'Great Vibes',cursive;font-size:clamp(52px,17vw,76px);line-height:1.05;margin:10px 0 12px;color:var(--pc);max-width:100%;overflow-wrap:anywhere}
+.cover .fe{font-size:16px;letter-spacing:.06em}
+
+.btn{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:99px;background:var(--acc);color:#fff;padding:17px;margin-top:22px;
+font:600 17px var(--sans);cursor:pointer;box-shadow:0 10px 24px rgba(168,90,105,.3)}
+
+/* resumen */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.stat{background:#fff;border-radius:22px;padding:16px 8px;text-align:center}
+.stat b{display:block;font:400 32px/1.1 var(--serif);color:var(--ink)}
+.stat span{font-size:14px;color:var(--mut)}
+
+/* acciones (se activan en los siguientes pasos) */
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.act{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 6px 14px;
+font:600 15px var(--sans);color:var(--ink);cursor:default;opacity:.6}
+.act svg{width:26px;height:26px;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act small{font:500 12px var(--sans);color:var(--mut)}
+
+/* estados */
+.estado{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:var(--mut)}
+.estado .btn{width:auto;padding:14px 32px;margin-top:6px}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--rose);border-top-color:var(--acc);animation:g 0.9s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+.toast{background:#e8f3ec;color:#2e7d4f;border-radius:18px;padding:12px 16px;font-size:15px;font-weight:500;margin:0 0 14px;text-align:center}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+
+/* sin recuadro azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
+*{-webkit-tap-highlight-color:transparent}
+button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div class="estado" id="cargando" role="status"><div class="spin"></div>Preparando tu panel…</div>
+
+<div class="estado" id="error" hidden>
+  <p id="errtxt" style="margin:0;max-width:320px"></p>
+  <button class="btn" type="button" id="reintentar">Intentar de nuevo</button>
+</div>
+
+<main class="wrap" id="panel" hidden>
+  <header class="top">
+    <span class="logo">Brindi</span>
+    <button class="salir" type="button" id="salir">Cerrar sesión</button>
+  </header>
+
+  <div class="toast" id="toast" role="status" hidden>Tu invitación quedó guardada.</div>
+
+  <section class="cover" id="cover" aria-label="Portada de tu invitación">
+    <div class="mis">Mis</div>
+    <div class="xv">XV AÑOS</div>
+    <div class="nm" id="nm"></div>
+    <div class="fe" id="fe"></div>
+  </section>
+
+  <a class="btn" id="ver" href="#" target="_blank" rel="noopener">Ver invitación completa</a>
+
+  <div class="stats" aria-label="Resumen de confirmaciones">
+    <div class="stat"><b id="sInv">0</b><span>Invitados</span></div>
+    <div class="stat"><b id="sConf">0</b><span>Confirmaron</span></div>
+    <div class="stat"><b id="sPases">0</b><span>Pases</span></div>
+  </div>
+
+  <div class="acts">
+    <div class="act" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>Editar<small>Pronto</small></div>
+    <div class="act" aria-disabled="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg>Invitados<small>Pronto</small></div>
+    <div class="act" aria-disabled="true"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/></svg>Compartir<small>Pronto</small></div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+var KEY = 'brindi_borrador';
+function q(id){ return document.getElementById(id); }
+function slug(s){ return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function fechaLarga(f){ var p = f.split('-'); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }); }
+
+/* ---------- Borrador (viene de crear.html) ---------- */
+function valido(b){ return !!(b && typeof b === 'object' && typeof b.nombre === 'string' && b.nombre.trim() && typeof b.fecha === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(b.fecha)); }
+function borradorLocal(){ try { var b = JSON.parse(localStorage.getItem(KEY)); return valido(b) ? b : null; } catch(e){ return null; } }
+function leerBorrador(user){
+  var b = borradorLocal(); if(b) return b;
+  var m = user.user_metadata && user.user_metadata.borrador;   // llegó confirmando el correo desde otro navegador
+  return valido(m) ? m : null;
+}
+/* Solo se guarda lo que la invitación usa, con largos y formatos controlados */
+function limpiar(b){
+  function s(x, n){ return String(x == null ? '' : x).slice(0, n); }
+  function ev(e){ e = e || {}; return { hora: s(e.hora, 5), lugar: s(e.lugar, 120), direccion: s(e.direccion, 200), mapa: /^https?:\/\//i.test(e.mapa || '') ? s(e.mapa, 500) : '' }; }
+  var r = b.regalos || {};
+  return {
+    nombre: s(b.nombre, 40).trim(), mensaje: s(b.mensaje, 600), fecha: b.fecha, foto: '',
+    ceremonia: ev(b.ceremonia), recepcion: ev(b.recepcion),
+    itinerario: (Array.isArray(b.itinerario) ? b.itinerario : []).slice(0, 30).map(function(i){ return { hora: s(i && i.hora, 5), evento: s(i && i.evento, 120) }; }),
+    padres: s(b.padres, 120), padrinos: s(b.padrinos, 120), vestimenta: s(b.vestimenta, 60), notaVestimenta: s(b.notaVestimenta, 200),
+    regalos: { texto: s(r.texto, 400), banco: s(r.banco, 60), titular: s(r.titular, 80), cuenta: s(r.cuenta, 40) },
+    color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#b76e79'
+  };
+}
+function borrarBorrador(user){
+  try { localStorage.removeItem(KEY); } catch(e){}
+  if(user.user_metadata && user.user_metadata.borrador) sb.auth.updateUser({ data: { borrador: null } });
+}
+
+/* ---------- Base de datos ---------- */
+async function crearInvitacion(datos){
+  var base = slug(datos.nombre).slice(0, 50) || 'xv';
+  if(base.length < 2) base += '-xv';
+  for(var i = 0; i < 6; i++){
+    var s = i ? base + '-' + Math.random().toString(36).slice(2, 6) : base;       // si el nombre ya existe, agrega 4 letras
+    var r = await sb.from('invitaciones').insert({ slug: s, datos: datos }).select('id,slug,datos').single();
+    if(!r.error) return r.data;
+    if(r.error.code !== '23505') throw r.error;                                    // 23505 = ese slug ya existe
+  }
+  throw new Error('No se pudo generar un enlace único');
+}
+
+/* ---------- Pantalla ---------- */
+function linkInvitacion(datos){
+  var bytes = new TextEncoder().encode(JSON.stringify(datos)), bin = '';
+  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+  return 'invitacion-xv.html?d=' + encodeURIComponent(btoa(bin));   // en el paso 5 pasa a usar el slug
+}
+function pintar(inv, resumen, nuevo){
+  var d = inv.datos;
+  q('cover').style.setProperty('--pc', d.color || '#b76e79');
+  q('nm').textContent = d.nombre;
+  q('fe').textContent = fechaLarga(d.fecha);
+  q('ver').href = linkInvitacion(d);
+  q('sInv').textContent = resumen.invitados; q('sConf').textContent = resumen.confirmados; q('sPases').textContent = resumen.pases;
+  q('toast').hidden = !nuevo;
+  document.title = 'XV de ' + d.nombre + ' · Brindi';
+  q('cargando').hidden = true; q('error').hidden = true; q('panel').hidden = false;
+}
+function fallo(e){
+  console.error(e);
+  q('errtxt').textContent = 'No pudimos cargar o guardar tu invitación. Revisa tu conexión e inténtalo de nuevo. Tus datos siguen guardados.';
+  q('cargando').hidden = true; q('panel').hidden = true; q('error').hidden = false;
+}
+
+async function iniciar(){
+  q('error').hidden = true; q('cargando').hidden = false;
+  try {
+    var ses = (await sb.auth.getSession()).data.session;
+    if(!ses){
+      location.replace('login.html?' + (borradorLocal() ? 'aviso=guardar&' : '') + 'next=panel.html');
+      return;
+    }
+    var user = ses.user;
+    var l = await sb.from('invitaciones').select('id,slug,datos').order('created_at', { ascending: true }).limit(1);
+    if(l.error) throw l.error;
+    var inv = l.data[0] || null, nuevo = false, bor = leerBorrador(user);
+
+    if(bor){
+      var datos = limpiar(bor);
+      if(!inv){ inv = await crearInvitacion(datos); nuevo = true; }
+      else if(confirm('Ya tienes una invitación de ' + inv.datos.nombre + '. ¿Quieres reemplazarla con la de ' + datos.nombre + '?')){
+        var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
+        if(u.error) throw u.error;
+        inv = u.data; nuevo = true;
+      }
+      borrarBorrador(user);
+    }
+    if(!inv){ location.replace('crear.html'); return; }
+
+    var resumen = { invitados: 0, confirmados: 0, pases: 0 };
+    var g = await sb.from('invitados').select('estado,pases_confirmados').eq('invitacion_id', inv.id);
+    if(!g.error && g.data){
+      resumen.invitados = g.data.length;
+      g.data.forEach(function(x){ if(x.estado === 'confirmada'){ resumen.confirmados++; resumen.pases += x.pases_confirmados || 0; } });
+    }
+    pintar(inv, resumen, nuevo);
+  } catch(e){ fallo(e); }
+}
+
+q('salir').addEventListener('click', async function(){ await sb.auth.signOut(); location.replace('index.html'); });
+q('reintentar').addEventListener('click', iniciar);
+iniciar();
+</script>
+</body>
+</html>

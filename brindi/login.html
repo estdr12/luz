@@ -54,7 +54,7 @@ body{overflow-x:clip}
 <body>
 <main class="card">
   <a class="logo" href="index.html">Brindi</a>
-  <div class="aviso" id="aviso"><b>Guarda tu información</b>Crea tu cuenta para no perder tu invitación y poder editarla cuando quieras.</div>
+  <div class="aviso" id="aviso"><b>Guarda tu información</b>Crea tu cuenta, o inicia sesión si ya tienes una, para no perder tu invitación y poder editarla cuando quieras.</div>
 
   <!-- Entrar / crear cuenta -->
   <div id="vistaAuth">
@@ -146,7 +146,11 @@ q('form').addEventListener('submit', async function(ev){
   b.disabled = true; decir(msg, '');
   try {
     if(modo === 'crear'){
-      var r = await sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: aqui() } });
+      /* Si confirma el correo desde otro navegador o celular, el borrador va guardado en la cuenta */
+      var opc = { emailRedirectTo: aqui() }, bor = null;
+      try { bor = JSON.parse(localStorage.getItem('brindi_borrador')); } catch(e){}
+      if(bor) opc.data = { borrador: bor };
+      var r = await sb.auth.signUp({ email: email, password: pass, options: opc });
       if(r.error) throw r.error;
       if(r.data.session) return irSiguiente();                       // la confirmación por correo está desactivada
       if(r.data.user && r.data.user.identities && !r.data.user.identities.length) throw { message: 'already registered' };

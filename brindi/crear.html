@@ -202,10 +202,10 @@ function crear(){
     .map(function(m){ return { hora: ('0' + m[1]).slice(-2) + ':' + m[2], evento: m[3] }; });
   var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
     padres: D.padres.trim(), padrinos: D.padrinos.trim(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color };
-  var bytes = new TextEncoder().encode(JSON.stringify(o)), bin = '';
-  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
-  var url = 'invitacion-xv.html?d=' + encodeURIComponent(btoa(bin));
-  location.href = url;
+  /* El borrador se guarda en este navegador; el panel lo sube a la cuenta cuando la persona inicia sesión */
+  try { localStorage.setItem('brindi_borrador', JSON.stringify(o)); }
+  catch(e){ q('err').textContent = 'Tu navegador no permite guardar. Desactiva el modo privado e inténtalo de nuevo.'; q('err').className = 'err'; return; }
+  location.href = 'panel.html';
 }
 function siguiente(){
   var e = validar(paso);
