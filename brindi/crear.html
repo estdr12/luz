@@ -56,8 +56,11 @@ background:conic-gradient(#ff4d4d,#ffb020,#f5e642,#4cc764,#35c3f0,#4a6cf7,#b04cf
 .nm{font-family:var(--serif);font-style:italic;font-size:46px;line-height:1.1;color:var(--pc);margin:8px 0;word-break:break-word}
 .g{opacity:.45}
 .cap{position:relative;text-align:center;font-size:15px;color:#6a4f55;margin:18px 6px 0}
-@media(max-width:900px){.main{grid-template-columns:1fr;gap:0;padding:14px 14px 40px}.side{display:none}.card{padding:28px 22px}
-.form{grid-template-columns:1fr}.f,.f.h,.gh{grid-column:auto}}
+input,textarea{min-width:0;max-width:100%}
+body{overflow-x:clip}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 14px 40px}.side{display:none}.card{padding:28px 22px}
+.form{grid-template-columns:minmax(0,1fr)}.f,.f.h,.gh{grid-column:auto}}
+@media(max-width:520px){.steps{gap:8px}.s b{width:30px;height:30px}.s.on em{display:none}.ln{min-width:6px}}
 
 /* sin recuadro azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
 *{-webkit-tap-highlight-color:transparent}
