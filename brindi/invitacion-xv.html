@@ -62,6 +62,12 @@ p{margin:6px 0;font-size:20px;line-height:1.45}
 .rv.in{opacity:1;transform:none}
 footer{padding:34px 26px;background:var(--acc);color:#fff}
 footer .fname{font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;margin-top:4px}
+
+/* sin recuadro azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
+*{-webkit-tap-highlight-color:transparent}
+button,a,.btn,.login{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 </style>
 </head>
 <body>
