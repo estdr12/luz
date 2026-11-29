@@ -149,17 +149,13 @@ async function crearInvitacion(datos){
 }
 
 /* ---------- Pantalla ---------- */
-function linkInvitacion(datos){
-  var bytes = new TextEncoder().encode(JSON.stringify(datos)), bin = '';
-  bytes.forEach(function(b){ bin += String.fromCharCode(b); });
-  return 'invitacion-xv.html?d=' + encodeURIComponent(btoa(bin));   // en el paso 5 pasa a usar el slug
-}
+function linkInvitacion(inv){ return 'invitacion-xv.html?i=' + encodeURIComponent(inv.slug); }
 function pintar(inv, resumen, nuevo){
   var d = inv.datos;
   q('cover').style.setProperty('--pc', d.color || '#b76e79');
   q('nm').textContent = d.nombre;
   q('fe').textContent = fechaLarga(d.fecha);
-  q('ver').href = linkInvitacion(d);
+  q('ver').href = linkInvitacion(inv);
   q('sInv').textContent = resumen.invitados; q('sConf').textContent = resumen.confirmados; q('sPases').textContent = resumen.pases;
   q('toast').hidden = !nuevo;
   document.title = 'XV de ' + d.nombre + ' · Brindi';
