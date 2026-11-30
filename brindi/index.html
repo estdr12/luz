@@ -107,6 +107,19 @@ h3{font-size:21px;font-weight:600;margin:0 0 4px;line-height:1.25}
 .cta p{color:var(--mut);margin:12px auto 28px;max-width:460px}
 footer{padding:0 0 40px;text-align:center;font-size:15px;color:var(--mut);line-height:2}
 footer a{color:var(--mut);text-underline-offset:3px}footer a:hover{color:var(--acc)}
+/* aviso de sesión iniciada */
+.velo{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:rgba(42,33,37,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.velo[hidden]{display:none}
+.aviso-card{width:100%;max-width:440px;background:#fff;border-radius:32px;padding:38px 32px 30px;text-align:center;box-shadow:0 20px 60px rgba(60,40,30,.25)}
+.aviso-card .lg{display:block;font-family:var(--serif);font-style:italic;font-size:34px;color:var(--acc);margin-bottom:14px}
+.aviso-card h2{font-size:30px;line-height:1.15;margin:0 0 6px}
+.aviso-card p{color:var(--mut);margin:0 0 22px;font-size:16px;overflow-wrap:anywhere}
+.aviso-card p b{color:var(--ink)}
+.aviso-card .btn{display:block;width:100%;padding:16px;font-size:17px;box-shadow:0 10px 24px rgba(168,90,105,.3)}
+.aviso-card .btn:disabled{opacity:.65;cursor:default}
+.aviso-card .otra{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font:500 15px var(--sans);cursor:pointer;text-decoration:underline;padding:8px}
+.aviso-card .otra:disabled{opacity:.6;cursor:default}
+
 /* sin destello azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
 *{-webkit-tap-highlight-color:transparent}
 button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -202,29 +215,56 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 
 <footer>Brindi · Invitaciones digitales<br><a href="privacidad.html">Aviso de privacidad</a> · <a href="terminos.html">Términos y condiciones</a></footer>
 
+<div class="velo" id="veloSes" hidden>
+  <div class="aviso-card" role="dialog" aria-modal="true" aria-labelledby="sesTit">
+    <span class="lg">Brindi</span>
+    <h2 id="sesTit">Ya tienes una sesión</h2>
+    <p>Estás dentro como<br><b id="sesCorreo"></b></p>
+    <button class="btn" type="button" id="sesSi">Continuar con esta cuenta</button>
+    <button class="otra" type="button" id="sesOtra">Usar otra cuenta</button>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
 <script>
 (function(){
   var inp = document.querySelector('.pill input');
+  var correo = '', yaTiene = false, nombreGuardado = '';
 
-  /* ¿Ya hay sesión con una invitación? Se consulta al cargar para que el botón responda al instante. */
-  var yaTiene = false;
+  /* ¿Hay sesión? ¿Ya tiene invitación? Se consulta al cargar para que el botón responda al instante. */
   var revision = (async function(){
     try {
       var ses = (await sb.auth.getSession()).data.session;
       if(!ses) return;
+      correo = ses.user.email || 'tu cuenta';
       var r = await sb.from('invitaciones').select('id').limit(1);
       yaTiene = !r.error && !!(r.data && r.data.length);
     } catch(e){}
   })();
 
+  function irCrear(){ location.href = 'crear.html' + (nombreGuardado ? '?nombre=' + encodeURIComponent(nombreGuardado) : ''); }
+  function irContinuar(){ if(yaTiene) location.href = 'panel.html'; else irCrear(); }
+
   async function ir(conNombre){
+    nombreGuardado = conNombre && inp ? inp.value.trim() : '';
     await Promise.race([revision, new Promise(function(ok){ setTimeout(ok, 2500); })]);   // si tarda mucho, sigue normal
-    if(yaTiene){ location.href = 'panel.html'; return; }
-    var n = conNombre && inp ? inp.value.trim() : '';
-    location.href = 'crear.html' + (n ? '?nombre=' + encodeURIComponent(n) : '');
+    if(!correo) return irCrear();                    // sin sesión: flujo normal
+    q('sesCorreo').textContent = correo;             // con sesión: pregunta con qué cuenta seguir
+    q('veloSes').hidden = false; document.body.style.overflow = 'hidden'; q('sesSi').focus();
   }
+  function q(id){ return document.getElementById(id); }
+  function cerrarAviso(){ q('veloSes').hidden = true; document.body.style.overflow = ''; }
+
+  q('sesSi').addEventListener('click', irContinuar);
+  q('sesOtra').addEventListener('click', async function(){
+    var b = q('sesOtra'); b.disabled = true; b.textContent = 'Cerrando sesión…';
+    try { await sb.auth.signOut(); } catch(e){}
+    irCrear();                                       // como si no hubiera sesión
+  });
+  q('veloSes').addEventListener('click', function(ev){ if(ev.target === q('veloSes')) cerrarAviso(); });
+  document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && !q('veloSes').hidden) cerrarAviso(); });
+
   document.querySelector('.pill .btn').addEventListener('click', function(){ ir(true); });
   if(inp) inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') ir(true); });
   document.querySelector('.cta .btn').addEventListener('click', function(){ ir(false); });
