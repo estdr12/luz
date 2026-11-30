@@ -64,6 +64,23 @@ background:conic-gradient(#ff4d4d,#ffb020,#f5e642,#4cc764,#35c3f0,#4a6cf7,#b04cf
 .ph{text-align:center;padding:56px 20px 66px;background:linear-gradient(170deg,color-mix(in srgb,var(--pc) 50%,#fff),#fff 92%)}
 .ph small{display:block;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--mut)}
 .nm{font-family:var(--serif);font-style:italic;font-size:46px;line-height:1.1;color:var(--pc);margin:8px 0;word-break:break-word}
+.ph{position:relative}
+.ph::before{content:"";position:absolute;inset:12px;border:1px solid var(--pc);border-radius:160px 160px 10px 10px;pointer-events:none}
+.ph.m-recto::before{border-radius:12px}
+.ph.m-doble::before{border:4px double var(--pc);border-radius:12px}
+.ph.m-lineas::before{inset:18px 12px;border:0;border-top:1px solid var(--pc);border-bottom:1px solid var(--pc);border-radius:0}
+.ph.p-noche{background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 38%,#1f1519),#1a1215)}
+.ph.p-noche small{color:rgba(255,255,255,.8)}
+.ph.p-noche::before{border-color:color-mix(in srgb,var(--pc) 55%,#fff)}
+.ph.p-noche .nm{color:color-mix(in srgb,var(--pc) 40%,#fff)}
+.ph.p-color{background:linear-gradient(160deg,var(--pc),color-mix(in srgb,var(--pc) 72%,#000))}
+.ph.p-color small{color:rgba(255,255,255,.9)}
+.ph.p-color::before{border-color:rgba(255,255,255,.7)}
+.ph.p-color .nm{color:#fff}
+.ph.p-crema{background:#fffaf5}
+.ph.f-caligrafica .nm{font-family:'Great Vibes',cursive;font-style:normal;font-size:60px}
+.ph.f-elegante .nm{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:42px}
+.ph.f-moderna .nm{font-family:'Cinzel',Georgia,serif;font-style:normal;text-transform:uppercase;letter-spacing:.06em;font-size:32px}
 .g{opacity:.45}
 .cap{position:relative;text-align:center;font-size:15px;color:#6a4f55;margin:18px 6px 0}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 14px 40px}.side{display:none}.card{padding:28px 22px;min-width:0}
@@ -121,9 +138,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 .pg.f3 .pt{font-size:13px;padding:8px 4px 10px}
 .th-letra{background:#fffaf5}
 .th-letra::before{display:none}
-.fz-caligrafica i{font:400 40px/1 'Great Vibes',cursive}
-.fz-elegante i{font:italic 400 28px/1 'Playfair Display',Georgia,serif}
-.fz-moderna i{font:400 22px/1 'Cinzel',Georgia,serif;letter-spacing:.06em;text-transform:uppercase}
+.fz-caligrafica i{font:400 52px/1 'Great Vibes',cursive}
+.fz-elegante i{font:italic 400 36px/1 'Playfair Display',Georgia,serif}
+.fz-moderna i{font:400 30px/1 'Cinzel',Georgia,serif}
 @media(max-width:380px){.it-fila{grid-template-columns:112px minmax(0,1fr) 40px;gap:6px}.it-x{width:40px;height:40px}}
 </style>
 </head>
@@ -143,7 +160,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
     <span class="chip">Así empieza tu invitación</span>
     <div class="pcard" id="pcard">
       <div class="ub"><span id="url">brindi.com/valentina</span></div>
-      <div class="ph"><small>Mis</small><small style="font-size:13px;margin-top:2px">XV años</small><div class="nm" id="pn">Valentina</div><small id="pd">20 / 03 / 2027</small></div>
+      <div class="ph p-clasica m-arco f-caligrafica" id="ph"><small>Mis</small><small style="font-size:13px;margin-top:2px">XV años</small><div class="nm" id="pn">Valentina</div><small id="pd">20 / 03 / 2027</small></div>
     </div>
     <p class="cap">Tu invitación se va armando con lo que escribas.</p>
   </aside>
@@ -237,6 +254,7 @@ function vista(){
   q('pd').textContent = D.fecha ? D.fecha.split('-').reverse().join(' / ') : '20 / 03 / 2027'; q('pd').classList.toggle('g', !D.fecha);
   q('url').textContent = 'brindi.com/' + (slug(n) || 'valentina');
   q('pcard').style.setProperty('--pc', D.color);
+  q('ph').className = 'ph p-' + portadaValida(D.portada) + ' m-' + marcoValido(D.marco) + ' f-' + fuenteValida(D.fuente);
 }
 
 /* ---------- Validación y envío ---------- */
@@ -291,7 +309,7 @@ function pgHTML(lista, k){
   return '<div class="pg' + (k === 'f' ? ' f3' : '') + '" role="radiogroup">' + lista.map(function(p){
     var on = actual(k) === p[0];
     var th = k === 'p' ? 'th-' + p[0] + ' fr-' + D.marco : k === 'm' ? 'th-' + D.portada + ' fr-' + p[0] : 'th-letra fz-' + p[0];
-    return '<button type="button" class="pt' + (on ? ' on' : '') + '" data-' + k + '="' + p[0] + '" role="radio" aria-checked="' + on + '"><span class="th ' + th + '"><i>Ana</i></span><em>' + p[1] + '</em></button>';
+    return '<button type="button" class="pt' + (on ? ' on' : '') + '" data-' + k + '="' + p[0] + '" role="radio" aria-checked="' + on + '"><span class="th ' + th + '"><i>' + (k === 'f' ? 'Aa' : 'Ana') + '</i></span><em>' + p[1] + '</em></button>';
   }).join('') + '</div>';
 }
 function portadaHTML(){
@@ -314,6 +332,7 @@ function portadaEnlazar(cont){
     if(b.hasAttribute('data-p')) D.portada = b.dataset.p; else if(b.hasAttribute('data-m')) D.marco = b.dataset.m; else D.fuente = b.dataset.f;
     if(typeof sucio !== 'undefined') sucio = true;
     portadaPintar(cont);
+    if(typeof vista === 'function') vista();           // la vista previa de al lado sigue la portada
   });
 }
 
