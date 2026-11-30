@@ -116,6 +116,7 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transpa
 <script>
 /* Se captura aquí, ANTES de cargar Supabase, porque este lo limpia al procesar el regreso de Google o del correo */
 var VIENE_DE_AUTH = /access_token=|type=signup|[?&]code=/.test(location.hash + location.search);
+var ES_RECUPERACION = /type=recovery/.test(location.hash + location.search);   // llegó desde el correo de «olvidé mi contraseña»
 function marcarAuth(){ try { localStorage.setItem('brindi_auth_ts', String(Date.now())); } catch(e){} }
 function authPendiente(){
   try { var t = +localStorage.getItem('brindi_auth_ts'); localStorage.removeItem('brindi_auth_ts'); return !!t && Date.now() - t < 10 * 60 * 1000; } catch(e){ return false; }
@@ -229,16 +230,19 @@ q('formNueva').addEventListener('submit', async function(ev){
 });
 
 /* Al cargar: si llegó por el correo de recuperación, pide la contraseña nueva; si ya hay sesión, pasa directo */
+function mostrarNueva(){
+  q('vistaAuth').classList.add('hide'); q('vistaSesion').classList.add('hide');
+  q('vistaNueva').classList.remove('hide'); q('aviso').style.display = 'none';
+}
 sb.auth.onAuthStateChange(function(evento){
-  if(evento === 'PASSWORD_RECOVERY'){ q('vistaAuth').classList.add('hide'); q('vistaNueva').classList.remove('hide'); q('aviso').style.display = 'none'; }
+  if(evento === 'PASSWORD_RECOVERY'){ window.__recuperando = true; mostrarNueva(); }
 });
 /* Si ya hay sesión: al volver de Google o del correo de confirmación entra directo;
    si solo abriste esta página, pregunta con qué cuenta quieres seguir. */
 sb.auth.getSession().then(function(r){
   var s = r.data.session;
   if(!s) return;
-  var recuperando = /type=recovery/.test(location.hash);
-  if(recuperando) return;
+  if(ES_RECUPERACION || window.__recuperando){ mostrarNueva(); return; }
   var pend = authPendiente(), vieneDeAuth = VIENE_DE_AUTH || pend;
   if(vieneDeAuth) return irSiguiente();
   q('sesCorreo').textContent = s.user.email || 'tu cuenta';
