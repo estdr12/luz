@@ -31,7 +31,7 @@ h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4vw,40px);line-
 .f{grid-column:span 2}.f.h{grid-column:span 1}
 .gh{grid-column:span 2;margin:10px 0 -4px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600}
 label{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
-input,textarea{width:100%;border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px 18px;font:400 17px var(--sans);color:var(--ink)}
+input,textarea{width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px 18px;font:400 17px var(--sans);color:var(--ink)}
 textarea{resize:vertical;min-height:84px}
 input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
 .sw input[type=color]{-webkit-appearance:none;appearance:none;width:38px;height:38px;padding:0;border:3px solid #fff;border-radius:50%;cursor:pointer;
@@ -66,8 +66,10 @@ background:conic-gradient(#ff4d4d,#ffb020,#f5e642,#4cc764,#35c3f0,#4a6cf7,#b04cf
 .nm{font-family:var(--serif);font-style:italic;font-size:46px;line-height:1.1;color:var(--pc);margin:8px 0;word-break:break-word}
 .g{opacity:.45}
 .cap{position:relative;text-align:center;font-size:15px;color:#6a4f55;margin:18px 6px 0}
-@media(max-width:900px){.main{grid-template-columns:1fr;gap:0;padding:14px 14px 40px}.side{display:none}.card{padding:28px 22px}
-.form{grid-template-columns:1fr}.f,.f.h,.gh{grid-column:auto}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);gap:0;padding:14px 14px 40px}.side{display:none}.card{padding:28px 22px;min-width:0}
+.form{grid-template-columns:minmax(0,1fr)}.f,.f.h,.gh{grid-column:auto}}
+/* en celular el pasito de arriba muestra solo los círculos, sin el nombre del paso */
+@media(max-width:600px){.s.on em{display:none}.steps{gap:8px}.ln{min-width:8px}}
 /* sin destello azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
 *{-webkit-tap-highlight-color:transparent}
 button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
