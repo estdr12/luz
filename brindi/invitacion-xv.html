@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Invitación XV Años</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&display=swap">
 <style>
@@ -19,7 +23,7 @@ background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.18),transparent 4
 .photo{width:170px;height:170px;border-radius:50%;object-fit:cover;border:4px solid var(--acc);margin-bottom:14px}
 .small{letter-spacing:.35em;text-transform:uppercase;font-size:14px}
 .xv{font-size:26px;letter-spacing:.25em;margin-top:6px}
-.name{font-family:'Great Vibes',cursive;font-size:clamp(52px,19vw,78px);line-height:1.05;margin:8px 0 14px;color:var(--acc);max-width:100%;overflow-wrap:anywhere}
+.name{font-family:'Great Vibes',cursive;font-size:78px;line-height:1.05;margin:8px 0 14px;color:var(--acc)}
 .scroll{position:absolute;bottom:28px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.85;animation:bob 2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
 h2{font-family:'Great Vibes',cursive;color:var(--acc);font-size:42px;font-weight:400;margin:0 0 14px}
@@ -62,24 +66,11 @@ p{margin:6px 0;font-size:20px;line-height:1.45}
 .rv.in{opacity:1;transform:none}
 footer{padding:34px 26px;background:var(--acc);color:#fff}
 footer .fname{font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;margin-top:4px}
-
-.vacio{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--sand);border-top-color:var(--acc);animation:giro .9s linear infinite}
-@keyframes giro{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
-
-/* sin recuadro azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
-*{-webkit-tap-highlight-color:transparent}
-button,a,.btn,.login{-webkit-user-select:none;user-select:none;touch-action:manipulation}
-button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
-button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 </style>
 </head>
 <body>
-<div id="app"><section class="vacio"><div class="spin" role="status" aria-label="Cargando"></div></section></div>
+<div id="app"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
-<script src="supabase-config.js"></script>
 <script>
 /* ============ VARIABLES DEL EVENTO: lo único que cambia entre invitaciones ============ */
 var CONFIG = {
@@ -111,23 +102,15 @@ var CONFIG = {
   formulario: { endpoint: '' },   // URL que recibe las confirmaciones (Formspree, Google Apps Script, tu API...)
   color: '#b76e79'
 };
-/* ============ DE DÓNDE SALEN LOS DATOS ============
-   ?i=<enlace>               invitación real guardada en la base (link libre)
-   ?i=<enlace>&g=<código>    invitación real, con el invitado y sus pases ya asignados (link personalizado)
-   sin ?i                    vista de ejemplo: no se guarda nada                                           */
-var VACIO = { nombre: '', foto: '', mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '',
-  notaVestimenta: '', itinerario: [], regalos: {}, maxPases: 6, formulario: { endpoint: '' }, color: '#b76e79' };
-var Q = new URLSearchParams(location.search);
-var SLUG = (Q.get('i') || '').toLowerCase(), CODIGO = (Q.get('g') || '').toLowerCase();
-var INV = { nombre: '', pases: 0, estado: '' }, COMPLETO = false, LINK_MALO = false;
-/* Vista previa antigua: ?d=<JSON en base64> (solo para ejemplos, nunca guarda confirmaciones) */
-function aplicarD(){
+/* Datos enviados desde crear.html: ?d=<JSON en base64> */
+(function(){
   try {
-    var d = Q.get('d'); if(!d) return;
+    var d = new URLSearchParams(location.search).get('d');
+    if(!d) return;
     var o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d), function(c){ return c.charCodeAt(0); })));
     for(var k in o) CONFIG[k] = o[k];
   } catch(e){}
-}
+})();
 
 /* ============ UTILIDADES ============ */
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
@@ -140,7 +123,7 @@ function lugarCard(titulo, e){
   if(!e || !e.lugar) return '';
   return '<div class="card rv"><h3>' + esc(titulo) + '</h3><p class="date">' + esc(hora12(e.hora)) + '</p>' +
     '<p><b>' + esc(e.lugar) + '</b></p><p>' + esc(e.direccion) + '</p>' +
-    (/^https?:\/\//i.test(e.mapa || '') ? '<a class="btn o" href="' + esc(e.mapa) + '" target="_blank" rel="noopener">Ver ubicación</a>' : '') + '</div>';
+    (e.mapa ? '<a class="btn o" href="' + esc(e.mapa) + '" target="_blank" rel="noopener">Ver ubicación</a>' : '') + '</div>';
 }
 function itinerarioSec(c){
   if(!c.itinerario || !c.itinerario.length) return '';
@@ -175,6 +158,24 @@ function copiar(txt, btn){
   if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(ok, seleccionar); }
   else seleccionar();
 }
+/* Lee invitado y pases de la URL: /Valentina/2  ·  #/Valentina/2  ·  ?invitado=Valentina&pases=2 */
+function leerInvitado(){
+  function dec(x){ try { return decodeURIComponent(x); } catch(e){ return x; } }
+  function limpiar(a){ return a.map(dec).filter(function(x){ return x && !/\.html?$/i.test(x); }); }
+  var q = new URLSearchParams(location.search);
+  var nombre = q.get('invitado') || q.get('nombre') || '', pases = parseInt(q.get('pases'), 10);
+  if(!nombre && !pases){
+    var h = limpiar(location.hash.replace(/^#\/?/, '').split('/'));
+    var segs = h.length ? h : limpiar(location.pathname.split('/'));
+    var ult = segs[segs.length - 1];
+    if(ult && /^\d+$/.test(ult)){ pases = parseInt(ult, 10); nombre = segs[segs.length - 2] || ''; }
+    else if(h.length === 1){ nombre = h[0]; }
+  }
+  nombre = String(nombre).replace(/[-_+]+/g, ' ').trim().slice(0, 60);
+  return { nombre: nombre, pases: pases >= 1 && pases <= 20 ? pases : 0 };
+}
+var INV = leerInvitado();
+var COMPLETO = !!(INV.nombre && INV.pases);   // el enlace ya trae familia y pases
 function pasesSelect(){
   var n = INV.pases || CONFIG.maxPases || 1, def = COMPLETO ? n : 1, o = '';
   for(var i = 1; i <= n; i++) o += '<option value="' + i + '"' + (i === def ? ' selected' : '') + '>' + i + (i === 1 ? ' pase' : ' pases') + '</option>';
@@ -187,42 +188,29 @@ function pasesHtml(){
   return t;
 }
 function rsvpSec(){
-  if(LINK_MALO) return '<section class="alt rv"><h2>¿Me acompañas?</h2><p>Este enlace de confirmación no es válido. Pide uno nuevo a quien te invitó.</p></section>';
-  var ya = INV.estado === 'confirmada' ? '<p class="fb ok">Ya confirmaste tu asistencia. Si algo cambia, puedes enviarla de nuevo.</p>' : '';
-  return '<section class="alt rv"><h2>¿Me acompañas?</h2><p>Confirma tu asistencia y déjame unas palabras</p>' + pasesHtml() + ya +
+  return '<section class="alt rv"><h2>¿Me acompañas?</h2><p>Confirma tu asistencia y déjame unas palabras</p>' + pasesHtml() +
     '<form class="rsvp" id="rsvp" novalidate>' +
-    (COMPLETO ? '' : '<input name="nombre" type="text" maxlength="80" placeholder="Tu nombre" autocomplete="name" required>' +
-      '<input name="celular" type="tel" inputmode="tel" maxlength="30" placeholder="Tu celular" autocomplete="tel" required>') +
+    (COMPLETO ? '' : '<input name="nombre" type="text" placeholder="Tu nombre" autocomplete="name" required>' +
+      '<input name="celular" type="tel" inputmode="tel" placeholder="Tu celular" autocomplete="tel" required>') +
     pasesSelect() +
-    '<textarea name="mensaje" rows="4" maxlength="1000" placeholder="Mensaje de buenos deseos"></textarea>' +
+    '<textarea name="mensaje" rows="4" placeholder="Mensaje de buenos deseos"></textarea>' +
     '<button class="btn" type="submit">Enviar</button><p class="fb" id="rsvpmsg" role="status"></p></form></section>';
-}
-function errRsvp(e){
-  var m = (e && e.message || '').toLowerCase();
-  if(m.indexOf('por encima') > -1) return 'Elegiste más pases de los que tienes asignados.';
-  if(m.indexOf('enlace no v') > -1) return 'Este enlace ya no es válido. Pide uno nuevo.';
-  if(m.indexOf('no encontrada') > -1) return 'No encontramos esta invitación.';
-  if(m.indexOf('mite') > -1) return 'Esta invitación ya no recibe más confirmaciones. Avisa a quien te invitó.';
-  return 'No se pudo enviar. Inténtalo de nuevo.';
 }
 function enviarRsvp(ev){
   ev.preventDefault();
-  var f = ev.target, msg = document.getElementById('rsvpmsg'), b = f.querySelector('button'), el = f.elements;
-  var nombre = COMPLETO ? INV.nombre : el.nombre.value.trim(), celular = COMPLETO ? '' : el.celular.value.trim();
-  var pases = parseInt(el.asistentes.value, 10), mensaje = el.mensaje.value.trim();
+  var f = ev.target, msg = document.getElementById('rsvpmsg'), b = f.querySelector('button');
+  var el = f.elements;
+  var d = { evento: 'XV ' + CONFIG.nombre, nombre: COMPLETO ? INV.nombre : el.nombre.value.trim(), celular: COMPLETO ? null : el.celular.value.trim(), mensaje: el.mensaje.value.trim(), pasesAsignados: INV.pases || null, pasesSolicitados: parseInt(el.asistentes.value, 10), enviado: new Date().toISOString() };
   msg.className = 'fb';
-  if(!COMPLETO && !nombre){ msg.textContent = 'Escribe tu nombre.'; msg.className = 'fb err'; return; }
-  if(!COMPLETO && celular.replace(/\D/g, '').length < 8){ msg.textContent = 'Escribe un número de celular válido.'; msg.className = 'fb err'; return; }
-  function listo(){
-    var gracias = '¡Gracias, ' + nombre + '! Tu confirmación fue enviada.';
-    if(COMPLETO){ INV.estado = 'confirmada'; f.reset(); b.disabled = false; b.textContent = 'Enviar'; msg.textContent = gracias; msg.className = 'fb ok'; return; }
-    f.innerHTML = ''; var p = document.createElement('p'); p.className = 'fb ok'; p.textContent = gracias; f.appendChild(p);   // sin formulario para no duplicar confirmaciones
-  }
+  if(!COMPLETO && !d.nombre){ msg.textContent = 'Escribe tu nombre.'; msg.className = 'fb err'; return; }
+  if(!COMPLETO && d.celular.replace(/\D/g, '').length < 8){ msg.textContent = 'Escribe un número de celular válido.'; msg.className = 'fb err'; return; }
+  function listo(){ f.reset(); b.disabled = false; b.textContent = 'Enviar'; msg.textContent = '¡Gracias, ' + d.nombre + '! Tu confirmación fue enviada.'; msg.className = 'fb ok'; }
   b.disabled = true; b.textContent = 'Enviando…';
-  if(!SLUG){ setTimeout(listo, 500); return; }   // vista de ejemplo: no se guarda nada
-  sb.rpc('confirmar_asistencia', { p_slug: SLUG, p_codigo: COMPLETO ? CODIGO : null, p_nombre: nombre, p_celular: celular || null, p_pases: pases, p_mensaje: mensaje || null })
-    .then(function(r){ if(r.error) throw r.error; listo(); })
-    .catch(function(e){ b.disabled = false; b.textContent = 'Enviar'; msg.textContent = errRsvp(e); msg.className = 'fb err'; });
+  var url = CONFIG.formulario && CONFIG.formulario.endpoint;
+  if(!url){ console.log('Confirmación (sin endpoint configurado):', d); setTimeout(listo, 500); return; }
+  fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(d) })
+    .then(function(r){ if(!r.ok) throw new Error(r.status); listo(); })
+    .catch(function(){ b.disabled = false; b.textContent = 'Enviar'; msg.textContent = 'No se pudo enviar. Inténtalo de nuevo.'; msg.className = 'fb err'; });
 }
 function plantilla(c){
   return '' +
@@ -243,7 +231,15 @@ function plantilla(c){
   '<footer><div class="small">Mis XV</div><div class="fname">' + esc(c.nombre) + '</div></footer>';
 }
 
-/* ============ ARRANQUE ============ */
+/* ============ RENDER, CUENTA REGRESIVA Y ANIMACIONES ============ */
+document.documentElement.style.setProperty('--acc', CONFIG.color);
+document.title = 'XV Años de ' + CONFIG.nombre;
+document.getElementById('app').innerHTML = plantilla(CONFIG);
+var btnCopiar = document.getElementById('copiar');
+if(btnCopiar) btnCopiar.addEventListener('click', function(){ copiar(CONFIG.regalos.cuenta, btnCopiar); });
+var rsvp = document.getElementById('rsvp');
+if(rsvp){ rsvp.addEventListener('submit', enviarRsvp); if(INV.nombre && rsvp.nombre) rsvp.nombre.value = INV.nombre; }
+
 function tick(){
   var box = document.getElementById('cd'); if(!box) return;
   var p = CONFIG.fecha.split('-'), t = (CONFIG.ceremonia.hora || CONFIG.recepcion.hora || '00:00').split(':');
@@ -254,43 +250,10 @@ function tick(){
     return '<div><b>' + n + '</b><span>' + u[0] + '</span></div>';
   }).join('');
 }
-function mensajeVacio(titulo, texto){
-  document.getElementById('app').innerHTML = '<section class="vacio"><h2>' + esc(titulo) + '</h2><p>' + esc(texto) + '</p></section>';
-}
-function montar(){
-  document.documentElement.style.setProperty('--acc', CONFIG.color);
-  document.title = 'XV Años de ' + CONFIG.nombre;
-  document.getElementById('app').innerHTML = plantilla(CONFIG);
-  var btnCopiar = document.getElementById('copiar');
-  if(btnCopiar) btnCopiar.addEventListener('click', function(){ copiar(CONFIG.regalos.cuenta, btnCopiar); });
-  var rsvp = document.getElementById('rsvp');
-  if(rsvp) rsvp.addEventListener('submit', enviarRsvp);
-  tick(); setInterval(tick, 1000);
-  var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold:.15});
-  document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
-}
-async function iniciar(){
-  if(!SLUG){ aplicarD(); return montar(); }                       // vista de ejemplo
-  try {
-    if(!/^[a-z0-9-]{2,60}$/.test(SLUG)) return mensajeVacio('No encontramos esta invitación', 'Revisa que el enlace esté completo.');
-    if(typeof sb === 'undefined') throw new Error('sin conexión con la base');
-    var r = await sb.rpc('get_invitacion', { p_slug: SLUG });
-    if(r.error) throw r.error;
-    if(!r.data) return mensajeVacio('No encontramos esta invitación', 'Revisa que el enlace esté completo.');
-    CONFIG = Object.assign({}, VACIO, r.data);
-    if(CODIGO){
-      if(!/^[a-z0-9]{6,20}$/.test(CODIGO)) LINK_MALO = true;
-      else {
-        var g = await sb.rpc('get_invitado', { p_slug: SLUG, p_codigo: CODIGO });
-        if(g.error) throw g.error;
-        if(g.data){ INV = { nombre: g.data.nombre || '', pases: g.data.pases || 0, estado: g.data.estado || '' }; COMPLETO = true; }
-        else LINK_MALO = true;
-      }
-    }
-    montar();
-  } catch(e){ console.error(e); mensajeVacio('No pudimos cargar la invitación', 'Revisa tu conexión e inténtalo de nuevo.'); }
-}
-iniciar();
+tick(); setInterval(tick, 1000);
+
+var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, {threshold:.15});
+document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
 </script>
 </body>
 </html>
