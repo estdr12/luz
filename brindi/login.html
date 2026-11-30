@@ -75,6 +75,14 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transpa
     <p class="legal">Al continuar aceptas los <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a> y el <a href="privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a>.</p>
   </div>
 
+  <!-- Ya hay una sesión abierta: preguntar antes de entrar -->
+  <div id="vistaSesion" class="hide">
+    <h1>Ya tienes una sesión</h1>
+    <p class="sub">Estás dentro como<br><b id="sesCorreo"></b></p>
+    <button class="btn" type="button" id="continuar">Continuar con esta cuenta</button>
+    <button class="link" type="button" id="otraCuenta">Usar otra cuenta</button>
+  </div>
+
   <!-- Nueva contraseña (al llegar desde el correo de recuperación) -->
   <div id="vistaNueva" class="hide">
     <h1>Nueva contraseña</h1>
@@ -182,9 +190,26 @@ q('formNueva').addEventListener('submit', async function(ev){
 sb.auth.onAuthStateChange(function(evento){
   if(evento === 'PASSWORD_RECOVERY'){ q('vistaAuth').classList.add('hide'); q('vistaNueva').classList.remove('hide'); q('aviso').style.display = 'none'; }
 });
+/* Si ya hay sesión: al volver de Google o del correo de confirmación entra directo;
+   si solo abriste esta página, pregunta con qué cuenta quieres seguir. */
 sb.auth.getSession().then(function(r){
+  var s = r.data.session;
+  if(!s) return;
   var recuperando = /type=recovery/.test(location.hash);
-  if(r.data.session && !recuperando) irSiguiente();
+  if(recuperando) return;
+  var vieneDeAuth = /access_token=|type=signup|[?&]code=/.test(location.hash + location.search);
+  if(vieneDeAuth) return irSiguiente();
+  q('sesCorreo').textContent = s.user.email || 'tu cuenta';
+  q('vistaAuth').classList.add('hide'); q('aviso').style.display = 'none';
+  q('vistaSesion').classList.remove('hide');
+});
+q('continuar').addEventListener('click', irSiguiente);
+q('otraCuenta').addEventListener('click', async function(){
+  var b = q('otraCuenta'); b.disabled = true; b.textContent = 'Cerrando sesión…';
+  try { await sb.auth.signOut(); } catch(e){}
+  q('vistaSesion').classList.add('hide'); q('vistaAuth').classList.remove('hide');
+  if(params.get('aviso') === 'guardar') q('aviso').style.display = 'block';
+  b.disabled = false; b.textContent = 'Usar otra cuenta';
 });
 </script>
 </body>
