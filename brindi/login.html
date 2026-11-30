@@ -24,9 +24,17 @@ body::after{right:-60px;bottom:-60px;width:220px;height:220px;background:var(--r
 .aviso b{display:block}
 h1{font-family:var(--serif);font-weight:500;font-size:30px;line-height:1.15;margin:0 0 6px;text-align:center}
 .sub{color:var(--mut);margin:0 0 22px;text-align:center;font-size:16px}
-.tabs{display:flex;background:var(--bg);border-radius:99px;padding:4px;margin-bottom:22px}
-.tabs button{flex:1;border:0;background:none;border-radius:99px;padding:10px;font:500 15px var(--sans);color:var(--mut);cursor:pointer}
-.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(60,40,30,.1);font-weight:600}
+.tabs{position:relative;display:flex;background:var(--bg);border-radius:99px;padding:4px;margin-bottom:22px;isolation:isolate}
+.tabs .slider{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:#fff;border-radius:99px;box-shadow:0 2px 8px rgba(60,40,30,.1);transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.tabs.crear .slider{transform:translateX(100%)}
+.tabs button{position:relative;z-index:1;flex:1;border:0;background:none;border-radius:99px;padding:10px;font:500 15px var(--sans);color:var(--mut);cursor:pointer;transition:color .25s}
+.tabs button.on{color:var(--ink);font-weight:600}
+@media(prefers-reduced-motion:reduce){.tabs .slider{transition:none}}
+/* sin destello azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
+*{-webkit-tap-highlight-color:transparent}
+button,a{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .g{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:1px solid var(--line);background:#fff;border-radius:99px;padding:13px;font:500 16px var(--sans);color:var(--ink);cursor:pointer}
 .g:hover{background:var(--bg)}
 .g svg{width:20px;height:20px}
@@ -54,7 +62,8 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transpa
   <div id="vistaAuth">
     <h1 id="titulo">Bienvenida de vuelta</h1>
     <p class="sub" id="sub">Entra para ver y editar tu invitación.</p>
-    <div class="tabs" role="tablist">
+    <div class="tabs" id="tabs" role="tablist">
+      <span class="slider" aria-hidden="true"></span>
       <button type="button" id="tabEntrar" class="on" role="tab">Iniciar sesión</button>
       <button type="button" id="tabCrear" role="tab">Crear cuenta</button>
     </div>
@@ -125,6 +134,7 @@ function traducir(e){
 function cambiarModo(m){
   modo = m;
   var crear = m === 'crear';
+  q('tabs').classList.toggle('crear', crear);
   q('tabEntrar').classList.toggle('on', !crear); q('tabCrear').classList.toggle('on', crear);
   q('titulo').textContent = crear ? 'Crea tu cuenta' : 'Bienvenida de vuelta';
   q('sub').textContent = crear ? 'Gratis y en un minuto.' : 'Entra para ver y editar tu invitación.';
@@ -201,7 +211,7 @@ sb.auth.getSession().then(function(r){
   if(!s) return;
   var recuperando = /type=recovery/.test(location.hash);
   if(recuperando) return;
-  var vieneDeAuth = /access_token=|type=signup|[?&]code=/.test(location.hash + location.search);
+  var vieneDeAuth = VIENE_DE_AUTH;
   if(vieneDeAuth) return irSiguiente();
   q('sesCorreo').textContent = s.user.email || 'tu cuenta';
   q('vistaAuth').classList.add('hide'); q('aviso').style.display = 'none';

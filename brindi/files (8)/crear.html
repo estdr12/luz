@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Crea tu invitación · Brindi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--bg:#f8f4ef;--ink:#2a2125;--mut:#6e6468;--acc:#a85a69;--rose:#f1d6dc;--line:#e2d9d0;
+--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.main{max-width:1120px;margin:0 auto;padding:40px 24px 60px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:start}
+.card{background:#fff;border-radius:32px;padding:42px;box-shadow:0 10px 40px rgba(60,40,30,.07)}
+.steps{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.s{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:15px;white-space:nowrap}
+.s b{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+.s em{font-style:normal}
+.s:not(.on) em{display:none}
+.steps{min-width:0}
+.s.done b{border-color:var(--acc);color:var(--acc)}
+.s.on{color:var(--ink);font-weight:600}.s.on b{background:var(--acc);border-color:var(--acc);color:#fff}
+.ln{flex:1;height:2px;background:#ece4dc;min-width:12px}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4vw,40px);line-height:1.15;margin:0 0 8px}
+.sub{color:var(--mut);margin:0 0 26px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.f{grid-column:span 2}.f.h{grid-column:span 1}
+.gh{grid-column:span 2;margin:10px 0 -4px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600}
+label{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+input,textarea{width:100%;border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px 18px;font:400 17px var(--sans);color:var(--ink)}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.sw input[type=color]{-webkit-appearance:none;appearance:none;width:38px;height:38px;padding:0;border:3px solid #fff;border-radius:50%;cursor:pointer;
+background:conic-gradient(#ff4d4d,#ffb020,#f5e642,#4cc764,#35c3f0,#4a6cf7,#b04cf0,#ff4d4d);box-shadow:0 0 0 1px var(--line)}
+.sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.sw input[type=color]::-webkit-color-swatch{border:0;border-radius:50%;opacity:0}
+.sw input[type=color]::-moz-color-swatch{border:0;border-radius:50%;opacity:0}
+.sw input[type=color].on{box-shadow:0 0 0 2px var(--ink)}
+.sw{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+.err{font-size:15px;color:#b3261e;margin:18px 0 -10px}.err.ok{color:#2e7d4f}
+.ses{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--bg);border-radius:99px;padding:7px 7px 7px 18px;margin-bottom:24px;font-size:14px;color:var(--mut)}
+.ses[hidden]{display:none}
+.ses span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ses button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+.ses button:hover{background:var(--rose)}
+.ses button:disabled{opacity:.6;cursor:default}
+.btn{display:block;width:100%;border:0;border-radius:99px;background:var(--acc);color:#fff;padding:17px;margin-top:26px;font:600 17px var(--sans);cursor:pointer;box-shadow:0 10px 24px rgba(168,90,105,.3)}
+.back{display:block;margin:14px auto 0;background:none;border:0;color:var(--mut);font:500 15px var(--sans);cursor:pointer}
+.side{position:sticky;top:24px;background:var(--rose);border-radius:32px;padding:28px;overflow:hidden}
+.side i{position:absolute;border-radius:50%}
+.side .c1{left:-50px;top:-50px;width:180px;height:180px;background:#f7cfc0}
+.side .c2{right:-34px;bottom:-34px;width:140px;height:140px;background:#e8b9c3}
+.chip{position:relative;display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.8);border-radius:99px;padding:6px 16px;font-size:14px;font-weight:600}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.pcard{position:relative;background:#fff;border-radius:24px;overflow:hidden;margin-top:18px;box-shadow:0 12px 34px rgba(60,30,40,.14);--pc:#b76e79}
+.ub{text-align:center;padding:14px}
+.ub span{background:var(--bg);border-radius:99px;padding:5px 16px;font-size:14px;color:var(--mut)}
+.ph{text-align:center;padding:56px 20px 66px;background:linear-gradient(170deg,color-mix(in srgb,var(--pc) 50%,#fff),#fff 92%)}
+.ph small{display:block;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--mut)}
+.nm{font-family:var(--serif);font-style:italic;font-size:46px;line-height:1.1;color:var(--pc);margin:8px 0;word-break:break-word}
+.g{opacity:.45}
+.cap{position:relative;text-align:center;font-size:15px;color:#6a4f55;margin:18px 6px 0}
+@media(max-width:900px){.main{grid-template-columns:1fr;gap:0;padding:14px 14px 40px}.side{display:none}.card{padding:28px 22px}
+.form{grid-template-columns:1fr}.f,.f.h,.gh{grid-column:auto}}
+/* sin destello azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
+*{-webkit-tap-highlight-color:transparent}
+button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="main">
+  <section class="card">
+    <div class="ses" id="ses" hidden><span id="sesMail"></span><button type="button" id="salir">Cerrar sesión</button></div>
+    <div class="steps" id="steps"></div>
+    <h1 id="h"></h1><p class="sub" id="p"></p>
+    <div class="form" id="form"></div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" type="button" id="next">Continuar</button>
+    <button class="back" type="button" id="back">← Atrás</button>
+  </section>
+  <aside class="side">
+    <i class="c1"></i><i class="c2"></i>
+    <span class="chip">Así empieza tu invitación</span>
+    <div class="pcard" id="pcard">
+      <div class="ub"><span id="url">brindi.com/valentina</span></div>
+      <div class="ph"><small>Mis</small><small style="font-size:13px;margin-top:2px">XV años</small><div class="nm" id="pn">Valentina</div><small id="pd">20 / 03 / 2027</small></div>
+    </div>
+    <p class="cap">Tu invitación se va armando con lo que escribas.</p>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+/* ---------- Datos de la invitación (mismos nombres que CONFIG de invitacion-xv.html) ---------- */
+var D = {
+  nombre: '', fecha: '',
+  mensaje: 'Hay momentos que se quedan para siempre en el corazón. Quiero compartir contigo el inicio de mi nueva etapa.',
+  ceremonia: { hora: '', lugar: '', direccion: '', mapa: '' },
+  recepcion: { hora: '', lugar: '', direccion: '', mapa: '' },
+  itin: '', padres: '', padrinos: '', vestimenta: 'Formal', notaVestimenta: '',
+  color: '#b76e79',
+  regalos: { texto: '', banco: '', titular: '', cuenta: '' }
+};
+var COLORES = ['#b76e79', '#8a63b8', '#4a78b0', '#4a8567', '#9b3d55', '#a8812f'];
+
+/* ---------- Pasos y campos ---------- */
+var STEPS = [
+  { t: 'Tus datos', h: 'Cuéntanos de tu fiesta', p: 'Con tu nombre y la fecha empezamos a armar tu invitación.', f: [
+    { k: 'nombre', l: 'Nombre de la quinceañera', ph: 'Valentina' },
+    { k: 'fecha', l: '¿Qué día es?', t: 'date' },
+    { k: 'mensaje', l: 'Mensaje para tus invitados', t: 'area', rows: 4 } ] },
+  { t: 'El evento', h: '¿Dónde y a qué hora?', p: 'Llena la ceremonia, la recepción o ambas. Si solo hay una, deja la otra vacía.', f: [
+    { g: 'Ceremonia' },
+    { k: 'ceremonia.hora', l: 'Hora', t: 'time', half: 1 }, { k: 'ceremonia.lugar', l: 'Lugar', ph: 'Parroquia Nuestra Señora', half: 1 },
+    { k: 'ceremonia.direccion', l: 'Dirección' }, { k: 'ceremonia.mapa', l: 'Enlace de Google Maps (opcional)', t: 'url' },
+    { g: 'Recepción' },
+    { k: 'recepcion.hora', l: 'Hora', t: 'time', half: 1 }, { k: 'recepcion.lugar', l: 'Lugar', ph: 'Salón Jardín Aurora', half: 1 },
+    { k: 'recepcion.direccion', l: 'Dirección' }, { k: 'recepcion.mapa', l: 'Enlace de Google Maps (opcional)', t: 'url' },
+    { g: 'Itinerario (opcional)' },
+    { k: 'itin', l: 'Una actividad por línea, con su hora', t: 'area', rows: 5, ph: '17:00 Ceremonia religiosa\n19:00 Recepción\n20:00 Cena\n21:00 Baile' } ] },
+  { t: 'Tu familia', h: 'Quiénes te acompañan', p: 'Los nombres que aparecerán en tu invitación.', f: [
+    { k: 'padres', l: 'Tus padres', ph: 'Laura y Carlos Méndez' },
+    { k: 'padrinos', l: 'Tus padrinos (opcional)', ph: 'Ana y Jorge Ruiz' },
+    { k: 'vestimenta', l: 'Código de vestimenta', half: 1 }, { k: 'notaVestimenta', l: 'Nota (opcional)', ph: 'Se reserva el color rosa', half: 1 } ] },
+  { t: 'El estilo', h: 'Dale tu toque final', p: 'Elige el color de tu invitación y, si quieres, una sugerencia de regalo.', f: [
+    { c: 1 },
+    { g: 'Sugerencia de regalo (opcional, puedes dejarlo en blanco)' },
+    { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo. Si deseas tener un detalle, puedes hacerlo por transferencia.' },
+    { k: 'regalos.banco', l: 'Banco', half: 1 }, { k: 'regalos.titular', l: 'Titular', half: 1 },
+    { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' } ] }
+];
+var paso = 0;
+
+/* ---------- Utilidades ---------- */
+function q(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function get(k){ return k.split('.').reduce(function(o, x){ return o[x]; }, D); }
+function set(k, v){ var a = k.split('.'), o = D; while(a.length > 1) o = o[a.shift()]; o[a[0]] = v; }
+function slug(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+
+/* ---------- Dibujo ---------- */
+function campo(f){
+  if(f.g) return '<h3 class="gh">' + f.g + '</h3>';
+  if(f.c) return '<div class="f"><label>Color principal</label><div class="sw" id="sw">' +
+    COLORES.map(function(c){ return '<button type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>'; }).join('') +
+    '<input type="color" data-k="color" value="' + D.color + '" aria-label="Otro color"></div></div>';
+  var id = 'f_' + f.k.replace('.', '_'), v = get(f.k), ph = esc(f.ph || '');
+  var inp = f.t === 'area'
+    ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="' + (f.rows || 3) + '" placeholder="' + ph + '">' + esc(v) + '</textarea>'
+    : '<input id="' + id + '" data-k="' + f.k + '" type="' + (f.t || 'text') + '" value="' + esc(v) + '" placeholder="' + ph + '">';
+  return '<div class="f' + (f.half ? ' h' : '') + '"><label for="' + id + '">' + f.l + '</label>' + inp + '</div>';
+}
+function marcarColor(){
+  document.querySelectorAll('#sw button').forEach(function(b){ b.classList.toggle('on', b.dataset.c === D.color); });
+  var cc = document.querySelector('#sw input[type=color]'); if(cc) cc.classList.toggle('on', COLORES.indexOf(D.color) < 0);
+}
+function mostrar(){
+  var s = STEPS[paso];
+  q('steps').innerHTML = STEPS.map(function(x, i){
+    return (i ? '<span class="ln"></span>' : '') + '<span class="s' + (i === paso ? ' on' : i < paso ? ' done' : '') + '"><b>' + (i + 1) + '</b><em>' + x.t + '</em></span>';
+  }).join('');
+  q('h').textContent = s.h; q('p').textContent = s.p;
+  q('form').innerHTML = s.f.map(campo).join('');
+  q('next').textContent = paso === STEPS.length - 1 ? 'Crear mi invitación' : 'Continuar';
+  q('back').style.display = paso ? 'block' : 'none';
+  q('err').textContent = ''; q('err').className = 'err';
+  marcarColor();
+}
+function vista(){
+  var n = D.nombre.trim();
+  q('pn').textContent = n || 'Valentina'; q('pn').classList.toggle('g', !n);
+  q('pd').textContent = D.fecha ? D.fecha.split('-').reverse().join(' / ') : '20 / 03 / 2027'; q('pd').classList.toggle('g', !D.fecha);
+  q('url').textContent = 'brindi.com/' + (slug(n) || 'valentina');
+  q('pcard').style.setProperty('--pc', D.color);
+}
+
+/* ---------- Validación y envío ---------- */
+function validar(i){
+  if(i === 0){
+    if(!D.nombre.trim()) return 'Escribe el nombre de la quinceañera.';
+    if(!D.fecha) return 'Elige la fecha de tu fiesta.';
+  }
+  if(i === 1){
+    var n = 0;
+    for(var k of ['ceremonia', 'recepcion']){
+      var e = D[k];
+      if(e.lugar.trim() || e.hora){
+        n++;
+        if(!e.lugar.trim() || !e.hora) return 'En ' + (k === 'ceremonia' ? 'la ceremonia' : 'la recepción') + ', escribe el lugar y la hora.';
+      }
+    }
+    if(!n) return 'Agrega al menos la ceremonia o la recepción.';
+  }
+  if(i === 2){
+    if(!D.padres.trim()) return 'Escribe el nombre de tus padres.';
+    if(!D.vestimenta.trim()) return 'Indica el código de vestimenta.';
+  }
+  return '';
+}
+function crear(){
+  var itin = D.itin.split('\n').map(function(l){ return l.trim().match(/^(\d{1,2}):(\d{2})\s+(.+)$/); }).filter(Boolean)
+    .map(function(m){ return { hora: ('0' + m[1]).slice(-2) + ':' + m[2], evento: m[3] }; });
+  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
+    padres: D.padres.trim(), padrinos: D.padrinos.trim(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color };
+  /* El panel lee este borrador, lo guarda en la base de datos y arma los links.
+     Si no hay sesión, el panel manda a crear cuenta y vuelve a guardarlo. */
+  try { localStorage.setItem('brindi_borrador', JSON.stringify(o)); }
+  catch(e){ q('err').textContent = 'Tu navegador no deja guardar el borrador. Desactiva el modo privado e inténtalo de nuevo.'; return; }
+  location.href = 'panel.html';
+}
+function siguiente(){
+  var e = validar(paso);
+  if(e){ q('err').textContent = e; q('err').className = 'err'; return; }
+  if(paso < STEPS.length - 1){ paso++; mostrar(); window.scrollTo(0, 0); } else crear();
+}
+
+/* ---------- Eventos ---------- */
+q('form').addEventListener('input', function(ev){
+  var k = ev.target.dataset.k; if(!k) return;
+  set(k, ev.target.value);
+  if(k === 'color') marcarColor();
+  vista();
+});
+q('form').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-c]'); if(!b) return;
+  D.color = b.dataset.c; q('form').querySelector('input[type=color]').value = D.color; marcarColor(); vista();
+});
+q('form').addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && ev.target.tagName === 'INPUT'){ ev.preventDefault(); siguiente(); } });
+q('next').addEventListener('click', siguiente);
+q('back').addEventListener('click', function(){ if(paso){ paso--; mostrar(); } });
+
+var pre = new URLSearchParams(location.search).get('nombre');
+if(pre) D.nombre = pre.slice(0, 40);
+mostrar(); vista();
+
+/* Sesión: si hay una cuenta iniciada, muestra su correo y el botón para cerrarla */
+if(typeof sb !== 'undefined'){
+  sb.auth.getSession().then(function(r){
+    var s = r.data && r.data.session;
+    if(s){ q('sesMail').textContent = s.user.email || 'Sesión iniciada'; q('ses').hidden = false; }
+  }).catch(function(){});
+  q('salir').addEventListener('click', async function(){
+    var b = q('salir'); b.disabled = true; b.textContent = 'Saliendo…';
+    try { await sb.auth.signOut(); } catch(e){}
+    location.href = 'login.html';
+  });
+}
+</script>
+</body>
+</html>

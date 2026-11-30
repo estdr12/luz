@@ -72,6 +72,11 @@ footer .fname{font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;m
 .spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--sand);border-top-color:var(--acc);animation:g .9s linear infinite}
 @keyframes g{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.rv{transition:none}.scroll{animation:none}}
+/* sin destello azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
+*{-webkit-tap-highlight-color:transparent}
+button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outline-offset:3px}
 </style>
 </head>
 <body>
