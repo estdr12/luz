@@ -195,7 +195,7 @@ function mostrar(){
   q('h').textContent = s.h; q('p').textContent = s.p;
   q('form').innerHTML = s.f.map(campo).join('');
   q('next').textContent = paso === STEPS.length - 1 ? 'Crear mi invitación' : 'Continuar';
-  q('back').style.display = paso ? 'block' : 'none';
+  q('back').style.display = 'block';
   q('err').textContent = ''; q('err').className = 'err';
   marcarColor();
 }
@@ -338,7 +338,10 @@ q('form').addEventListener('click', function(ev){
 q('form').addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && ev.target.tagName === 'INPUT' && !ev.target.dataset.it){ ev.preventDefault(); siguiente(); } });
 itEnlazar(q('form'));
 q('next').addEventListener('click', siguiente);
-q('back').addEventListener('click', function(){ if(paso){ paso--; mostrar(); } });
+q('back').addEventListener('click', function(){
+  if(paso){ paso--; mostrar(); window.scrollTo(0, 0); }
+  else location.href = 'index.html';             // en el primer paso, regresa al inicio
+});
 
 var pre = new URLSearchParams(location.search).get('nombre');
 if(pre) D.nombre = pre.slice(0, 40);
