@@ -147,7 +147,11 @@ q('form').addEventListener('submit', async function(ev){
   b.disabled = true; decir(msg, '');
   try {
     if(modo === 'crear'){
-      var r = await sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: aqui() } });
+      /* Si venías de crear.html, el borrador viaja con la cuenta para no perderlo al confirmar el correo desde otro navegador */
+      var bor = null; try { bor = JSON.parse(localStorage.getItem('brindi_borrador')); } catch(e){}
+      var opc = { emailRedirectTo: aqui() };
+      if(bor && bor.nombre && bor.fecha) opc.data = { borrador: bor };
+      var r = await sb.auth.signUp({ email: email, password: pass, options: opc });
       if(r.error) throw r.error;
       if(r.data.session) return irSiguiente();                       // la confirmación por correo está desactivada
       if(r.data.user && r.data.user.identities && !r.data.user.identities.length) throw { message: 'already registered' };
