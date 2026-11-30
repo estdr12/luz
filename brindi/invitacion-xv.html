@@ -162,7 +162,7 @@ function opcionesPases(n, def){
   return '<label class="lb" for="asistentes">¿Cuántos pases deseas?</label><select name="asistentes" id="asistentes">' + o + '</select>';
 }
 function rsvpSec(){
-  var cab = '<section class="alt rv"><h2>¿Me acompañas?</h2>';
+  var cab = '<section class="rv"><h2>¿Me acompañas?</h2>';
   if(CODIGO && !INV){                                   // link personalizado que no existe o ya fue eliminado
     return cab + '<p>Este enlace personalizado no es válido.</p><p>Pídele uno nuevo a quien te invitó.</p></section>';
   }
@@ -218,19 +218,26 @@ async function enviarRsvp(ev){
   b.disabled = false; b.textContent = 'Enviar';
 }
 
+/* Los fondos se intercalan claro / más oscuro según las secciones que tenga esta invitación,
+   así nunca quedan dos seguidas del mismo color aunque falte alguna (mensaje, itinerario, regalo...) */
+function alternarFondos(){
+  var n = 0;
+  document.querySelectorAll('#app > section:not(.hero)').forEach(function(sec){ sec.classList.toggle('alt', n++ % 2 === 1); });
+}
+
 function plantilla(c){
   return '' +
   '<section class="hero">' + (/^https?:\/\//i.test(c.foto || '') ? '<img class="photo" src="' + esc(c.foto) + '" alt="">' : '') +
     '<div class="small">Mis</div><div class="xv">XV AÑOS</div><div class="name">' + esc(c.nombre) + '</div>' +
     '<div class="xv">' + esc(fechaCorta(c.fecha)) + '</div><div class="scroll">Desliza ↓</div></section>' +
   (c.mensaje ? '<section class="rv"><h2>Con mucho cariño</h2><div class="div"></div><p>' + esc(c.mensaje) + '</p></section>' : '') +
-  '<section class="alt rv"><h2>Falta poco</h2><div class="cd" id="cd"></div></section>' +
+  '<section class="rv"><h2>Falta poco</h2><div class="cd" id="cd"></div></section>' +
   '<section class="rv"><h2>Mi familia</h2><p><b>Mis padres</b></p><p>' + esc(c.padres) + '</p>' +
     (c.padrinos ? '<div class="div"></div><p><b>Mis padrinos</b></p><p>' + esc(c.padrinos) + '</p>' : '') + '</section>' +
-  '<section class="alt"><h2 class="rv">Cuándo y dónde</h2><p class="date rv">' + esc(fechaLarga(c.fecha)) + '</p>' +
+  '<section><h2 class="rv">Cuándo y dónde</h2><p class="date rv">' + esc(fechaLarga(c.fecha)) + '</p>' +
     lugarCard('Ceremonia', c.ceremonia) + lugarCard('Recepción', c.recepcion) + '</section>' +
   itinerarioSec(c) +
-  '<section class="alt rv"><h2>Vestimenta</h2><p><b>' + esc(c.vestimenta) + '</b></p>' +
+  '<section class="rv"><h2>Vestimenta</h2><p><b>' + esc(c.vestimenta) + '</b></p>' +
     (c.notaVestimenta ? '<p>' + esc(c.notaVestimenta) + '</p>' : '') + '</section>' +
   regalosSec(c) +
   rsvpSec() +
@@ -264,6 +271,7 @@ function render(){
   document.documentElement.style.setProperty('--acc', CONFIG.color);
   document.title = 'XV Años de ' + CONFIG.nombre;
   $('app').innerHTML = plantilla(CONFIG);
+  alternarFondos();
   var bc = $('copiar');
   if(bc) bc.addEventListener('click', function(){ copiar(CONFIG.regalos.cuenta, bc); });
   var f = $('rsvp'); if(f) f.addEventListener('submit', enviarRsvp);
