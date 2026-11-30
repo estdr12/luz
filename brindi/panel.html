@@ -129,7 +129,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   </div>
 
   <div class="acts">
-    <div class="act" aria-disabled="true"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>Editar<small>Pronto</small></div>
+    <a class="act" href="editar.html"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg>Editar</a>
     <a class="act" href="invitados.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg>Invitados</a>
     <button class="act" type="button" id="abrirCompartir"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/></svg>Compartir</button>
   </div>
@@ -240,7 +240,10 @@ function pintar(inv, resumen, nuevo){
   q('fe').textContent = fechaLarga(d.fecha);
   q('ver').href = linkInvitacion(inv);
   q('sInv').textContent = resumen.invitados; q('sConf').textContent = resumen.confirmados; q('sPases').textContent = resumen.pases;
-  q('toast').hidden = !nuevo;
+  var aviso = null;
+  try { aviso = sessionStorage.getItem('brindi_aviso'); sessionStorage.removeItem('brindi_aviso'); } catch(e){}
+  if(aviso) q('toast').textContent = aviso; else if(nuevo) q('toast').textContent = 'Tu invitación quedó guardada.';
+  q('toast').hidden = !(aviso || nuevo);
   document.title = 'XV de ' + d.nombre + ' · Brindi';
   q('cargando').hidden = true; q('error').hidden = true; q('panel').hidden = false;
   if(location.hash === '#compartir' && !window.__abierto){ window.__abierto = true; abrirHoja(); pestana(true); }   // viene de «Agregar» en Invitados

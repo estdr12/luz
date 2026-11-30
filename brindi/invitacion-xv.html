@@ -202,6 +202,7 @@ function errRsvp(e){
   if(m.indexOf('por encima') > -1) return 'Elegiste más pases de los que tienes asignados.';
   if(m.indexOf('enlace no v') > -1) return 'Este enlace ya no es válido. Pide uno nuevo.';
   if(m.indexOf('no encontrada') > -1) return 'No encontramos esta invitación.';
+  if(m.indexOf('mite') > -1) return 'Esta invitación ya no recibe más confirmaciones. Avisa a quien te invitó.';
   return 'No se pudo enviar. Inténtalo de nuevo.';
 }
 function enviarRsvp(ev){

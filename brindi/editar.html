@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Editar invitación · Brindi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap">
+<style>
+:root{--bg:#f8f4ef;--ink:#2a2125;--mut:#6e6468;--acc:#a85a69;--rose:#f1d6dc;--line:#e2d9d0;
+--serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip;
+padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 24px}
+[hidden]{display:none!important}
+
+.top{display:flex;align-items:center;padding:16px 0 6px}
+.atras{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);text-decoration:none;font:500 16px var(--sans);margin-left:-4px;padding-right:12px}
+h1{font:500 clamp(30px,8vw,40px)/1.15 var(--serif);margin:6px 0 6px}
+.intro{color:var(--mut);margin:0 0 20px;font-size:16px}
+
+.card{background:#fff;border-radius:28px;padding:26px 22px;margin-bottom:14px;box-shadow:0 10px 40px rgba(60,40,30,.06)}
+.card h2{font:500 24px/1.2 var(--serif);margin:0 0 18px}
+.form{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:560px){.form{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}.f{grid-column:span 2}.f.h{grid-column:span 1}.gh{grid-column:span 2}}
+.gh{margin:8px 0 -4px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:600}
+label{display:block;font-size:15px;font-weight:500;margin-bottom:6px}
+input,textarea{width:100%;min-width:0;max-width:100%;border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px 18px;font:400 17px var(--sans);color:var(--ink)}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
+.sw input[type=color]{-webkit-appearance:none;appearance:none;width:38px;height:38px;padding:0;border:3px solid #fff;border-radius:50%;cursor:pointer;
+background:conic-gradient(#ff4d4d,#ffb020,#f5e642,#4cc764,#35c3f0,#4a6cf7,#b04cf0,#ff4d4d);box-shadow:0 0 0 1px var(--line)}
+.sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.sw input[type=color]::-webkit-color-swatch{border:0;border-radius:50%;opacity:0}
+.sw input[type=color]::-moz-color-swatch{border:0;border-radius:50%;opacity:0}
+.sw input[type=color].on{box-shadow:0 0 0 2px var(--ink)}
+.sw{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw button.on{box-shadow:0 0 0 2px var(--ink)}
+
+/* barra de guardar, siempre a la mano */
+.guardar{position:sticky;bottom:0;z-index:5;margin:0 -16px;padding:22px 16px calc(14px + env(safe-area-inset-bottom,0px));
+background:linear-gradient(to bottom,rgba(248,244,239,0),var(--bg) 38%)}
+.guardar .in{max-width:640px;margin:0 auto}
+.err{font-size:15px;color:#b3261e;text-align:center;margin:0 0 10px}
+.err:empty{display:none}
+.btn{display:block;width:100%;border:0;border-radius:99px;background:var(--acc);color:#fff;padding:17px;font:600 17px var(--sans);cursor:pointer;box-shadow:0 10px 24px rgba(168,90,105,.3)}
+.btn:disabled{opacity:.65;cursor:default}
+.btn.sec{display:inline-block;width:auto;text-decoration:none;padding:15px 32px}
+
+.estado{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;color:var(--mut)}
+.spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--rose);border-top-color:var(--acc);animation:g .9s linear infinite}
+@keyframes g{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+
+/* sin recuadro azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
+*{-webkit-tap-highlight-color:transparent}
+button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<div class="estado" id="cargando" role="status"><div class="spin"></div>Cargando tu invitación…</div>
+<div class="estado" id="error" hidden>
+  <p style="margin:0;max-width:320px">No pudimos cargar tu invitación. Revisa tu conexión e inténtalo de nuevo.</p>
+  <button class="btn sec" type="button" id="reintentar">Intentar de nuevo</button>
+</div>
+
+<main class="wrap" id="app" hidden>
+  <header class="top"><a class="atras" href="panel.html">&larr; Panel</a></header>
+  <h1>Editar invitación</h1>
+  <p class="intro">Los cambios se ven en tu invitación en cuanto los guardes, con los mismos links de siempre.</p>
+  <div id="secciones"></div>
+  <div class="guardar">
+    <div class="in">
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" type="button" id="guardar">Guardar cambios</button>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script>
+/* ---------- Datos: los mismos campos que pide crear.html ---------- */
+var D = null, INV = null, sucio = false;
+var COLORES = ['#b76e79', '#8a63b8', '#4a78b0', '#4a8567', '#9b3d55', '#a8812f'];
+var SECCIONES = [
+  { t: 'Tu fiesta', f: [
+    { k: 'nombre', l: 'Nombre de la quinceañera', ph: 'Valentina' },
+    { k: 'fecha', l: '¿Qué día es?', t: 'date' },
+    { k: 'mensaje', l: 'Mensaje para tus invitados', t: 'area', rows: 4 } ] },
+  { t: 'El evento', f: [
+    { g: 'Ceremonia' },
+    { k: 'ceremonia.hora', l: 'Hora', t: 'time', half: 1 }, { k: 'ceremonia.lugar', l: 'Lugar', ph: 'Parroquia Nuestra Señora', half: 1 },
+    { k: 'ceremonia.direccion', l: 'Dirección' }, { k: 'ceremonia.mapa', l: 'Enlace de Google Maps (opcional)', t: 'url' },
+    { g: 'Recepción' },
+    { k: 'recepcion.hora', l: 'Hora', t: 'time', half: 1 }, { k: 'recepcion.lugar', l: 'Lugar', ph: 'Salón Jardín Aurora', half: 1 },
+    { k: 'recepcion.direccion', l: 'Dirección' }, { k: 'recepcion.mapa', l: 'Enlace de Google Maps (opcional)', t: 'url' },
+    { g: 'Itinerario (opcional)' },
+    { k: 'itin', l: 'Una actividad por línea, con su hora', t: 'area', rows: 5, ph: '17:00 Ceremonia religiosa\n19:00 Recepción\n20:00 Cena\n21:00 Baile' } ] },
+  { t: 'Tu familia', f: [
+    { k: 'padres', l: 'Tus padres', ph: 'Laura y Carlos Méndez' },
+    { k: 'padrinos', l: 'Tus padrinos (opcional)', ph: 'Ana y Jorge Ruiz' },
+    { k: 'vestimenta', l: 'Código de vestimenta', half: 1 }, { k: 'notaVestimenta', l: 'Nota (opcional)', ph: 'Se reserva el color rosa', half: 1 } ] },
+  { t: 'Estilo y regalo', f: [
+    { c: 1 },
+    { g: 'Sugerencia de regalo (opcional)' },
+    { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo. Si deseas tener un detalle, puedes hacerlo por transferencia.' },
+    { k: 'regalos.banco', l: 'Banco', half: 1 }, { k: 'regalos.titular', l: 'Titular', half: 1 },
+    { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' } ] }
+];
+
+/* ---------- Utilidades ---------- */
+function q(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function get(k){ return k.split('.').reduce(function(o, x){ return o[x]; }, D); }
+function set(k, v){ var a = k.split('.'), o = D; while(a.length > 1) o = o[a.shift()]; o[a[0]] = v; }
+
+/* De lo guardado en la base → a lo que muestra el formulario */
+function aFormulario(d){
+  function ev(e){ e = e || {}; return { hora: e.hora || '', lugar: e.lugar || '', direccion: e.direccion || '', mapa: e.mapa || '' }; }
+  var r = d.regalos || {};
+  return {
+    nombre: d.nombre || '', fecha: d.fecha || '', mensaje: d.mensaje || '',
+    ceremonia: ev(d.ceremonia), recepcion: ev(d.recepcion),
+    itin: (d.itinerario || []).map(function(i){ return i.hora + ' ' + i.evento; }).join('\n'),
+    padres: d.padres || '', padrinos: d.padrinos || '', vestimenta: d.vestimenta || '', notaVestimenta: d.notaVestimenta || '',
+    color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0],
+    regalos: { texto: r.texto || '', banco: r.banco || '', titular: r.titular || '', cuenta: r.cuenta || '' }
+  };
+}
+/* Del formulario → a lo que se guarda, con largos y formatos controlados */
+function aDatos(){
+  var itin = D.itin.split('\n').map(function(l){ return l.trim().match(/^(\d{1,2}):(\d{2})\s+(.+)$/); }).filter(Boolean)
+    .map(function(m){ return { hora: ('0' + m[1]).slice(-2) + ':' + m[2], evento: m[3] }; });
+  function s(x, n){ return String(x == null ? '' : x).trim().slice(0, n); }
+  function ev(e){ return { hora: s(e.hora, 5), lugar: s(e.lugar, 120), direccion: s(e.direccion, 200), mapa: /^https?:\/\//i.test(e.mapa || '') ? s(e.mapa, 500) : '' }; }
+  return {
+    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '',
+    ceremonia: ev(D.ceremonia), recepcion: ev(D.recepcion),
+    itinerario: itin.slice(0, 30).map(function(i){ return { hora: i.hora, evento: s(i.evento, 120) }; }),
+    padres: s(D.padres, 120), padrinos: s(D.padrinos, 120), vestimenta: s(D.vestimenta, 60), notaVestimenta: s(D.notaVestimenta, 200),
+    regalos: { texto: s(D.regalos.texto, 400), banco: s(D.regalos.banco, 60), titular: s(D.regalos.titular, 80), cuenta: s(D.regalos.cuenta, 40) },
+    color: /^#[0-9a-f]{6}$/i.test(D.color) ? D.color : COLORES[0]
+  };
+}
+
+/* ---------- Dibujo ---------- */
+function campo(f){
+  if(f.g) return '<h3 class="gh">' + f.g + '</h3>';
+  if(f.c) return '<div class="f"><label>Color principal</label><div class="sw">' +
+    COLORES.map(function(c){ return '<button type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>'; }).join('') +
+    '<input type="color" data-k="color" value="' + D.color + '" aria-label="Otro color"></div></div>';
+  var id = 'f_' + f.k.replace('.', '_'), v = get(f.k), ph = esc(f.ph || '');
+  var inp = f.t === 'area'
+    ? '<textarea id="' + id + '" data-k="' + f.k + '" rows="' + (f.rows || 3) + '" placeholder="' + ph + '">' + esc(v) + '</textarea>'
+    : '<input id="' + id + '" data-k="' + f.k + '" type="' + (f.t || 'text') + '" value="' + esc(v) + '" placeholder="' + ph + '">';
+  return '<div class="f' + (f.half ? ' h' : '') + '"><label for="' + id + '">' + f.l + '</label>' + inp + '</div>';
+}
+function marcarColor(){
+  document.querySelectorAll('.sw button').forEach(function(b){ b.classList.toggle('on', b.dataset.c === D.color); });
+  var cc = document.querySelector('.sw input[type=color]'); if(cc) cc.classList.toggle('on', COLORES.indexOf(D.color) < 0);
+}
+function dibujar(){
+  q('secciones').innerHTML = SECCIONES.map(function(s){
+    return '<section class="card"><h2>' + s.t + '</h2><div class="form">' + s.f.map(campo).join('') + '</div></section>';
+  }).join('');
+  marcarColor();
+}
+
+/* ---------- Validación (mismas reglas que al crear) ---------- */
+function validar(){
+  if(!D.nombre.trim()) return [0, 'Escribe el nombre de la quinceañera.'];
+  if(!D.fecha) return [0, 'Elige la fecha de tu fiesta.'];
+  var n = 0;
+  for(var k of ['ceremonia', 'recepcion']){
+    var e = D[k];
+    if(e.lugar.trim() || e.hora){
+      n++;
+      if(!e.lugar.trim() || !e.hora) return [1, 'En ' + (k === 'ceremonia' ? 'la ceremonia' : 'la recepción') + ', escribe el lugar y la hora.'];
+    }
+  }
+  if(!n) return [1, 'Agrega al menos la ceremonia o la recepción.'];
+  if(!D.padres.trim()) return [2, 'Escribe el nombre de tus padres.'];
+  if(!D.vestimenta.trim()) return [2, 'Indica el código de vestimenta.'];
+  return null;
+}
+function fallo(t, seccion){
+  q('err').textContent = t;
+  if(seccion != null) document.querySelectorAll('.card')[seccion].scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---------- Guardar ---------- */
+async function guardar(){
+  q('err').textContent = '';
+  var v = validar(); if(v) return fallo(v[1], v[0]);
+  var b = q('guardar'); b.disabled = true; b.textContent = 'Guardando…';
+  try {
+    var r = await sb.from('invitaciones').update({ datos: aDatos() }).eq('id', INV.id).select('id').single();
+    if(r.error || !r.data) throw (r.error || new Error('sin respuesta'));
+    sucio = false;
+    try { sessionStorage.setItem('brindi_aviso', 'Cambios guardados.'); } catch(e){}
+    location.href = 'panel.html';
+  } catch(e){
+    console.error(e);
+    fallo('No pudimos guardar los cambios. Revisa tu conexión e inténtalo de nuevo.');
+    b.disabled = false; b.textContent = 'Guardar cambios';
+  }
+}
+
+/* ---------- Eventos ---------- */
+q('secciones').addEventListener('input', function(ev){
+  var k = ev.target.dataset.k; if(!k) return;
+  set(k, ev.target.value); sucio = true;
+  if(k === 'color') marcarColor();
+});
+q('secciones').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-c]'); if(!b) return;
+  D.color = b.dataset.c; sucio = true;
+  q('secciones').querySelector('input[type=color]').value = D.color; marcarColor();
+});
+q('guardar').addEventListener('click', guardar);
+q('reintentar').addEventListener('click', function(){ q('error').hidden = true; q('cargando').hidden = false; cargar(); });
+window.addEventListener('beforeunload', function(ev){ if(sucio){ ev.preventDefault(); ev.returnValue = ''; } });   // avisa si hay cambios sin guardar
+
+/* ---------- Carga ---------- */
+async function cargar(){
+  try {
+    var ses = (await sb.auth.getSession()).data.session;
+    if(!ses){ location.replace('login.html?next=editar.html'); return; }
+    var l = await sb.from('invitaciones').select('id,slug,datos').order('created_at', { ascending: true }).limit(1);
+    if(l.error) throw l.error;
+    if(!l.data[0]){ location.replace('crear.html'); return; }
+    INV = l.data[0]; D = aFormulario(INV.datos);
+    dibujar();
+    q('cargando').hidden = true; q('error').hidden = true; q('app').hidden = false;
+  } catch(e){ console.error(e); q('cargando').hidden = true; q('error').hidden = false; }
+}
+cargar();
+</script>
+</body>
+</html>
