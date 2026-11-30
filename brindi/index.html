@@ -24,7 +24,7 @@ nav{display:flex;align-items:center;justify-content:space-between;max-width:1120
 background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.75);box-shadow:0 6px 24px rgba(60,40,30,.07);
 -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
 .logo{font-family:var(--serif);font-style:italic;font-size:28px;line-height:1.2;color:var(--acc)}
-.login{display:inline-block;text-decoration:none;line-height:1.2;background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:99px;padding:10px 22px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
+.login{background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:99px;padding:10px 22px;font:500 15px var(--sans);color:var(--ink);cursor:pointer}
 .login:hover{background:#fff}
 
 /* portada */
@@ -101,14 +101,8 @@ h3{font-size:21px;font-weight:600;margin:0 0 4px;line-height:1.25}
 /* cierre */
 .cta{background:var(--rose);border-radius:36px;text-align:center;padding:70px 24px;margin-bottom:60px}
 .cta p{color:var(--mut);margin:12px auto 28px;max-width:460px}
-footer{padding:0 0 40px;text-align:center;font-size:15px;color:var(--mut)}
-
-/* sin recuadro azul al tocar; el aro de enfoque solo aparece al navegar con teclado */
-*{-webkit-tap-highlight-color:transparent}
-button,a,.btn,.login{-webkit-user-select:none;user-select:none;touch-action:manipulation}
-button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
-button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
-body{overflow-x:clip}
+footer{padding:0 0 40px;text-align:center;font-size:15px;color:var(--mut);line-height:2}
+footer a{color:var(--mut);text-underline-offset:3px}footer a:hover{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -117,7 +111,7 @@ body{overflow-x:clip}
   <nav>
     <span class="logo">Brindi</span>
     <!-- Por ahora no hace nada; luego se enlazará al inicio de sesión -->
-    <a class="login" href="login.html">Iniciar sesión</a>
+    <button class="login" type="button">Iniciar sesión</button>
   </nav>
 </div>
 
@@ -198,7 +192,7 @@ body{overflow-x:clip}
   </div>
 </div>
 
-<footer>Brindi · Invitaciones digitales</footer>
+<footer>Brindi · Invitaciones digitales<br><a href="privacidad.html">Aviso de privacidad</a> · <a href="terminos.html">Términos y condiciones</a></footer>
 
 <script>
 (function(){
