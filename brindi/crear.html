@@ -75,6 +75,20 @@ background:conic-gradient(#ff4d4d,#ffb020,#f5e642,#4cc764,#35c3f0,#4a6cf7,#b04cf
 button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outline-offset:3px}
+
+/* itinerario con botones */
+.it-ayuda{margin:-2px 0 12px;font-size:14px;color:var(--mut)}
+.it-lista{display:flex;flex-direction:column;gap:10px}
+.it-fila{display:grid;grid-template-columns:128px minmax(0,1fr) 44px;gap:8px;align-items:center}
+.it-fila input{padding:12px 14px;font-size:16px}
+.it-x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--mut);font:400 26px/1 var(--sans);cursor:pointer;padding:0}
+.it-x:hover{background:#fbe9ea;color:#b3261e}
+.it-add{display:block;width:100%;margin-top:12px;border:1.5px dashed var(--acc);background:none;color:var(--acc);border-radius:99px;padding:13px;font:600 16px var(--sans);cursor:pointer}
+.it-add:hover{background:var(--rose)}
+.it-sug{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mut)}
+.it-sug button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+.it-sug button:hover{background:var(--rose)}
+@media(max-width:380px){.it-fila{grid-template-columns:112px minmax(0,1fr) 40px;gap:6px}.it-x{width:40px;height:40px}}
 </style>
 </head>
 <body>
@@ -108,7 +122,7 @@ var D = {
   mensaje: 'Hay momentos que se quedan para siempre en el corazón. Quiero compartir contigo el inicio de mi nueva etapa.',
   ceremonia: { hora: '', lugar: '', direccion: '', mapa: '' },
   recepcion: { hora: '', lugar: '', direccion: '', mapa: '' },
-  itin: '', padres: '', padrinos: '', vestimenta: 'Formal', notaVestimenta: '',
+  itin: [], padres: '', padrinos: '', vestimenta: 'Formal', notaVestimenta: '',
   color: '#b76e79',
   regalos: { texto: '', banco: '', titular: '', cuenta: '' }
 };
@@ -128,7 +142,7 @@ var STEPS = [
     { k: 'recepcion.hora', l: 'Hora', t: 'time', half: 1 }, { k: 'recepcion.lugar', l: 'Lugar', ph: 'Salón Jardín Aurora', half: 1 },
     { k: 'recepcion.direccion', l: 'Dirección' }, { k: 'recepcion.mapa', l: 'Enlace de Google Maps (opcional)', t: 'url' },
     { g: 'Itinerario (opcional)' },
-    { k: 'itin', l: 'Una actividad por línea, con su hora', t: 'area', rows: 5, ph: '17:00 Ceremonia religiosa\n19:00 Recepción\n20:00 Cena\n21:00 Baile' } ] },
+    { it: 1 } ] },
   { t: 'Tu familia', h: 'Quiénes te acompañan', p: 'Los nombres que aparecerán en tu invitación.', f: [
     { k: 'padres', l: 'Tus padres', ph: 'Laura y Carlos Méndez' },
     { k: 'padrinos', l: 'Tus padrinos (opcional)', ph: 'Ana y Jorge Ruiz' },
@@ -152,6 +166,7 @@ function slug(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLo
 /* ---------- Dibujo ---------- */
 function campo(f){
   if(f.g) return '<h3 class="gh">' + f.g + '</h3>';
+  if(f.it) return '<div class="f" id="itin">' + itinHTML() + '</div>';
   if(f.c) return '<div class="f"><label>Color principal</label><div class="sw" id="sw">' +
     COLORES.map(function(c){ return '<button type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>'; }).join('') +
     '<input type="color" data-k="color" value="' + D.color + '" aria-label="Otro color"></div></div>';
@@ -201,6 +216,7 @@ function validar(i){
       }
     }
     if(!n) return 'Agrega al menos la ceremonia o la recepción.';
+    if(itIncompleto()) return 'En el itinerario, cada actividad necesita su hora y su nombre. Complétala o quítala con la ×.';
   }
   if(i === 2){
     if(!D.padres.trim()) return 'Escribe el nombre de tus padres.';
@@ -209,8 +225,7 @@ function validar(i){
   return '';
 }
 function crear(){
-  var itin = D.itin.split('\n').map(function(l){ return l.trim().match(/^(\d{1,2}):(\d{2})\s+(.+)$/); }).filter(Boolean)
-    .map(function(m){ return { hora: ('0' + m[1]).slice(-2) + ':' + m[2], evento: m[3] }; });
+  var itin = itLimpio().slice(0, 30);
   var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
     padres: D.padres.trim(), padrinos: D.padrinos.trim(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color };
   /* El panel lee este borrador, lo guarda en la base de datos y arma los links.
@@ -225,6 +240,66 @@ function siguiente(){
   if(paso < STEPS.length - 1){ paso++; mostrar(); window.scrollTo(0, 0); } else crear();
 }
 
+/* ---------- Itinerario con botones (hora + nombre, sin escribir formatos) ---------- */
+var SUGERENCIAS = ['Ceremonia', 'Recepción', 'Cena', 'Vals', 'Baile', 'Pastel', 'Cierre'];
+function itFila(it, i){
+  return '<div class="it-fila" data-row="' + i + '">' +
+    '<input type="time" data-it="hora" value="' + esc(it.hora) + '" aria-label="Hora de la actividad ' + (i + 1) + '">' +
+    '<input type="text" data-it="evento" maxlength="120" value="' + esc(it.evento) + '" placeholder="Ej. Cena" aria-label="Nombre de la actividad ' + (i + 1) + '">' +
+    '<button type="button" class="it-x" data-del="' + i + '" aria-label="Quitar actividad ' + (i + 1) + '">&times;</button></div>';
+}
+function itinHTML(){
+  return '<label>Actividades del día</label><p class="it-ayuda">Agrega cada momento de tu fiesta con su hora.</p>' +
+    '<div class="it-lista">' + D.itin.map(itFila).join('') + '</div>' +
+    '<button type="button" class="it-add" data-add="1">+ Agregar actividad</button>' +
+    '<div class="it-sug"><span>O toca una:</span>' + SUGERENCIAS.map(function(s){ return '<button type="button" data-sug="' + s + '">' + s + '</button>'; }).join('') + '</div>';
+}
+function itRender(foco){
+  var c = document.getElementById('itin'); if(!c) return;
+  c.innerHTML = itinHTML();
+  if(foco){ var el = c.querySelector('[data-row="' + foco.row + '"] [data-it="' + foco.f + '"]'); if(el) el.focus(); }
+}
+function itSucio(){ if(typeof sucio !== 'undefined') sucio = true; }
+function itOrden(a, b){ return (a.hora || '99:99') < (b.hora || '99:99') ? -1 : (a.hora || '99:99') > (b.hora || '99:99') ? 1 : 0; }
+function itSiguienteHora(){
+  var u = D.itin.length ? D.itin[D.itin.length - 1].hora : '';
+  if(!/^\d{2}:\d{2}$/.test(u)) return '17:00';
+  var h = (parseInt(u.slice(0, 2), 10) + 1) % 24; return ('0' + h).slice(-2) + u.slice(2);
+}
+function itAgregar(nombre){
+  if(D.itin.length >= 30) return;
+  D.itin.push({ hora: itSiguienteHora(), evento: nombre });
+  itSucio(); itRender(nombre ? null : { row: D.itin.length - 1, f: 'evento' });
+}
+function itLimpio(){
+  return D.itin.filter(function(i){ return /^\d{1,2}:\d{2}$/.test(i.hora) && i.evento.trim(); }).slice().sort(itOrden)
+    .map(function(i){ return { hora: ('0' + i.hora).slice(-5), evento: i.evento.trim().slice(0, 120) }; });
+}
+function itIncompleto(){
+  return D.itin.some(function(i){ return (!!i.hora) !== (!!i.evento.trim()); });
+}
+function itEnlazar(cont){
+  cont.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-add],[data-del],[data-sug]'); if(!b) return;
+    if(b.hasAttribute('data-add')) itAgregar('');
+    else if(b.hasAttribute('data-sug')) itAgregar(b.dataset.sug);
+    else { D.itin.splice(+b.dataset.del, 1); itSucio(); itRender(); }
+  });
+  cont.addEventListener('input', function(ev){
+    var f = ev.target.dataset.it, r = ev.target.closest('[data-row]'); if(!f || !r) return;
+    D.itin[+r.dataset.row][f] = ev.target.value; itSucio();
+  });
+  cont.addEventListener('change', function(ev){      // al cambiar una hora, se acomodan las actividades en orden
+    if(ev.target.dataset.it !== 'hora') return;
+    var r = ev.target.closest('[data-row]'), obj = D.itin[+r.dataset.row], antes = D.itin.slice();
+    D.itin.sort(itOrden);
+    if(D.itin.some(function(x, i){ return x !== antes[i]; })) itRender({ row: D.itin.indexOf(obj), f: 'evento' });
+  });
+  cont.addEventListener('keydown', function(ev){
+    if(ev.key === 'Enter' && ev.target.dataset.it){ ev.preventDefault(); if(ev.target.dataset.it === 'evento') itAgregar(''); }
+  });
+}
+
 /* ---------- Eventos ---------- */
 q('form').addEventListener('input', function(ev){
   var k = ev.target.dataset.k; if(!k) return;
@@ -236,7 +311,8 @@ q('form').addEventListener('click', function(ev){
   var b = ev.target.closest('[data-c]'); if(!b) return;
   D.color = b.dataset.c; q('form').querySelector('input[type=color]').value = D.color; marcarColor(); vista();
 });
-q('form').addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && ev.target.tagName === 'INPUT'){ ev.preventDefault(); siguiente(); } });
+q('form').addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && ev.target.tagName === 'INPUT' && !ev.target.dataset.it){ ev.preventDefault(); siguiente(); } });
+itEnlazar(q('form'));
 q('next').addEventListener('click', siguiente);
 q('back').addEventListener('click', function(){ if(paso){ paso--; mostrar(); } });
 
