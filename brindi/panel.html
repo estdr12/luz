@@ -16,13 +16,24 @@ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bott
 [hidden]{display:none!important}
 
 /* barra superior */
-.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px}
 .logo{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.2;color:var(--acc)}
-.ses{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:99px;padding:7px 7px 7px 18px;margin-bottom:16px;font-size:14px;color:var(--mut);box-shadow:0 4px 18px rgba(60,40,30,.05)}
-.ses span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ses{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:99px;padding:5px 5px 5px 16px;min-width:0;font-size:14px;color:var(--mut);box-shadow:0 4px 18px rgba(60,40,30,.05)}
+.ses span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ses button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
 .ses button:hover{background:var(--rose)}
 .ses button:disabled{opacity:.6;cursor:default}
+.top .logo{flex:none}
+.top .ses{flex:0 1 auto}
+@media(max-width:380px){.ses{padding-left:12px}.ses span{display:none}}
+
+/* eliminar invitación */
+.borrar{display:block;margin:34px auto 0;background:none;border:0;color:#b3261e;font:500 15px var(--sans);cursor:pointer;padding:10px 8px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+.borrar:hover{opacity:1}
+.btn.peligro{background:#b3261e;box-shadow:0 10px 24px rgba(179,38,30,.28)}
+.btn:disabled{opacity:.65;cursor:default}
+.hoja .aviso-del{margin:0 0 4px;color:var(--mut);font-size:16px}
+
 
 /* portada: lo único protagonista de la pantalla */
 .cover{--pc:#b76e79;position:relative;overflow:hidden;border-radius:30px;padding:64px 24px 58px;text-align:center;color:#3b2f2f;
@@ -112,8 +123,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 <main class="wrap" id="panel" hidden>
   <header class="top">
     <span class="logo">Brindi</span>
+    <div class="ses"><span id="sesMail"></span><button type="button" id="salir">Cerrar sesión</button></div>
   </header>
-  <div class="ses"><span id="sesMail"></span><button type="button" id="salir">Cerrar sesión</button></div>
 
   <div class="toast" id="toast" role="status" hidden>Tu invitación quedó guardada.</div>
 
@@ -137,7 +148,21 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     <a class="act" href="invitados.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg>Invitados</a>
     <button class="act" type="button" id="abrirCompartir"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/></svg>Compartir</button>
   </div>
+
+  <button class="borrar" type="button" id="borrar">Eliminar invitación</button>
 </main>
+
+<div class="velo" id="veloDel" hidden>
+  <div class="hoja" id="hojaDel" role="alertdialog" aria-modal="true" aria-labelledby="dTit" tabindex="-1">
+    <h2 id="dTit">¿Eliminar tu invitación?</h2>
+    <p class="aviso-del" id="dTxt"></p>
+    <p class="msg" id="dMsg" role="alert"></p>
+    <div class="fila">
+      <button class="btn sec" type="button" id="dNo">Cancelar</button>
+      <button class="btn peligro" type="button" id="dSi">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
 
 <div class="velo" id="velo" hidden>
   <div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hTit" tabindex="-1">
@@ -378,6 +403,40 @@ q('fPers').addEventListener('submit', async function(ev){
     RESUMEN.invitados++; q('sInv').textContent = RESUMEN.invitados;
   } catch(e){ console.error(e); msg.textContent = 'No pudimos crear el link. Revisa tu conexión e inténtalo de nuevo.'; }
   b.disabled = false; b.textContent = 'Crear link';
+});
+
+/* ---------- Eliminar invitación ---------- */
+var focoDel = null;
+function abrirDel(){
+  focoDel = document.activeElement;
+  q('dTxt').textContent = 'Se borrará la invitación de ' + ACTUAL.datos.nombre + ', todos sus links y las confirmaciones de tus invitados. Esto no se puede deshacer.';
+  q('dMsg').textContent = '';
+  q('veloDel').hidden = false; document.body.style.overflow = 'hidden'; q('dNo').focus();
+}
+function cerrarDel(){
+  if(q('dSi').disabled) return;
+  q('veloDel').hidden = true; document.body.style.overflow = '';
+  if(focoDel && focoDel.focus) focoDel.focus();
+}
+q('borrar').addEventListener('click', function(){ if(ACTUAL) abrirDel(); });
+q('dNo').addEventListener('click', cerrarDel);
+q('veloDel').addEventListener('click', function(ev){ if(ev.target === q('veloDel')) cerrarDel(); });
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && !q('veloDel').hidden) cerrarDel(); });
+q('dSi').addEventListener('click', async function(){
+  var b = q('dSi'); b.disabled = true; b.textContent = 'Eliminando…'; q('dMsg').textContent = '';
+  try {
+    var g = await sb.from('invitados').delete().eq('invitacion_id', ACTUAL.id);       // primero sus invitados
+    if(g.error) throw g.error;
+    var r = await sb.from('invitaciones').delete().eq('id', ACTUAL.id).select('id');
+    if(r.error) throw r.error;
+    if(!r.data || !r.data.length) throw new Error('No se borró ninguna fila (revisa la política de borrado en Supabase)');
+    try { localStorage.removeItem(KEY); } catch(e){}
+    location.replace('crear.html');
+  } catch(e){
+    console.error(e);
+    q('dMsg').textContent = 'No pudimos eliminar la invitación. Revisa tu conexión e inténtalo de nuevo.';
+    b.disabled = false; b.textContent = 'Sí, eliminar';
+  }
 });
 
 q('salir').addEventListener('click', async function(){
