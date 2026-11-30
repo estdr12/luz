@@ -71,6 +71,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .it-sug{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;font-size:14px;color:var(--mut)}
 .it-sug button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
 .it-sug button:hover{background:var(--rose)}
+.it-nueva{animation:itIn .32s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.it-nueva:not(:first-child){animation-name:itIn2}
+.it-sale{animation:itOut .26s ease-in forwards;overflow:hidden;pointer-events:none}
+@keyframes itIn{from{opacity:0;transform:translateY(-8px);max-height:0}to{opacity:1;transform:none;max-height:70px}}
+@keyframes itIn2{from{opacity:0;transform:translateY(-8px);max-height:0;margin-top:-10px}to{opacity:1;transform:none;max-height:70px;margin-top:0}}
+@keyframes itOut{from{opacity:1;max-height:70px}to{opacity:0;transform:translateX(24px);max-height:0;margin-bottom:-10px}}
+@media(prefers-reduced-motion:reduce){.it-nueva,.it-sale{animation:none}}
 @media(max-width:380px){.it-fila{grid-template-columns:112px minmax(0,1fr) 40px;gap:6px}.it-x{width:40px;height:40px}}
 </style>
 </head>
@@ -240,10 +247,27 @@ function itinHTML(){
     '<button type="button" class="it-add" data-add="1">+ Agregar actividad</button>' +
     '<div class="it-sug"><span>O toca una:</span>' + SUGERENCIAS.map(function(s){ return '<button type="button" data-sug="' + s + '">' + s + '</button>'; }).join('') + '</div>';
 }
-function itRender(foco){
+function itRender(foco, nueva){
   var c = document.getElementById('itin'); if(!c) return;
   c.innerHTML = itinHTML();
-  if(foco){ var el = c.querySelector('[data-row="' + foco.row + '"] [data-it="' + foco.f + '"]'); if(el) el.focus(); }
+  if(nueva != null){                                   // la fila recién agregada aparece con animación
+    var f = c.querySelector('[data-row="' + nueva + '"]');
+    if(f){
+      f.classList.add('it-nueva');
+      f.addEventListener('animationend', function(){ f.classList.remove('it-nueva'); }, { once: true });
+      if(f.scrollIntoView) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+  if(foco){ var el = c.querySelector('[data-row="' + foco.row + '"] [data-it="' + foco.f + '"]'); if(el) el.focus({ preventScroll: true }); }
+}
+var itOcupado = false;
+function itQuitar(i){                                  // la fila se desvanece y luego se borra
+  if(itOcupado) return;
+  var fila = document.querySelector('#itin [data-row="' + i + '"]');
+  var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fin(){ D.itin.splice(i, 1); itSucio(); itOcupado = false; itRender(); }
+  if(!fila || reducido){ fin(); return; }
+  itOcupado = true; fila.classList.add('it-sale'); setTimeout(fin, 260);
 }
 function itSucio(){ if(typeof sucio !== 'undefined') sucio = true; }
 function itOrden(a, b){ return (a.hora || '99:99') < (b.hora || '99:99') ? -1 : (a.hora || '99:99') > (b.hora || '99:99') ? 1 : 0; }
@@ -255,7 +279,7 @@ function itSiguienteHora(){
 function itAgregar(nombre){
   if(D.itin.length >= 30) return;
   D.itin.push({ hora: itSiguienteHora(), evento: nombre });
-  itSucio(); itRender(nombre ? null : { row: D.itin.length - 1, f: 'evento' });
+  itSucio(); itRender(nombre ? null : { row: D.itin.length - 1, f: 'evento' }, D.itin.length - 1);
 }
 function itLimpio(){
   return D.itin.filter(function(i){ return /^\d{1,2}:\d{2}$/.test(i.hora) && i.evento.trim(); }).slice().sort(itOrden)
@@ -269,7 +293,7 @@ function itEnlazar(cont){
     var b = ev.target.closest('[data-add],[data-del],[data-sug]'); if(!b) return;
     if(b.hasAttribute('data-add')) itAgregar('');
     else if(b.hasAttribute('data-sug')) itAgregar(b.dataset.sug);
-    else { D.itin.splice(+b.dataset.del, 1); itSucio(); itRender(); }
+    else itQuitar(+b.dataset.del);
   });
   cont.addEventListener('input', function(ev){
     var f = ev.target.dataset.it, r = ev.target.closest('[data-row]'); if(!f || !r) return;
