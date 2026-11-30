@@ -25,10 +25,12 @@ h1{font:500 clamp(32px,8vw,40px)/1.15 var(--serif);margin:6px 0 18px}
 .stat b{display:block;font:400 32px/1.1 var(--serif)}
 .stat span{font-size:14px;color:var(--mut)}
 
-.barra{margin:20px 0 14px;display:flex;flex-direction:column;gap:12px}
+.barra{margin:20px 0 14px;display:flex;flex-direction:column;gap:10px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:9px 16px;font:500 15px var(--sans);color:var(--mut);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.chip .n{opacity:.65;font-weight:400;margin-left:2px}
+.chip .n:empty{display:none}
 .chip[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
 input[type=search]{width:100%;border:1px solid var(--line);border-radius:99px;background:#fff;padding:12px 20px;font:400 16px var(--sans);color:var(--ink);-webkit-appearance:none;appearance:none}
 input[type=search]:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transparent}
@@ -106,6 +108,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       <button class="chip" type="button" data-f="confirmada" aria-pressed="false">Confirmados</button>
       <button class="chip" type="button" data-f="pendiente" aria-pressed="false">Pendientes</button>
     </div>
+    <div class="chips" id="chipsOrigen" role="group" aria-label="Tipo de link">
+      <button class="chip" type="button" data-o="todos" aria-pressed="true">Todos los links</button>
+      <button class="chip" type="button" data-o="personalizado" aria-pressed="false">Personalizados <span class="n" id="nPers"></span></button>
+      <button class="chip" type="button" data-o="libre" aria-pressed="false">Libre <span class="n" id="nLibre"></span></button>
+    </div>
     <input type="search" id="buscar" placeholder="Buscar por nombre" aria-label="Buscar por nombre" autocomplete="off">
   </div>
 
@@ -136,7 +143,8 @@ function q(id){ return document.getElementById(id); }
 function norm(s){ return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 function pl(n, u, p){ return n + ' ' + (n === 1 ? u : p); }
 
-var INV = null, GUESTS = [], filtro = 'todos', texto = '', focoPrevio = null;
+var INV = null, GUESTS = [], filtro = 'todos', origen = 'todos', texto = '', focoPrevio = null;
+function esPers(g){ return g.tipo === 'personalizado'; }
 
 /* ---------- Enlaces ---------- */
 function urlInv(g){
@@ -171,7 +179,9 @@ var ETIQUETA = { confirmada: 'Confirmada', pendiente: 'Pendiente', declinada: 'N
 function visibles(){
   var t = norm(texto);
   return GUESTS.filter(function(g){
-    return (filtro === 'todos' || g.estado === filtro) && (!t || norm(g.nombre).indexOf(t) > -1);
+    return (filtro === 'todos' || g.estado === filtro) &&
+           (origen === 'todos' || (origen === 'personalizado') === esPers(g)) &&
+           (!t || norm(g.nombre).indexOf(t) > -1);
   });
 }
 function boton(clase, txt){ var b = document.createElement('button'); b.type = 'button'; b.className = 'mini ' + clase; b.textContent = txt; return b; }
@@ -198,6 +208,10 @@ function pintar(){
   q('sConf').textContent = conf.length;
   q('sPend').textContent = GUESTS.filter(function(g){ return g.estado === 'pendiente'; }).length;
   q('sPases').textContent = conf.reduce(function(a, g){ return a + (g.pases_confirmados || 0); }, 0);
+
+  var nP = GUESTS.filter(esPers).length;
+  q('nPers').textContent = nP ? '(' + nP + ')' : '';
+  q('nLibre').textContent = GUESTS.length - nP ? '(' + (GUESTS.length - nP) + ')' : '';
 
   var lista = q('lista'), v = visibles();
   lista.innerHTML = '';
@@ -270,6 +284,12 @@ q('chips').addEventListener('click', function(ev){
   var b = ev.target.closest('[data-f]'); if(!b) return;
   filtro = b.dataset.f;
   q('chips').querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed', c === b); });
+  pintar();
+});
+q('chipsOrigen').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-o]'); if(!b) return;
+  origen = b.dataset.o;
+  q('chipsOrigen').querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed', c === b); });
   pintar();
 });
 q('buscar').addEventListener('input', function(ev){ texto = ev.target.value; pintar(); });
