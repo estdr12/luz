@@ -18,7 +18,11 @@ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bott
 /* barra superior */
 .top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
 .logo{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.2;color:var(--acc)}
-.salir{background:none;border:0;color:var(--mut);font:500 15px var(--sans);cursor:pointer;padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+.ses{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:99px;padding:7px 7px 7px 18px;margin-bottom:16px;font-size:14px;color:var(--mut);box-shadow:0 4px 18px rgba(60,40,30,.05)}
+.ses span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ses button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+.ses button:hover{background:var(--rose)}
+.ses button:disabled{opacity:.6;cursor:default}
 
 /* portada: lo único protagonista de la pantalla */
 .cover{--pc:#b76e79;position:relative;overflow:hidden;border-radius:30px;padding:64px 24px 58px;text-align:center;color:#3b2f2f;
@@ -108,8 +112,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 <main class="wrap" id="panel" hidden>
   <header class="top">
     <span class="logo">Brindi</span>
-    <button class="salir" type="button" id="salir">Cerrar sesión</button>
   </header>
+  <div class="ses"><span id="sesMail"></span><button type="button" id="salir">Cerrar sesión</button></div>
 
   <div class="toast" id="toast" role="status" hidden>Tu invitación quedó guardada.</div>
 
@@ -263,6 +267,7 @@ async function iniciar(){
       return;
     }
     var user = ses.user;
+    q('sesMail').textContent = user.email || 'Sesión iniciada';
     var l = await sb.from('invitaciones').select('id,slug,datos').order('created_at', { ascending: true }).limit(1);
     if(l.error) throw l.error;
     var inv = l.data[0] || null, nuevo = false, bor = leerBorrador(user);
@@ -375,7 +380,11 @@ q('fPers').addEventListener('submit', async function(ev){
   b.disabled = false; b.textContent = 'Crear link';
 });
 
-q('salir').addEventListener('click', async function(){ await sb.auth.signOut(); location.replace('index.html'); });
+q('salir').addEventListener('click', async function(){
+  var b = q('salir'); b.disabled = true; b.textContent = 'Saliendo…';
+  try { await sb.auth.signOut(); } catch(e){}
+  location.replace('index.html');
+});
 q('reintentar').addEventListener('click', iniciar);
 iniciar();
 </script>
