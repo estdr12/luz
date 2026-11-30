@@ -106,7 +106,15 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transpa
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
-<script src="supabase-config.js"></script>
+<script>
+/* Se captura aquí, ANTES de cargar Supabase, porque este lo limpia al procesar el regreso de Google o del correo */
+var VIENE_DE_AUTH = /access_token=|type=signup|[?&]code=/.test(location.hash + location.search);
+function marcarAuth(){ try { localStorage.setItem('brindi_auth_ts', String(Date.now())); } catch(e){} }
+function authPendiente(){
+  try { var t = +localStorage.getItem('brindi_auth_ts'); localStorage.removeItem('brindi_auth_ts'); return !!t && Date.now() - t < 10 * 60 * 1000; } catch(e){ return false; }
+}
+</script>
+<script src="supabase-config.js?v=2"></script>
 <script>
 function q(id){ return document.getElementById(id); }
 var params = new URLSearchParams(location.search);
@@ -161,6 +169,7 @@ q('form').addEventListener('submit', async function(ev){
       var bor = null; try { bor = JSON.parse(localStorage.getItem('brindi_borrador')); } catch(e){}
       var opc = { emailRedirectTo: aqui() };
       if(bor && bor.nombre && bor.fecha) opc.data = { borrador: bor };
+      marcarAuth();
       var r = await sb.auth.signUp({ email: email, password: pass, options: opc });
       if(r.error) throw r.error;
       if(r.data.session) return irSiguiente();                       // la confirmación por correo está desactivada
@@ -178,6 +187,7 @@ q('form').addEventListener('submit', async function(ev){
 /* Google */
 q('google').addEventListener('click', async function(){
   var b = q('google'); b.disabled = true; decir(q('msg'), '');
+  marcarAuth();
   var r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: aqui() } });
   if(r.error){ decir(q('msg'), 'No se pudo iniciar con Google. ¿Ya lo activaste en Supabase?'); b.disabled = false; }
 });
@@ -211,7 +221,7 @@ sb.auth.getSession().then(function(r){
   if(!s) return;
   var recuperando = /type=recovery/.test(location.hash);
   if(recuperando) return;
-  var vieneDeAuth = VIENE_DE_AUTH;
+  var pend = authPendiente(), vieneDeAuth = VIENE_DE_AUTH || pend;
   if(vieneDeAuth) return irSiguiente();
   q('sesCorreo').textContent = s.user.email || 'tu cuenta';
   q('vistaAuth').classList.add('hide'); q('aviso').style.display = 'none';
