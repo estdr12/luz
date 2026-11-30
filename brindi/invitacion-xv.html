@@ -20,6 +20,19 @@ section{padding:56px 28px;position:relative}
 .hero{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--tx);
 background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.18),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--acc) 55%,#fff) 0%,#fff 100%);padding-top:calc(56px + env(safe-area-inset-top,0px))}
 .hero::before{content:"";position:absolute;inset:16px;border:1px solid var(--acc);border-radius:200px 200px 12px 12px;pointer-events:none}
+/* portadas: el color/fondo (p-) y la forma del marco (m-) se eligen por separado en crear/editar */
+.hero.m-recto::before{border-radius:14px}
+.hero.m-doble::before{border:5px double var(--acc);border-radius:14px}
+.hero.m-lineas::before{inset:22px 16px;border:0;border-top:1px solid var(--acc);border-bottom:1px solid var(--acc);border-radius:0}
+.hero.p-noche{color:#fff;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.10),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--acc) 38%,#1f1519) 0%,#1a1215 100%)}
+.hero.p-noche::before{border-color:color-mix(in srgb,var(--acc) 55%,#fff)}
+.p-noche .name{color:color-mix(in srgb,var(--acc) 40%,#fff)}
+.p-noche .photo{border-color:color-mix(in srgb,var(--acc) 55%,#fff)}
+.hero.p-color{color:#fff;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.20),transparent 45%),linear-gradient(160deg,var(--acc) 0%,color-mix(in srgb,var(--acc) 72%,#000) 100%)}
+.hero.p-color::before{border-color:rgba(255,255,255,.7)}
+.p-color .name{color:#fff}
+.p-color .photo{border-color:#fff}
+.hero.p-crema{background:var(--cream)}
 .photo{width:170px;height:170px;border-radius:50%;object-fit:cover;border:4px solid var(--acc);margin-bottom:14px}
 .small{letter-spacing:.35em;text-transform:uppercase;font-size:14px}
 .xv{font-size:26px;letter-spacing:.25em;margin-top:6px}
@@ -97,12 +110,15 @@ var MAX_LIBRE = 6;          // pases a elegir en el link libre
 var CONFIG = null;          // datos de la invitación (vienen de la base)
 var INV = null;             // invitado del link personalizado: { nombre, pases, estado }
 
-var BASE = { nombre: '', foto: '', mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79' };
+var BASE = { nombre: '', foto: '', mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco' };
 function normalizar(d){
   var c = {};
   for(var k in BASE) c[k] = (d && d[k] != null) ? d[k] : BASE[k];
   if(!/^#[0-9a-f]{6}$/i.test(c.color)) c.color = BASE.color;
   if(!Array.isArray(c.itinerario)) c.itinerario = [];
+  if(c.portada === 'minimal'){ c.portada = 'crema'; if(!d || !d.marco) c.marco = 'lineas'; }   // nombre anterior de esa portada
+  if(['clasica', 'noche', 'color', 'crema'].indexOf(c.portada) < 0) c.portada = 'clasica';
+  if(['arco', 'recto', 'doble', 'lineas'].indexOf(c.marco) < 0) c.marco = 'arco';
   return c;
 }
 
@@ -221,13 +237,13 @@ async function enviarRsvp(ev){
 /* Los fondos se intercalan claro / más oscuro según las secciones que tenga esta invitación,
    así nunca quedan dos seguidas del mismo color aunque falte alguna (mensaje, itinerario, regalo...) */
 function alternarFondos(){
-  var n = 0;
+  var n = CONFIG.portada === 'crema' ? 1 : 0;      // si la portada ya es crema, la primera sección va en beige para que se note el corte
   document.querySelectorAll('#app > section:not(.hero)').forEach(function(sec){ sec.classList.toggle('alt', n++ % 2 === 1); });
 }
 
 function plantilla(c){
   return '' +
-  '<section class="hero">' + (/^https?:\/\//i.test(c.foto || '') ? '<img class="photo" src="' + esc(c.foto) + '" alt="">' : '') +
+  '<section class="hero p-' + c.portada + ' m-' + c.marco + '">' + (/^https?:\/\//i.test(c.foto || '') ? '<img class="photo" src="' + esc(c.foto) + '" alt="">' : '') +
     '<div class="small">Mis</div><div class="xv">XV AÑOS</div><div class="name">' + esc(c.nombre) + '</div>' +
     '<div class="xv">' + esc(fechaCorta(c.fecha)) + '</div><div class="scroll">Desliza ↓</div></section>' +
   (c.mensaje ? '<section class="rv"><h2>Con mucho cariño</h2><div class="div"></div><p>' + esc(c.mensaje) + '</p></section>' : '') +

@@ -237,7 +237,9 @@ function limpiar(b){
     itinerario: (Array.isArray(b.itinerario) ? b.itinerario : []).slice(0, 30).map(function(i){ return { hora: s(i && i.hora, 5), evento: s(i && i.evento, 120) }; }),
     padres: s(b.padres, 120), padrinos: s(b.padrinos, 120), vestimenta: s(b.vestimenta, 60), notaVestimenta: s(b.notaVestimenta, 200),
     regalos: { texto: s(r.texto, 400), banco: s(r.banco, 60), titular: s(r.titular, 80), cuenta: s(r.cuenta, 40) },
-    color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#b76e79'
+    color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#b76e79',
+    portada: ['clasica', 'noche', 'color', 'crema'].indexOf(b.portada === 'minimal' ? 'crema' : b.portada) > -1 ? (b.portada === 'minimal' ? 'crema' : b.portada) : 'clasica',
+    marco: ['arco', 'recto', 'doble', 'lineas'].indexOf(b.marco) > -1 ? b.marco : 'arco'
   };
 }
 function borrarBorrador(user){

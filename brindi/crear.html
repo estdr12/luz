@@ -95,6 +95,28 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 @keyframes itIn2{from{opacity:0;transform:translateY(-8px);max-height:0;margin-top:-10px}to{opacity:1;transform:none;max-height:70px;margin-top:0}}
 @keyframes itOut{from{opacity:1;max-height:70px}to{opacity:0;transform:translateX(24px);max-height:0;margin-bottom:-10px}}
 @media(prefers-reduced-motion:reduce){.it-nueva,.it-sale{animation:none}}
+/* selector de portada: color y forma del marco */
+.port{--pcol:#b76e79}
+.pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pg + label{margin-top:20px}
+@media(max-width:480px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pt{border:0;background:#fff;border-radius:18px;padding:8px 8px 10px;cursor:pointer;text-align:center;font:500 14px var(--sans);color:var(--ink,#2a2125);box-shadow:0 0 0 1px var(--line,#e2d9d0);transition:box-shadow .2s,transform .2s}
+.pt:hover{transform:translateY(-2px)}
+.pt.on{box-shadow:0 0 0 2px var(--ink,#2a2125)}
+.pt em{display:block;font-style:normal;margin-top:8px}
+.th{display:flex;align-items:center;justify-content:center;height:100px;border-radius:12px;position:relative;overflow:hidden}
+.th::before{content:"";position:absolute;inset:6px;border:1px solid var(--pcol)}
+.th i{position:relative;font:italic 400 22px Georgia,serif;color:var(--pcol)}
+.fr-arco::before{border-radius:60px 60px 6px 6px}
+.fr-recto::before{border-radius:8px}
+.fr-doble::before{border:4px double var(--pcol);border-radius:8px}
+.fr-lineas::before{inset:12px 6px;border:0;border-top:1px solid var(--pcol);border-bottom:1px solid var(--pcol);border-radius:0}
+.th-clasica{background:linear-gradient(160deg,color-mix(in srgb,var(--pcol) 55%,#fff),#fff)}
+.th-noche{background:linear-gradient(160deg,color-mix(in srgb,var(--pcol) 38%,#1f1519),#1a1215)}
+.th-noche::before{border-color:color-mix(in srgb,var(--pcol) 55%,#fff)}.th-noche i{color:color-mix(in srgb,var(--pcol) 40%,#fff)}
+.th-color{background:linear-gradient(160deg,var(--pcol),color-mix(in srgb,var(--pcol) 72%,#000))}
+.th-color::before{border-color:rgba(255,255,255,.7)}.th-color i{color:#fff}
+.th-crema{background:#fffaf5}
 @media(max-width:380px){.it-fila{grid-template-columns:112px minmax(0,1fr) 40px;gap:6px}.it-x{width:40px;height:40px}}
 </style>
 </head>
@@ -130,7 +152,7 @@ var D = {
   ceremonia: { hora: '', lugar: '', direccion: '', mapa: '' },
   recepcion: { hora: '', lugar: '', direccion: '', mapa: '' },
   itin: [], padres: '', padrinos: '', vestimenta: 'Formal', notaVestimenta: '',
-  color: '#b76e79',
+  color: '#b76e79', portada: 'clasica', marco: 'arco',
   regalos: { texto: '', banco: '', titular: '', cuenta: '' }
 };
 var COLORES = ['#b76e79', '#8a63b8', '#4a78b0', '#4a8567', '#9b3d55', '#a8812f'];
@@ -156,6 +178,7 @@ var STEPS = [
     { k: 'vestimenta', l: 'Código de vestimenta', half: 1 }, { k: 'notaVestimenta', l: 'Nota (opcional)', ph: 'Se reserva el color rosa', half: 1 } ] },
   { t: 'El estilo', h: 'Dale tu toque final', p: 'Elige el color de tu invitación y, si quieres, una sugerencia de regalo.', f: [
     { c: 1 },
+    { p: 1 },
     { g: 'Sugerencia de regalo (opcional, puedes dejarlo en blanco)' },
     { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo. Si deseas tener un detalle, puedes hacerlo por transferencia.' },
     { k: 'regalos.banco', l: 'Banco', half: 1 }, { k: 'regalos.titular', l: 'Titular', half: 1 },
@@ -174,6 +197,7 @@ function slug(s){ return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLo
 function campo(f){
   if(f.g) return '<h3 class="gh">' + f.g + '</h3>';
   if(f.it) return '<div class="f" id="itin">' + itinHTML() + '</div>';
+  if(f.p) return '<div class="f">' + portadaHTML() + '</div>';
   if(f.c) return '<div class="f"><label>Color principal</label><div class="sw" id="sw">' +
     COLORES.map(function(c){ return '<button type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>'; }).join('') +
     '<input type="color" data-k="color" value="' + D.color + '" aria-label="Otro color"></div></div>';
@@ -184,6 +208,7 @@ function campo(f){
   return '<div class="f' + (f.half ? ' h' : '') + '"><label for="' + id + '">' + f.l + '</label>' + inp + '</div>';
 }
 function marcarColor(){
+  var pg = document.getElementById('port'); if(pg) pg.style.setProperty('--pcol', D.color);
   document.querySelectorAll('#sw button').forEach(function(b){ b.classList.toggle('on', b.dataset.c === D.color); });
   var cc = document.querySelector('#sw input[type=color]'); if(cc) cc.classList.toggle('on', COLORES.indexOf(D.color) < 0);
 }
@@ -234,7 +259,7 @@ function validar(i){
 function crear(){
   var itin = itLimpio().slice(0, 30);
   var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
-    padres: D.padres.trim(), padrinos: D.padrinos.trim(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color };
+    padres: D.padres.trim(), padrinos: D.padrinos.trim(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color, portada: portadaValida(D.portada), marco: marcoValido(D.marco) };
   /* El panel lee este borrador, lo guarda en la base de datos y arma los links.
      Si no hay sesión, el panel manda a crear cuenta y vuelve a guardarlo. */
   try { localStorage.setItem('brindi_borrador', JSON.stringify(o)); }
@@ -245,6 +270,39 @@ function siguiente(){
   var e = validar(paso);
   if(e){ q('err').textContent = e; q('err').className = 'err'; return; }
   if(paso < STEPS.length - 1){ paso++; mostrar(); window.scrollTo(0, 0); } else crear();
+}
+
+/* ---------- Portadas: color y forma del marco ---------- */
+var PORTADAS = [['clasica', 'Clásica'], ['noche', 'Noche'], ['color', 'Color'], ['crema', 'Crema']];
+var MARCOS = [['arco', 'Arco'], ['recto', 'Rectángulo'], ['doble', 'Doble'], ['lineas', 'Líneas']];
+function portadaValida(v){ if(v === 'minimal') v = 'crema'; return PORTADAS.some(function(p){ return p[0] === v; }) ? v : 'clasica'; }
+function marcoValido(v){ return MARCOS.some(function(m){ return m[0] === v; }) ? v : 'arco'; }
+function pgHTML(lista, attr){
+  return '<div class="pg" role="radiogroup">' + lista.map(function(p){
+    var on = (attr === 'p' ? D.portada : D.marco) === p[0];
+    var th = attr === 'p' ? 'th-' + p[0] + ' fr-' + D.marco : 'th-' + D.portada + ' fr-' + p[0];
+    return '<button type="button" class="pt' + (on ? ' on' : '') + '" data-' + attr + '="' + p[0] + '" role="radio" aria-checked="' + on + '"><span class="th ' + th + '"><i>Ana</i></span><em>' + p[1] + '</em></button>';
+  }).join('') + '</div>';
+}
+function portadaHTML(){
+  return '<div class="port" id="port" style="--pcol:' + D.color + '"><label>Color de la portada</label>' + pgHTML(PORTADAS, 'p') +
+    '<label>Forma del marco</label>' + pgHTML(MARCOS, 'm') + '</div>';
+}
+function portadaPintar(cont){                           // actualiza en el lugar, sin perder el foco
+  cont.querySelectorAll('[data-p],[data-m]').forEach(function(b){
+    var esP = b.hasAttribute('data-p'), id = esP ? b.dataset.p : b.dataset.m;
+    var on = (esP ? D.portada : D.marco) === id;
+    b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
+    b.querySelector('.th').className = 'th ' + (esP ? 'th-' + id + ' fr-' + D.marco : 'th-' + D.portada + ' fr-' + id);
+  });
+}
+function portadaEnlazar(cont){
+  cont.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-p],[data-m]'); if(!b) return;
+    if(b.hasAttribute('data-p')) D.portada = b.dataset.p; else D.marco = b.dataset.m;
+    if(typeof sucio !== 'undefined') sucio = true;
+    portadaPintar(cont);
+  });
 }
 
 /* ---------- Itinerario con botones (hora + nombre, sin escribir formatos) ---------- */
@@ -336,7 +394,7 @@ q('form').addEventListener('click', function(ev){
   D.color = b.dataset.c; q('form').querySelector('input[type=color]').value = D.color; marcarColor(); vista();
 });
 q('form').addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && ev.target.tagName === 'INPUT' && !ev.target.dataset.it){ ev.preventDefault(); siguiente(); } });
-itEnlazar(q('form'));
+itEnlazar(q('form')); portadaEnlazar(q('form'));
 q('next').addEventListener('click', siguiente);
 q('back').addEventListener('click', function(){
   if(paso){ paso--; mostrar(); window.scrollTo(0, 0); }
