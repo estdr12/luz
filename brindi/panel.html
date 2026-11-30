@@ -40,6 +40,16 @@ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bott
 background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.2),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 55%,#fff) 0%,#fff 100%);
 box-shadow:0 14px 40px rgba(60,30,40,.12)}
 .cover::before{content:"";position:absolute;inset:14px;border:1px solid var(--pc);border-radius:200px 200px 14px 14px;pointer-events:none}
+.cover.m-recto::before{border-radius:16px}
+.cover.m-doble::before{border:5px double var(--pc);border-radius:16px}
+.cover.m-lineas::before{inset:22px 14px;border:0;border-top:1px solid var(--pc);border-bottom:1px solid var(--pc);border-radius:0}
+.cover.p-noche{color:#fff;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.10),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 38%,#1f1519) 0%,#1a1215 100%)}
+.cover.p-noche::before{border-color:color-mix(in srgb,var(--pc) 55%,#fff)}
+.cover.p-noche .nm{color:color-mix(in srgb,var(--pc) 40%,#fff)}
+.cover.p-color{color:#fff;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.20),transparent 45%),linear-gradient(160deg,var(--pc) 0%,color-mix(in srgb,var(--pc) 72%,#000) 100%)}
+.cover.p-color::before{border-color:rgba(255,255,255,.7)}
+.cover.p-color .nm{color:#fff}
+.cover.p-crema{background:#fffaf5}
 .cover .mis{letter-spacing:.35em;text-transform:uppercase;font-size:13px}
 .cover .xv{font:400 24px/1.3 'Cormorant Garamond',Georgia,serif;letter-spacing:.25em;margin-top:4px}
 .cover .nm{font-family:'Great Vibes',cursive;font-size:clamp(52px,17vw,76px);line-height:1.05;margin:10px 0 12px;color:var(--pc);max-width:100%;overflow-wrap:anywhere}
@@ -267,6 +277,11 @@ function pintar(inv, resumen, nuevo){
   ACTUAL = inv; RESUMEN = resumen;
   var d = inv.datos;
   q('cover').style.setProperty('--pc', d.color || '#b76e79');
+  var po = d.portada === 'minimal' ? 'crema' : d.portada;                       // «minimal» era el nombre anterior de «crema»
+  if(['clasica', 'noche', 'color', 'crema'].indexOf(po) < 0) po = 'clasica';
+  var ma = d.marco || (d.portada === 'minimal' ? 'lineas' : 'arco');
+  if(['arco', 'recto', 'doble', 'lineas'].indexOf(ma) < 0) ma = 'arco';
+  q('cover').className = 'cover p-' + po + ' m-' + ma;
   q('nm').textContent = d.nombre;
   q('fe').textContent = fechaLarga(d.fecha);
   q('ver').href = linkInvitacion(inv);
