@@ -202,10 +202,26 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 
 <footer>Brindi · Invitaciones digitales<br><a href="privacidad.html">Aviso de privacidad</a> · <a href="terminos.html">Términos y condiciones</a></footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script src="supabase-config.js?v=2"></script>
 <script>
 (function(){
   var inp = document.querySelector('.pill input');
-  function ir(conNombre){
+
+  /* ¿Ya hay sesión con una invitación? Se consulta al cargar para que el botón responda al instante. */
+  var yaTiene = false;
+  var revision = (async function(){
+    try {
+      var ses = (await sb.auth.getSession()).data.session;
+      if(!ses) return;
+      var r = await sb.from('invitaciones').select('id').limit(1);
+      yaTiene = !r.error && !!(r.data && r.data.length);
+    } catch(e){}
+  })();
+
+  async function ir(conNombre){
+    await Promise.race([revision, new Promise(function(ok){ setTimeout(ok, 2500); })]);   // si tarda mucho, sigue normal
+    if(yaTiene){ location.href = 'panel.html'; return; }
     var n = conNombre && inp ? inp.value.trim() : '';
     location.href = 'crear.html' + (n ? '?nombre=' + encodeURIComponent(n) : '');
   }
