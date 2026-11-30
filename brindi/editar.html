@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Editar invitación · Brindi</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Cinzel:wght@400&display=swap">
 <style>
 :root{--bg:#f8f4ef;--ink:#2a2125;--mut:#6e6468;--acc:#a85a69;--rose:#f1d6dc;--line:#e2d9d0;
 --serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -100,6 +100,13 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .th-color{background:linear-gradient(160deg,var(--pcol),color-mix(in srgb,var(--pcol) 72%,#000))}
 .th-color::before{border-color:rgba(255,255,255,.7)}.th-color i{color:#fff}
 .th-crema{background:#fffaf5}
+.pg.f3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pg.f3 .pt{font-size:13px;padding:8px 4px 10px}
+.th-letra{background:#fffaf5}
+.th-letra::before{display:none}
+.fz-caligrafica i{font:400 40px/1 'Great Vibes',cursive}
+.fz-elegante i{font:italic 400 28px/1 'Playfair Display',Georgia,serif}
+.fz-moderna i{font:400 22px/1 'Cinzel',Georgia,serif;letter-spacing:.06em;text-transform:uppercase}
 @media(max-width:380px){.it-fila{grid-template-columns:112px minmax(0,1fr) 40px;gap:6px}.it-x{width:40px;height:40px}}
 </style>
 </head>
@@ -172,7 +179,7 @@ function aFormulario(d){
     ceremonia: ev(d.ceremonia), recepcion: ev(d.recepcion),
     itin: (d.itinerario || []).map(function(i){ return { hora: String(i.hora || ''), evento: String(i.evento || '') }; }),
     padres: d.padres || '', padrinos: d.padrinos || '', vestimenta: d.vestimenta || '', notaVestimenta: d.notaVestimenta || '',
-    color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0], portada: portadaValida(d.portada), marco: d.marco ? marcoValido(d.marco) : (d.portada === 'minimal' ? 'lineas' : 'arco'),
+    color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0], portada: portadaValida(d.portada), marco: d.marco ? marcoValido(d.marco) : (d.portada === 'minimal' ? 'lineas' : 'arco'), fuente: fuenteValida(d.fuente),
     regalos: { texto: r.texto || '', banco: r.banco || '', titular: r.titular || '', cuenta: r.cuenta || '' }
   };
 }
@@ -189,7 +196,8 @@ function aDatos(){
     regalos: { texto: s(D.regalos.texto, 400), banco: s(D.regalos.banco, 60), titular: s(D.regalos.titular, 80), cuenta: s(D.regalos.cuenta, 40) },
     color: /^#[0-9a-f]{6}$/i.test(D.color) ? D.color : COLORES[0],
     portada: portadaValida(D.portada),
-    marco: marcoValido(D.marco)
+    marco: marcoValido(D.marco),
+    fuente: fuenteValida(D.fuente)
   };
 }
 
@@ -260,34 +268,39 @@ async function guardar(){
   }
 }
 
-/* ---------- Portadas: color y forma del marco ---------- */
+/* ---------- Portadas: color, forma del marco y tipo de letra ---------- */
 var PORTADAS = [['clasica', 'Clásica'], ['noche', 'Noche'], ['color', 'Color'], ['crema', 'Crema']];
 var MARCOS = [['arco', 'Arco'], ['recto', 'Rectángulo'], ['doble', 'Doble'], ['lineas', 'Líneas']];
+var FUENTES = [['caligrafica', 'Caligráfica'], ['elegante', 'Elegante'], ['moderna', 'Moderna']];
 function portadaValida(v){ if(v === 'minimal') v = 'crema'; return PORTADAS.some(function(p){ return p[0] === v; }) ? v : 'clasica'; }
 function marcoValido(v){ return MARCOS.some(function(m){ return m[0] === v; }) ? v : 'arco'; }
-function pgHTML(lista, attr){
-  return '<div class="pg" role="radiogroup">' + lista.map(function(p){
-    var on = (attr === 'p' ? D.portada : D.marco) === p[0];
-    var th = attr === 'p' ? 'th-' + p[0] + ' fr-' + D.marco : 'th-' + D.portada + ' fr-' + p[0];
-    return '<button type="button" class="pt' + (on ? ' on' : '') + '" data-' + attr + '="' + p[0] + '" role="radio" aria-checked="' + on + '"><span class="th ' + th + '"><i>Ana</i></span><em>' + p[1] + '</em></button>';
+function fuenteValida(v){ return FUENTES.some(function(f){ return f[0] === v; }) ? v : 'caligrafica'; }
+function actual(k){ return k === 'p' ? D.portada : k === 'm' ? D.marco : D.fuente; }
+function pgHTML(lista, k){
+  return '<div class="pg' + (k === 'f' ? ' f3' : '') + '" role="radiogroup">' + lista.map(function(p){
+    var on = actual(k) === p[0];
+    var th = k === 'p' ? 'th-' + p[0] + ' fr-' + D.marco : k === 'm' ? 'th-' + D.portada + ' fr-' + p[0] : 'th-letra fz-' + p[0];
+    return '<button type="button" class="pt' + (on ? ' on' : '') + '" data-' + k + '="' + p[0] + '" role="radio" aria-checked="' + on + '"><span class="th ' + th + '"><i>Ana</i></span><em>' + p[1] + '</em></button>';
   }).join('') + '</div>';
 }
 function portadaHTML(){
   return '<div class="port" id="port" style="--pcol:' + D.color + '"><label>Color de la portada</label>' + pgHTML(PORTADAS, 'p') +
-    '<label>Forma del marco</label>' + pgHTML(MARCOS, 'm') + '</div>';
+    '<label>Forma del marco</label>' + pgHTML(MARCOS, 'm') +
+    '<label>Tipo de letra</label>' + pgHTML(FUENTES, 'f') + '</div>';
 }
 function portadaPintar(cont){                           // actualiza en el lugar, sin perder el foco
-  cont.querySelectorAll('[data-p],[data-m]').forEach(function(b){
-    var esP = b.hasAttribute('data-p'), id = esP ? b.dataset.p : b.dataset.m;
-    var on = (esP ? D.portada : D.marco) === id;
+  cont.querySelectorAll('[data-p],[data-m],[data-f]').forEach(function(b){
+    var k = b.hasAttribute('data-p') ? 'p' : b.hasAttribute('data-m') ? 'm' : 'f', id = b.dataset[k];
+    var on = actual(k) === id;
     b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
-    b.querySelector('.th').className = 'th ' + (esP ? 'th-' + id + ' fr-' + D.marco : 'th-' + D.portada + ' fr-' + id);
+    if(k === 'p') b.querySelector('.th').className = 'th th-' + id + ' fr-' + D.marco;
+    if(k === 'm') b.querySelector('.th').className = 'th th-' + D.portada + ' fr-' + id;
   });
 }
 function portadaEnlazar(cont){
   cont.addEventListener('click', function(ev){
-    var b = ev.target.closest('[data-p],[data-m]'); if(!b) return;
-    if(b.hasAttribute('data-p')) D.portada = b.dataset.p; else D.marco = b.dataset.m;
+    var b = ev.target.closest('[data-p],[data-m],[data-f]'); if(!b) return;
+    if(b.hasAttribute('data-p')) D.portada = b.dataset.p; else if(b.hasAttribute('data-m')) D.marco = b.dataset.m; else D.fuente = b.dataset.f;
     if(typeof sucio !== 'undefined') sucio = true;
     portadaPintar(cont);
   });

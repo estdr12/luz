@@ -8,9 +8,13 @@
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Invitación XV Años</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@1,400&family=Cinzel:wght@400&family=Cormorant+Garamond:wght@400;600&display=swap">
 <style>
-:root{--acc:#b76e79;--dark:#2d1f24;--cream:#fffaf5;--sand:#f6ebe3;--tx:#3b2f2f}
+:root{--acc:#b76e79;--dark:#2d1f24;--cream:#fffaf5;--sand:#f6ebe3;--tx:#3b2f2f;
+--fd:'Great Vibes',cursive;--fn:78px;--fh:42px;--fw:40px;--ff:46px;--fi:normal;--ftt:none;--fls:0}
+/* tipo de letra de los títulos (se elige en crear/editar) */
+html[data-f="elegante"]{--fd:'Playfair Display',Georgia,serif;--fn:56px;--fh:32px;--fw:30px;--ff:36px;--fi:italic}
+html[data-f="moderna"]{--fd:'Cinzel',Georgia,serif;--fn:46px;--fh:26px;--fw:26px;--ff:30px;--ftt:uppercase;--fls:.07em}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--dark);color:var(--tx);font-family:'Cormorant Garamond',Georgia,serif;text-align:center;display:flex;justify-content:center}
@@ -36,10 +40,10 @@ background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.18),transparent 4
 .photo{width:170px;height:170px;border-radius:50%;object-fit:cover;border:4px solid var(--acc);margin-bottom:14px}
 .small{letter-spacing:.35em;text-transform:uppercase;font-size:14px}
 .xv{font-size:26px;letter-spacing:.25em;margin-top:6px}
-.name{font-family:'Great Vibes',cursive;font-size:78px;line-height:1.05;margin:8px 0 14px;color:var(--acc);max-width:100%;overflow-wrap:anywhere}
+.name{font-family:var(--fd);font-size:var(--fn);font-style:var(--fi);text-transform:var(--ftt);letter-spacing:var(--fls);line-height:1.05;margin:8px 0 14px;color:var(--acc);max-width:100%;overflow-wrap:anywhere}
 .scroll{position:absolute;bottom:28px;font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:.85;animation:bob 2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
-h2{font-family:'Great Vibes',cursive;color:var(--acc);font-size:42px;font-weight:400;margin:0 0 14px}
+h2{font-family:var(--fd);font-style:var(--fi);text-transform:var(--ftt);letter-spacing:var(--fls);color:var(--acc);font-size:var(--fh);font-weight:400;margin:0 0 14px}
 p{margin:6px 0;font-size:20px;line-height:1.45}
 .date{font-size:24px;font-weight:600;text-transform:capitalize}
 .div{width:70px;height:1px;background:var(--acc);margin:18px auto}
@@ -62,7 +66,7 @@ p{margin:6px 0;font-size:20px;line-height:1.45}
 .bank .k{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--acc)}
 .bank .num{font-size:22px;font-weight:600;letter-spacing:.06em;word-break:break-all}
 .para{font-size:14px;letter-spacing:.25em;text-transform:uppercase;color:var(--acc);margin:20px 0 0}
-.who{font-family:'Great Vibes',cursive;font-size:40px;line-height:1.1;color:var(--acc);margin:0;overflow-wrap:anywhere}
+.who{font-family:var(--fd);font-style:var(--fi);text-transform:var(--ftt);letter-spacing:var(--fls);font-size:var(--fw);line-height:1.1;color:var(--acc);margin:0;overflow-wrap:anywhere}
 .pases{display:inline-flex;align-items:baseline;gap:10px;background:#fff;border:1px solid var(--acc);border-radius:99px;padding:6px 24px;margin:8px 0 2px}
 .pases b{font-size:34px;line-height:1;color:var(--acc)}
 .pases span{font-size:16px;letter-spacing:.2em;text-transform:uppercase}
@@ -79,7 +83,7 @@ p{margin:6px 0;font-size:20px;line-height:1.45}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s,transform .8s}
 .rv.in{opacity:1;transform:none}
 footer{padding:34px 26px;background:var(--acc);color:#fff}
-footer .fname{font-family:'Great Vibes',cursive;font-size:46px;line-height:1.1;margin-top:4px;overflow-wrap:anywhere}
+footer .fname{font-family:var(--fd);font-style:var(--fi);text-transform:var(--ftt);letter-spacing:var(--fls);font-size:var(--ff);line-height:1.1;margin-top:4px;overflow-wrap:anywhere}
 .estado{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;text-align:center}
 .estado h2{margin:0}
 .spin{width:30px;height:30px;border-radius:50%;border:3px solid var(--sand);border-top-color:var(--acc);animation:g .9s linear infinite}
@@ -110,7 +114,7 @@ var MAX_LIBRE = 6;          // pases a elegir en el link libre
 var CONFIG = null;          // datos de la invitación (vienen de la base)
 var INV = null;             // invitado del link personalizado: { nombre, pases, estado }
 
-var BASE = { nombre: '', foto: '', mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco' };
+var BASE = { nombre: '', foto: '', mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco', fuente: 'caligrafica' };
 function normalizar(d){
   var c = {};
   for(var k in BASE) c[k] = (d && d[k] != null) ? d[k] : BASE[k];
@@ -119,6 +123,7 @@ function normalizar(d){
   if(c.portada === 'minimal'){ c.portada = 'crema'; if(!d || !d.marco) c.marco = 'lineas'; }   // nombre anterior de esa portada
   if(['clasica', 'noche', 'color', 'crema'].indexOf(c.portada) < 0) c.portada = 'clasica';
   if(['arco', 'recto', 'doble', 'lineas'].indexOf(c.marco) < 0) c.marco = 'arco';
+  if(['caligrafica', 'elegante', 'moderna'].indexOf(c.fuente) < 0) c.fuente = 'caligrafica';
   return c;
 }
 
@@ -285,6 +290,7 @@ function errorCarga(){
 }
 function render(){
   document.documentElement.style.setProperty('--acc', CONFIG.color);
+  document.documentElement.setAttribute('data-f', CONFIG.fuente);
   document.title = 'XV Años de ' + CONFIG.nombre;
   $('app').innerHTML = plantilla(CONFIG);
   alternarFondos();

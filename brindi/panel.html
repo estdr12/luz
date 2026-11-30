@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tu invitación · Brindi</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Cinzel:wght@400&family=Cormorant+Garamond:wght@400;600&display=swap">
 <style>
 :root{--bg:#f8f4ef;--ink:#2a2125;--mut:#6e6468;--acc:#a85a69;--rose:#f1d6dc;--line:#e2d9d0;
 --serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -50,6 +50,8 @@ box-shadow:0 14px 40px rgba(60,30,40,.12)}
 .cover.p-color::before{border-color:rgba(255,255,255,.7)}
 .cover.p-color .nm{color:#fff}
 .cover.p-crema{background:#fffaf5}
+.cover.f-elegante .nm{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(40px,12vw,54px)}
+.cover.f-moderna .nm{font-family:'Cinzel',Georgia,serif;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(28px,8.5vw,40px)}
 .cover .mis{letter-spacing:.35em;text-transform:uppercase;font-size:13px}
 .cover .xv{font:400 24px/1.3 'Cormorant Garamond',Georgia,serif;letter-spacing:.25em;margin-top:4px}
 .cover .nm{font-family:'Great Vibes',cursive;font-size:clamp(52px,17vw,76px);line-height:1.05;margin:10px 0 12px;color:var(--pc);max-width:100%;overflow-wrap:anywhere}
@@ -249,7 +251,8 @@ function limpiar(b){
     regalos: { texto: s(r.texto, 400), banco: s(r.banco, 60), titular: s(r.titular, 80), cuenta: s(r.cuenta, 40) },
     color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#b76e79',
     portada: ['clasica', 'noche', 'color', 'crema'].indexOf(b.portada === 'minimal' ? 'crema' : b.portada) > -1 ? (b.portada === 'minimal' ? 'crema' : b.portada) : 'clasica',
-    marco: ['arco', 'recto', 'doble', 'lineas'].indexOf(b.marco) > -1 ? b.marco : 'arco'
+    marco: ['arco', 'recto', 'doble', 'lineas'].indexOf(b.marco) > -1 ? b.marco : 'arco',
+    fuente: ['caligrafica', 'elegante', 'moderna'].indexOf(b.fuente) > -1 ? b.fuente : 'caligrafica'
   };
 }
 function borrarBorrador(user){
@@ -281,7 +284,8 @@ function pintar(inv, resumen, nuevo){
   if(['clasica', 'noche', 'color', 'crema'].indexOf(po) < 0) po = 'clasica';
   var ma = d.marco || (d.portada === 'minimal' ? 'lineas' : 'arco');
   if(['arco', 'recto', 'doble', 'lineas'].indexOf(ma) < 0) ma = 'arco';
-  q('cover').className = 'cover p-' + po + ' m-' + ma;
+  var fu = ['caligrafica', 'elegante', 'moderna'].indexOf(d.fuente) > -1 ? d.fuente : 'caligrafica';
+  q('cover').className = 'cover p-' + po + ' m-' + ma + ' f-' + fu;
   q('nm').textContent = d.nombre;
   q('fe').textContent = fechaLarga(d.fecha);
   q('ver').href = linkInvitacion(inv);
