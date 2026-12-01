@@ -164,6 +164,17 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   <button class="borrar" type="button" id="borrar">Eliminar invitación</button>
 </main>
 
+<div class="velo" id="veloRep" hidden>
+  <div class="hoja" role="alertdialog" aria-modal="true" aria-labelledby="rTit" tabindex="-1">
+    <h2 id="rTit">Ya tienes una invitación</h2>
+    <p class="aviso-del" id="rTxt"></p>
+    <div class="fila">
+      <button class="btn sec" type="button" id="rNo">Conservar la actual</button>
+      <button class="btn peligro" type="button" id="rSi">Sí, reemplazar</button>
+    </div>
+  </div>
+</div>
+
 <div class="velo" id="veloDel" hidden>
   <div class="hoja" id="hojaDel" role="alertdialog" aria-modal="true" aria-labelledby="dTit" tabindex="-1">
     <h2 id="dTit">¿Eliminar tu invitación?</h2>
@@ -261,6 +272,24 @@ function borrarBorrador(user){
   if(user.user_metadata && user.user_metadata.borrador) sb.auth.updateUser({ data: { borrador: null } });
 }
 
+/* ---------- Aviso al reemplazar una invitación ---------- */
+function preguntarReemplazo(viejo, nuevo){
+  return new Promise(function(resolve){
+    q('rTxt').textContent = 'Ya tienes la invitación de ' + viejo + '. Si la reemplazas con la de ' + nuevo +
+      ', se borrarán la invitación anterior, sus links y todos sus invitados y confirmaciones. Esto no se puede deshacer.';
+    var v = q('veloRep'); v.hidden = false; document.body.style.overflow = 'hidden'; q('rNo').focus();
+    function esc(ev){ if(ev.key === 'Escape') fin(false); }
+    function fin(ok){
+      v.hidden = true; document.body.style.overflow = '';
+      q('rSi').onclick = q('rNo').onclick = null; document.removeEventListener('keydown', esc);
+      resolve(ok);
+    }
+    q('rSi').onclick = function(){ fin(true); };
+    q('rNo').onclick = function(){ fin(false); };
+    document.addEventListener('keydown', esc);
+  });
+}
+
 /* ---------- Base de datos ---------- */
 async function crearInvitacion(datos){
   var base = slug(datos.nombre).slice(0, 50) || 'xv';
@@ -322,7 +351,9 @@ async function iniciar(){
     if(bor){
       var datos = limpiar(bor);
       if(!inv){ inv = await crearInvitacion(datos); nuevo = true; }
-      else if(confirm('Ya tienes una invitación de ' + inv.datos.nombre + '. ¿Quieres reemplazarla con la de ' + datos.nombre + '?')){
+      else if(await preguntarReemplazo(inv.datos.nombre, datos.nombre)){
+        var bg = await sb.from('invitados').delete().eq('invitacion_id', inv.id);     // la nueva invitación empieza sin los invitados de la anterior
+        if(bg.error) throw bg.error;
         var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
         if(u.error) throw u.error;
         inv = u.data; nuevo = true;
