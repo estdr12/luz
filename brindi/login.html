@@ -124,6 +124,14 @@ function authPendiente(){
 </script>
 <script src="supabase-config.js?v=2"></script>
 <script>
+/* Cierra la sesión de este navegador. Es local a propósito: no depende de que el servidor responda,
+   y borra a mano la sesión guardada por si algo falla. */
+async function cerrarSesion(){
+  try { await sb.auth.signOut({ scope: 'local' }); } catch(e){}
+  try {
+    Object.keys(localStorage).forEach(function(k){ if(/^sb-.+-auth-token/.test(k)) localStorage.removeItem(k); });
+  } catch(e){}
+}
 function q(id){ return document.getElementById(id); }
 var params = new URLSearchParams(location.search);
 var modo = 'entrar';
@@ -252,7 +260,7 @@ sb.auth.getSession().then(function(r){
 q('continuar').addEventListener('click', irSiguiente);
 q('otraCuenta').addEventListener('click', async function(){
   var b = q('otraCuenta'); b.disabled = true; b.textContent = 'Cerrando sesión…';
-  try { await sb.auth.signOut(); } catch(e){}
+  await cerrarSesion();
   q('vistaSesion').classList.add('hide'); q('vistaAuth').classList.remove('hide');
   if(params.get('aviso') === 'guardar') q('aviso').style.display = 'block';
   b.disabled = false; b.textContent = 'Usar otra cuenta';

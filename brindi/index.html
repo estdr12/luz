@@ -234,6 +234,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <script>
 (function(){
   var inp = document.querySelector('.pill input');
+/* Cierra la sesión de este navegador. Es local a propósito: no depende de que el servidor responda,
+   y borra a mano la sesión guardada por si algo falla. */
+async function cerrarSesion(){
+  try { await sb.auth.signOut({ scope: 'local' }); } catch(e){}
+  try {
+    Object.keys(localStorage).forEach(function(k){ if(/^sb-.+-auth-token/.test(k)) localStorage.removeItem(k); });
+  } catch(e){}
+}
+
   var correo = '', yaTiene = false, nombreGuardado = '';
 
   /* ¿Hay sesión? ¿Ya tiene invitación? Se consulta al cargar para que el botón responda al instante. */
@@ -263,7 +272,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
   q('sesSi').addEventListener('click', irContinuar);
   q('sesOtra').addEventListener('click', async function(){
     var b = q('sesOtra'); b.disabled = true; b.textContent = 'Cerrando sesión…';
-    try { await sb.auth.signOut(); } catch(e){}
+    await cerrarSesion();
     irCrear();                                       // como si no hubiera sesión
   });
   q('veloSes').addEventListener('click', function(ev){ if(ev.target === q('veloSes')) cerrarAviso(); });

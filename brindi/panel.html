@@ -237,6 +237,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 <script src="supabase-config.js?v=2"></script>
 <script>
 var KEY = 'brindi_borrador';
+/* Cierra la sesión de este navegador. Es local a propósito: no depende de que el servidor responda,
+   y borra a mano la sesión guardada por si algo falla. */
+async function cerrarSesion(){
+  try { await sb.auth.signOut({ scope: 'local' }); } catch(e){}
+  try {
+    Object.keys(localStorage).forEach(function(k){ if(/^sb-.+-auth-token/.test(k)) localStorage.removeItem(k); });
+  } catch(e){}
+}
 function q(id){ return document.getElementById(id); }
 function slug(s){ return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
 function fechaCorta(f){ if(!f) return ''; var p = f.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }   // día/mes/año, igual que en la invitación
@@ -494,7 +502,7 @@ q('dSi').addEventListener('click', async function(){
 
 q('salir').addEventListener('click', async function(){
   var b = q('salir'); b.disabled = true; b.textContent = 'Saliendo…';
-  try { await sb.auth.signOut(); } catch(e){}
+  await cerrarSesion();
   location.replace('index.html');
 });
 q('reintentar').addEventListener('click', iniciar);
