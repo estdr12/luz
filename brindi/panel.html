@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tu invitación · Brindi</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Cormorant+Garamond:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Cinzel:wght@400&family=Cormorant+Garamond:wght@400;600&display=swap">
 <style>
 :root{--bg:#f8f4ef;--ink:#2a2125;--mut:#6e6468;--acc:#a85a69;--rose:#f1d6dc;--line:#e2d9d0;
 --serif:'Playfair Display',Georgia,serif;--sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -16,18 +16,44 @@ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bott
 [hidden]{display:none!important}
 
 /* barra superior */
-.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 14px}
-.logo{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.2;color:var(--acc)}
-.logo{flex:none}
-.cuenta{display:flex;flex-direction:column;align-items:flex-end;min-width:0;margin-left:16px}
-.correo{max-width:100%;font-size:13px;line-height:1.3;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.salir{background:none;border:0;color:var(--mut);font:500 15px var(--sans);cursor:pointer;padding:4px 0 6px;text-decoration:underline;text-underline-offset:3px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 14px}
+.logo{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.2;color:var(--acc);text-decoration:none}
+.ses{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:99px;padding:5px 5px 5px 16px;min-width:0;font-size:14px;color:var(--mut);box-shadow:0 4px 18px rgba(60,40,30,.05)}
+.ses span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ses button{flex:none;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+.ses button:hover{background:var(--rose)}
+.ses button:disabled{opacity:.6;cursor:default}
+.top .logo{flex:none}
+.top .ses{flex:0 1 auto}
+@media(max-width:420px){.top{gap:8px}.top .logo{font-size:26px}.ses{padding:4px 4px 4px 12px;gap:6px;font-size:13px}.ses button{padding:6px 11px;font-size:13px}}
+
+/* eliminar invitación */
+.borrar{display:block;margin:34px auto 0;background:none;border:0;color:#b3261e;font:500 15px var(--sans);cursor:pointer;padding:10px 8px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
+.borrar:hover{opacity:1}
+.otra-cuenta{display:block;width:100%;margin:12px 0 0;background:none;border:0;color:var(--mut);font:500 15px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 8px}
+.otra-cuenta:hover{color:var(--acc)}
+.btn.peligro{background:#b3261e;box-shadow:0 10px 24px rgba(179,38,30,.28)}
+.btn:disabled{opacity:.65;cursor:default}
+.hoja .aviso-del{margin:0 0 4px;color:var(--mut);font-size:16px}
+
 
 /* portada: lo único protagonista de la pantalla */
 .cover{--pc:#b76e79;position:relative;overflow:hidden;border-radius:30px;padding:64px 24px 58px;text-align:center;color:#3b2f2f;
 background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.2),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 55%,#fff) 0%,#fff 100%);
 box-shadow:0 14px 40px rgba(60,30,40,.12)}
 .cover::before{content:"";position:absolute;inset:14px;border:1px solid var(--pc);border-radius:200px 200px 14px 14px;pointer-events:none}
+.cover.m-recto::before{border-radius:16px}
+.cover.m-doble::before{border:5px double var(--pc);border-radius:16px}
+.cover.m-lineas::before{inset:22px 14px;border:0;border-top:1px solid var(--pc);border-bottom:1px solid var(--pc);border-radius:0}
+.cover.p-noche{color:#fff;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.10),transparent 45%),linear-gradient(160deg,color-mix(in srgb,var(--pc) 38%,#1f1519) 0%,#1a1215 100%)}
+.cover.p-noche::before{border-color:color-mix(in srgb,var(--pc) 55%,#fff)}
+.cover.p-noche .nm{color:color-mix(in srgb,var(--pc) 40%,#fff)}
+.cover.p-color{color:#fff;background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.20),transparent 45%),linear-gradient(160deg,var(--pc) 0%,color-mix(in srgb,var(--pc) 72%,#000) 100%)}
+.cover.p-color::before{border-color:rgba(255,255,255,.7)}
+.cover.p-color .nm{color:#fff}
+.cover.p-crema{background:#fffaf5}
+.cover.f-elegante .nm{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(40px,12vw,54px)}
+.cover.f-moderna .nm{font-family:'Cinzel',Georgia,serif;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(28px,8.5vw,40px)}
 .cover .mis{letter-spacing:.35em;text-transform:uppercase;font-size:13px}
 .cover .xv{font:400 24px/1.3 'Cormorant Garamond',Georgia,serif;letter-spacing:.25em;margin-top:4px}
 .cover .nm{font-family:'Great Vibes',cursive;font-size:clamp(52px,17vw,76px);line-height:1.05;margin:10px 0 12px;color:var(--pc);max-width:100%;overflow-wrap:anywhere}
@@ -110,11 +136,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 
 <main class="wrap" id="panel" hidden>
   <header class="top">
-    <span class="logo">Brindi</span>
-    <div class="cuenta">
-      <span class="correo" id="correo"></span>
-      <button class="salir" type="button" id="salir">Cerrar sesión</button>
-    </div>
+    <a class="logo" href="index.html" aria-label="Ir al inicio">Brindi</a>
+    <div class="ses"><span id="sesMail"></span><button type="button" id="salir">Cerrar sesión</button></div>
   </header>
 
   <div class="toast" id="toast" role="status" hidden>Tu invitación quedó guardada.</div>
@@ -139,7 +162,33 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     <a class="act" href="invitados.html"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg>Invitados</a>
     <button class="act" type="button" id="abrirCompartir"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/></svg>Compartir</button>
   </div>
+
+  <button class="borrar" type="button" id="borrar">Eliminar invitación</button>
 </main>
+
+<div class="velo" id="veloRep" hidden>
+  <div class="hoja" role="alertdialog" aria-modal="true" aria-labelledby="rTit" tabindex="-1">
+    <h2 id="rTit">Ya tienes una invitación</h2>
+    <p class="aviso-del" id="rTxt"></p>
+    <div class="fila">
+      <button class="btn sec" type="button" id="rNo">Conservar la actual</button>
+      <button class="btn peligro" type="button" id="rSi">Sí, reemplazar</button>
+    </div>
+    <button class="otra-cuenta" type="button" id="rOtra">Guardar mi borrador en otra cuenta</button>
+  </div>
+</div>
+
+<div class="velo" id="veloDel" hidden>
+  <div class="hoja" id="hojaDel" role="alertdialog" aria-modal="true" aria-labelledby="dTit" tabindex="-1">
+    <h2 id="dTit">¿Eliminar tu invitación?</h2>
+    <p class="aviso-del" id="dTxt"></p>
+    <p class="msg" id="dMsg" role="alert"></p>
+    <div class="fila">
+      <button class="btn sec" type="button" id="dNo">Cancelar</button>
+      <button class="btn peligro" type="button" id="dSi">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
 
 <div class="velo" id="velo" hidden>
   <div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hTit" tabindex="-1">
@@ -188,11 +237,20 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
-<script src="supabase-config.js"></script>
+<script src="supabase-config.js?v=2"></script>
 <script>
 var KEY = 'brindi_borrador';
+/* Cierra la sesión de este navegador. Es local a propósito: no depende de que el servidor responda,
+   y borra a mano la sesión guardada por si algo falla. */
+async function cerrarSesion(){
+  try { await sb.auth.signOut({ scope: 'local' }); } catch(e){}
+  try {
+    Object.keys(localStorage).forEach(function(k){ if(/^sb-.+-auth-token/.test(k)) localStorage.removeItem(k); });
+  } catch(e){}
+}
 function q(id){ return document.getElementById(id); }
 function slug(s){ return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function fechaCorta(f){ if(!f) return ''; var p = f.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }   // día/mes/año, igual que en la invitación
 function fechaLarga(f){ var p = f.split('-'); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }); }
 
 /* ---------- Borrador (viene de crear.html) ---------- */
@@ -212,9 +270,12 @@ function limpiar(b){
     nombre: s(b.nombre, 40).trim(), mensaje: s(b.mensaje, 600), fecha: b.fecha, foto: '',
     ceremonia: ev(b.ceremonia), recepcion: ev(b.recepcion),
     itinerario: (Array.isArray(b.itinerario) ? b.itinerario : []).slice(0, 30).map(function(i){ return { hora: s(i && i.hora, 5), evento: s(i && i.evento, 120) }; }),
-    padres: s(b.padres, 120), padrinos: s(b.padrinos, 120), vestimenta: s(b.vestimenta, 60), notaVestimenta: s(b.notaVestimenta, 200),
+    padres: s(b.padres, 120), padrinos: s(b.padrinos, 500), vestimenta: s(b.vestimenta, 60), notaVestimenta: s(b.notaVestimenta, 200),
     regalos: { texto: s(r.texto, 400), banco: s(r.banco, 60), titular: s(r.titular, 80), cuenta: s(r.cuenta, 40) },
-    color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#b76e79'
+    color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#b76e79',
+    portada: ['clasica', 'noche', 'color', 'crema'].indexOf(b.portada === 'minimal' ? 'crema' : b.portada) > -1 ? (b.portada === 'minimal' ? 'crema' : b.portada) : 'clasica',
+    marco: ['arco', 'recto', 'doble', 'lineas'].indexOf(b.marco) > -1 ? b.marco : 'arco',
+    fuente: ['caligrafica', 'elegante', 'moderna'].indexOf(b.fuente) > -1 ? b.fuente : 'caligrafica'
   };
 }
 function borrarBorrador(user){
@@ -222,28 +283,83 @@ function borrarBorrador(user){
   if(user.user_metadata && user.user_metadata.borrador) sb.auth.updateUser({ data: { borrador: null } });
 }
 
+/* ---------- Avisos y botón «atrás» ----------
+   Al abrir un aviso se agrega un paso al historial: «atrás» solo esconde el aviso y no saca de la página.
+   Si el aviso se cierra con la X o con un botón, ese paso se quita para no dejar pasos de sobra. */
+var avisoCierre = null, avisoEspera = null;
+function avisoAbrir(cerrar){
+  if(avisoCierre){ avisoCierre = cerrar; return; }
+  try { history.pushState({ brindiAviso: 1 }, ''); avisoCierre = cerrar; } catch(e){ avisoCierre = null; }
+}
+function avisoQuitar(despues){
+  if(!avisoCierre){ if(despues) despues(); return; }
+  avisoCierre = null;
+  var hecho = false;
+  avisoEspera = function(){ if(hecho) return; hecho = true; avisoEspera = null; if(despues) despues(); };
+  setTimeout(avisoEspera, 600);
+  try { history.back(); } catch(e){ avisoEspera(); }
+}
+window.addEventListener('popstate', function(){
+  if(avisoEspera){ avisoEspera(); return; }
+  if(!avisoCierre) return;
+  if(avisoCierre() === false){ try { history.pushState({ brindiAviso: 1 }, ''); } catch(e){} return; }
+  avisoCierre = null;
+});
+
+/* ---------- Aviso al reemplazar una invitación ---------- */
+function preguntarReemplazo(viejo, nuevo){
+  return new Promise(function(resolve){
+    q('rTxt').textContent = 'Ya tienes la invitación de ' + viejo + '. Si la reemplazas con la de ' + nuevo +
+      ', se borrarán la invitación anterior, sus links y todos sus invitados y confirmaciones. Esto no se puede deshacer.';
+    var v = q('veloRep'); v.hidden = false; document.body.style.overflow = 'hidden'; q('rNo').focus();
+    function esc(ev){ if(ev.key === 'Escape') fin('conservar'); }
+    function ocultar(){
+      v.hidden = true; document.body.style.overflow = '';
+      q('rSi').onclick = q('rNo').onclick = q('rOtra').onclick = null; document.removeEventListener('keydown', esc);
+    }
+    function fin(r){ ocultar(); avisoQuitar(function(){ resolve(r); }); }
+    avisoAbrir(function(){ ocultar(); resolve('conservar'); });          // botón «atrás»
+    q('rSi').onclick = function(){ fin('reemplazar'); };
+    q('rNo').onclick = function(){ fin('conservar'); };
+    q('rOtra').onclick = function(){ fin('otra'); };
+    document.addEventListener('keydown', esc);
+  });
+}
+
 /* ---------- Base de datos ---------- */
+/* Letras y números al azar (con el generador seguro del navegador) para que el enlace no se pueda adivinar */
+function azar(n){
+  var c = 'abcdefghijklmnopqrstuvwxyz0123456789', v = new Uint8Array(n), o = '';
+  crypto.getRandomValues(v);
+  for(var i = 0; i < n; i++) o += c[v[i] % c.length];
+  return o;
+}
 async function crearInvitacion(datos){
-  var base = slug(datos.nombre).slice(0, 50) || 'xv';
-  if(base.length < 2) base += '-xv';
+  var base = slug(datos.nombre).slice(0, 40) || 'xv';
   for(var i = 0; i < 6; i++){
-    var s = i ? base + '-' + Math.random().toString(36).slice(2, 6) : base;       // si el nombre ya existe, agrega 4 letras
+    var s = base + '-' + azar(5);                                                  // siempre lleva letras al azar: gabriel-k7m2x
     var r = await sb.from('invitaciones').insert({ slug: s, datos: datos }).select('id,slug,datos').single();
     if(!r.error) return r.data;
-    if(r.error.code !== '23505') throw r.error;                                    // 23505 = ese slug ya existe
+    if(r.error.code !== '23505') throw r.error;                                    // 23505 = ese enlace ya existe: reintenta con otras letras
   }
   throw new Error('No se pudo generar un enlace único');
 }
 
 /* ---------- Pantalla ---------- */
-function linkInvitacion(inv){ return 'invitacion-xv.html?i=' + encodeURIComponent(inv.slug); }
+function linkInvitacion(inv){ return 'inv?i=' + encodeURIComponent(inv.slug); }
 var ACTUAL = null, RESUMEN = null;
 function pintar(inv, resumen, nuevo){
   ACTUAL = inv; RESUMEN = resumen;
   var d = inv.datos;
   q('cover').style.setProperty('--pc', d.color || '#b76e79');
+  var po = d.portada === 'minimal' ? 'crema' : d.portada;                       // «minimal» era el nombre anterior de «crema»
+  if(['clasica', 'noche', 'color', 'crema'].indexOf(po) < 0) po = 'clasica';
+  var ma = d.marco || (d.portada === 'minimal' ? 'lineas' : 'arco');
+  if(['arco', 'recto', 'doble', 'lineas'].indexOf(ma) < 0) ma = 'arco';
+  var fu = ['caligrafica', 'elegante', 'moderna'].indexOf(d.fuente) > -1 ? d.fuente : 'caligrafica';
+  q('cover').className = 'cover p-' + po + ' m-' + ma + ' f-' + fu;
   q('nm').textContent = d.nombre;
-  q('fe').textContent = fechaLarga(d.fecha);
+  q('fe').textContent = fechaCorta(d.fecha);
   q('ver').href = linkInvitacion(inv);
   q('sInv').textContent = resumen.invitados; q('sConf').textContent = resumen.confirmados; q('sPases').textContent = resumen.pases;
   var aviso = null;
@@ -269,8 +385,7 @@ async function iniciar(){
       return;
     }
     var user = ses.user;
-    q('correo').textContent = user.email || '';
-    q('correo').title = user.email || '';
+    q('sesMail').textContent = user.email || 'Sesión iniciada';
     var l = await sb.from('invitaciones').select('id,slug,datos').order('created_at', { ascending: true }).limit(1);
     if(l.error) throw l.error;
     var inv = l.data[0] || null, nuevo = false, bor = leerBorrador(user);
@@ -278,10 +393,23 @@ async function iniciar(){
     if(bor){
       var datos = limpiar(bor);
       if(!inv){ inv = await crearInvitacion(datos); nuevo = true; }
-      else if(confirm('Ya tienes una invitación de ' + inv.datos.nombre + '. ¿Quieres reemplazarla con la de ' + datos.nombre + '?')){
-        var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
-        if(u.error) throw u.error;
-        inv = u.data; nuevo = true;
+      else {
+        var dec = await preguntarReemplazo(inv.datos.nombre, datos.nombre);
+        if(dec === 'otra'){
+          /* Se conserva el borrador en este navegador y se sale de la cuenta, para guardarlo en otra */
+          try { localStorage.setItem(KEY, JSON.stringify(bor)); } catch(e){}
+          try { if(user.user_metadata && user.user_metadata.borrador) await sb.auth.updateUser({ data: { borrador: null } }); } catch(e){}   // ya viaja en este navegador
+          await cerrarSesion();
+          location.replace('login.html?aviso=guardar&next=panel.html');
+          return;
+        }
+        if(dec === 'reemplazar'){
+          var bg = await sb.from('invitados').delete().eq('invitacion_id', inv.id);     // la nueva invitación empieza sin los invitados de la anterior
+          if(bg.error) throw bg.error;
+          var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
+          if(u.error) throw u.error;
+          inv = u.data; nuevo = true;
+        }
       }
       borrarBorrador(user);
     }
@@ -300,16 +428,19 @@ async function iniciar(){
 /* ---------- Compartir ---------- */
 var pasesN = 2, focoPrevio = null;
 function urlInv(codigo){
-  var u = new URL('invitacion-xv.html', location.href);
+  var u = new URL('inv', location.href);
   u.searchParams.set('i', ACTUAL.slug);
   if(codigo) u.searchParams.set('g', codigo);
   return u.href;
 }
 function textoWa(url, nombre, pases){
-  var xv = ACTUAL.datos.nombre;
-  return nombre
-    ? 'Hola ' + nombre + ' 💕 Te compartimos la invitación a los XV años de ' + xv + ' (' + pases + (pases === 1 ? ' pase' : ' pases') + '): ' + url
-    : 'Hola 💕 Te compartimos la invitación a los XV años de ' + xv + ': ' + url;
+  var xv = ACTUAL.datos.nombre, fecha = ACTUAL.datos.fecha ? fechaLarga(ACTUAL.datos.fecha) : '';
+  var cab = nombre ? 'Hola ' + nombre + ' 💕' : 'Hola 💕';
+  var cuerpo = 'Con mucho cariño te invitamos a los XV años de ' + xv + ' ✨' + (fecha ? '\n📅 ' + fecha : '');
+  var pide = nombre
+    ? 'Tienes ' + pases + (pases === 1 ? ' pase reservado' : ' pases reservados') + '. Entra a tu invitación, conoce todos los detalles y confirma tu asistencia 👇'
+    : 'Entra a la invitación, conoce todos los detalles y confirma tu asistencia 👇';
+  return cab + '\n\n' + cuerpo + '\n\n' + pide + '\n' + url;
 }
 function waHref(texto){ return 'https://wa.me/?text=' + encodeURIComponent(texto); }
 function copiar(txt, btn){
@@ -339,11 +470,13 @@ function abrirHoja(){
   q('urlLibre').textContent = l; q('wLibre').href = waHref(textoWa(l));
   pestana(false); reiniciarPers();
   q('velo').hidden = false; document.body.style.overflow = 'hidden'; q('hoja').focus();
+  avisoAbrir(ocultarHoja);
 }
-function cerrarHoja(){
+function ocultarHoja(){
   q('velo').hidden = true; document.body.style.overflow = '';
   if(focoPrevio && focoPrevio.focus) focoPrevio.focus();
 }
+function cerrarHoja(){ ocultarHoja(); avisoQuitar(); }
 q('abrirCompartir').addEventListener('click', abrirHoja);
 q('cerrar').addEventListener('click', cerrarHoja);
 q('velo').addEventListener('click', function(ev){ if(ev.target === q('velo')) cerrarHoja(); });
@@ -383,7 +516,47 @@ q('fPers').addEventListener('submit', async function(ev){
   b.disabled = false; b.textContent = 'Crear link';
 });
 
-q('salir').addEventListener('click', async function(){ await sb.auth.signOut(); location.replace('index.html'); });
+/* ---------- Eliminar invitación ---------- */
+var focoDel = null;
+function abrirDel(){
+  focoDel = document.activeElement;
+  q('dTxt').textContent = 'Se borrará la invitación de ' + ACTUAL.datos.nombre + ', todos sus links y las confirmaciones de tus invitados. Esto no se puede deshacer.';
+  q('dMsg').textContent = '';
+  q('veloDel').hidden = false; document.body.style.overflow = 'hidden'; q('dNo').focus();
+  avisoAbrir(ocultarDel);
+}
+function ocultarDel(){
+  if(q('dSi').disabled) return false;
+  q('veloDel').hidden = true; document.body.style.overflow = '';
+  if(focoDel && focoDel.focus) focoDel.focus();
+}
+function cerrarDel(){ if(ocultarDel() === false) return; avisoQuitar(); }
+q('borrar').addEventListener('click', function(){ if(ACTUAL) abrirDel(); });
+q('dNo').addEventListener('click', cerrarDel);
+q('veloDel').addEventListener('click', function(ev){ if(ev.target === q('veloDel')) cerrarDel(); });
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && !q('veloDel').hidden) cerrarDel(); });
+q('dSi').addEventListener('click', async function(){
+  var b = q('dSi'); b.disabled = true; b.textContent = 'Eliminando…'; q('dMsg').textContent = '';
+  try {
+    var g = await sb.from('invitados').delete().eq('invitacion_id', ACTUAL.id);       // primero sus invitados
+    if(g.error) throw g.error;
+    var r = await sb.from('invitaciones').delete().eq('id', ACTUAL.id).select('id');
+    if(r.error) throw r.error;
+    if(!r.data || !r.data.length) throw new Error('No se borró ninguna fila (revisa la política de borrado en Supabase)');
+    try { localStorage.removeItem(KEY); } catch(e){}
+    avisoQuitar(function(){ location.replace('crear.html'); });
+  } catch(e){
+    console.error(e);
+    q('dMsg').textContent = 'No pudimos eliminar la invitación. Revisa tu conexión e inténtalo de nuevo.';
+    b.disabled = false; b.textContent = 'Sí, eliminar';
+  }
+});
+
+q('salir').addEventListener('click', async function(){
+  var b = q('salir'); b.disabled = true; b.textContent = 'Saliendo…';
+  await cerrarSesion();
+  location.replace('index.html');
+});
 q('reintentar').addEventListener('click', iniciar);
 iniciar();
 </script>
