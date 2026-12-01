@@ -117,6 +117,7 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transpa
 /* Se captura aquí, ANTES de cargar Supabase, porque este lo limpia al procesar el regreso de Google o del correo */
 var VIENE_DE_AUTH = /access_token=|type=signup|[?&]code=/.test(location.hash + location.search);
 var ES_RECUPERACION = /type=recovery/.test(location.hash + location.search);   // llegó desde el correo de «olvidé mi contraseña»
+var ERROR_ENLACE = /error_code=otp_expired|error_description=[^&]*(expired|invalid)/i.test(location.hash + location.search);   // enlace del correo vencido o ya usado
 function marcarAuth(){ try { localStorage.setItem('brindi_auth_ts', String(Date.now())); } catch(e){} }
 function authPendiente(){
   try { var t = +localStorage.getItem('brindi_auth_ts'); localStorage.removeItem('brindi_auth_ts'); return !!t && Date.now() - t < 10 * 60 * 1000; } catch(e){ return false; }
@@ -159,7 +160,13 @@ function traducir(e){
   if(m.indexOf('invalid login') > -1) return 'Correo o contraseña incorrectos.';
   if(m.indexOf('email not confirmed') > -1) return 'Primero confirma tu correo con el enlace que te enviamos.';
   if(m.indexOf('already registered') > -1 || m.indexOf('already been registered') > -1) return 'Ese correo ya tiene cuenta. Prueba iniciar sesión.';
-  if(m.indexOf('password should be') > -1 || m.indexOf('weak') > -1) return 'La contraseña es muy débil. Usa al menos 8 caracteres.';
+  if((e && e.code === 'weak_password') || m.indexOf('password should be') > -1 || m.indexOf('weak') > -1){
+    var rz = (e && e.reasons) || [];     // Supabase dice por qué la rechazó: length, characters o pwned
+    if(rz.indexOf('pwned') > -1 || m.indexOf('easy to guess') > -1) return 'Esa contraseña es muy común o ya apareció en filtraciones de datos. Prueba con otra más única.';
+    if(rz.indexOf('characters') > -1) return 'La contraseña debe combinar mayúsculas, minúsculas y números.';
+    if(rz.indexOf('length') > -1) return 'La contraseña es muy corta. Usa al menos 8 caracteres.';
+    return 'Esa contraseña es muy débil. Prueba con otra más larga y menos común.';
+  }
   if(m.indexOf('rate limit') > -1 || m.indexOf('too many') > -1) return 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.';
   if(m.indexOf('valid email') > -1 || m.indexOf('invalid email') > -1) return 'Escribe un correo válido.';
   if(m.indexOf('failed to fetch') > -1 || m.indexOf('network') > -1) return 'Sin conexión. Revisa tu internet.';
@@ -181,6 +188,7 @@ function cambiarModo(m){
 q('tabEntrar').addEventListener('click', function(){ cambiarModo('entrar'); });
 q('tabCrear').addEventListener('click', function(){ cambiarModo('crear'); });
 if(params.get('aviso') === 'guardar'){ q('aviso').style.display = 'block'; cambiarModo('crear'); }
+if(ERROR_ENLACE) decir(q('msg'), 'Ese enlace ya expiró o ya se usó. Si querías cambiar tu contraseña, pide uno nuevo con «¿Olvidaste tu contraseña?».');
 
 /* Correo y contraseña */
 q('form').addEventListener('submit', async function(ev){
@@ -273,6 +281,7 @@ sb.auth.onAuthStateChange(function(evento){
 sb.auth.getSession().then(function(r){
   var s = r.data.session;
   if(!s) return;
+  if(ERROR_ENLACE) return;                 // enlace vencido: se queda en el formulario con su aviso
   if(ES_RECUPERACION || window.__recuperando){ mostrarNueva(); return; }
   var pend = authPendiente(), vieneDeAuth = VIENE_DE_AUTH || pend;
   if(vieneDeAuth) return irSiguiente();
