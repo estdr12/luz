@@ -455,7 +455,7 @@ function pdQuitar(i){
   if(pdOcupado) return;
   var fila = document.querySelector('#pad [data-prow="' + i + '"]');
   var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fin(){ D.padrinos.splice(i, 1); if(!D.padrinos.length) D.padrinos.push({ a: '', b: '' }); itSucio(); pdOcupado = false; pdRender(); }
+  function fin(){ D.padrinos.splice(i, 1); itSucio(); pdOcupado = false; pdRender(); }
   if(!fila || reducido){ fin(); return; }
   pdOcupado = true; fila.classList.add('pd-sale'); setTimeout(fin, 260);
 }
@@ -469,7 +469,7 @@ function pdDesde(txt){
     var m = x.split(' y ');
     return m.length === 2 ? { a: m[0].trim(), b: m[1].trim() } : { a: x, b: '' };
   });
-  return l.length ? l : [{ a: '', b: '' }];
+  return l;   // puede quedar en cero tarjetas
 }
 function pdEnlazar(cont){
   cont.addEventListener('click', function(ev){
