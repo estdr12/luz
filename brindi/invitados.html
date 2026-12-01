@@ -66,6 +66,15 @@ padding:28px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:sube .3
 .hoja .sub{margin:0 0 16px;color:var(--mut);font-size:15px}
 .hoja .cel{display:inline-block;margin:0 0 14px;color:var(--acc);font-weight:500;text-decoration:none}
 .hoja .texto{background:var(--bg);border-radius:18px;padding:16px 18px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+/* aviso para eliminar a un invitado */
+.hoja .aviso-del{margin:0 0 4px;color:var(--mut);font-size:16px;overflow-wrap:anywhere}
+.hoja .fila{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.hoja .fila .btn{width:100%;padding:15px 8px;font-size:16px;text-align:center}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.peligro{background:#b3261e;box-shadow:0 10px 24px rgba(179,38,30,.28)}
+.btn:disabled{opacity:.65;cursor:default}
+.hoja .errdel{margin:12px 0 0;font-size:15px;color:#b3261e;text-align:center}
+.hoja .errdel:empty{display:none}
 @media(prefers-reduced-motion:reduce){.hoja{animation:none}.chip{transition:none}}
 
 /* estados */
@@ -125,6 +134,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     <a class="btn" id="vBtn" href="panel.html#compartir">Agregar invitado</a>
   </div>
 </main>
+
+<div class="velo" id="veloDel" hidden>
+  <div class="hoja" id="hojaDel" role="alertdialog" aria-modal="true" aria-labelledby="dTit" tabindex="-1">
+    <h2 id="dTit">¿Eliminar invitado?</h2>
+    <p class="aviso-del" id="dTxt"></p>
+    <p class="errdel" id="dErr" role="alert"></p>
+    <div class="fila">
+      <button class="btn sec" type="button" id="dNo">Cancelar</button>
+      <button class="btn peligro" type="button" id="dSi">Sí, eliminar</button>
+    </div>
+  </div>
+</div>
 
 <div class="velo" id="velo" hidden>
   <div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="mNom" tabindex="-1">
@@ -247,14 +268,34 @@ q('velo').addEventListener('click', function(ev){ if(ev.target === q('velo')) ce
 document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && !q('velo').hidden) cerrarMensaje(); });
 
 /* ---------- Eliminar ---------- */
-async function eliminar(g){
-  if(!confirm('¿Eliminar a ' + g.nombre + '? ' + (g.tipo === 'personalizado' ? 'Su link dejará de funcionar.' : 'Se borrará su confirmación.'))) return;
+var pendiente = null, focoDel = null;
+function eliminar(g){
+  pendiente = g; focoDel = document.activeElement;
+  q('dTit').textContent = '¿Eliminar a ' + g.nombre + '?';
+  q('dTxt').textContent = g.tipo === 'personalizado'
+    ? 'Su link personalizado dejará de funcionar y se borrará su confirmación. Esto no se puede deshacer.'
+    : 'Se borrará su confirmación. Esto no se puede deshacer.';
+  q('dErr').textContent = '';
+  q('veloDel').hidden = false; document.body.style.overflow = 'hidden'; q('dNo').focus();
+}
+function cerrarDel(){
+  if(q('dSi').disabled) return;
+  q('veloDel').hidden = true; document.body.style.overflow = ''; pendiente = null;
+  if(focoDel && focoDel.focus) focoDel.focus();
+}
+q('dNo').addEventListener('click', cerrarDel);
+q('veloDel').addEventListener('click', function(ev){ if(ev.target === q('veloDel')) cerrarDel(); });
+document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && !q('veloDel').hidden) cerrarDel(); });
+q('dSi').addEventListener('click', async function(){
+  var g = pendiente; if(!g) return;
+  var b = q('dSi'); b.disabled = true; b.textContent = 'Eliminando…'; q('dErr').textContent = '';
   var r = await sb.from('invitados').delete().eq('id', g.id);
-  if(r.error){ console.error(r.error); q('aviso').textContent = 'No se pudo eliminar. Inténtalo de nuevo.'; q('aviso').hidden = false; return; }
+  b.disabled = false; b.textContent = 'Sí, eliminar';
+  if(r.error){ console.error(r.error); q('dErr').textContent = 'No se pudo eliminar. Inténtalo de nuevo.'; return; }
   q('aviso').hidden = true;
   GUESTS = GUESTS.filter(function(x){ return x.id !== g.id; });
-  pintar();
-}
+  cerrarDel(); pintar();
+});
 
 /* ---------- Carga ---------- */
 async function cargar(){
