@@ -254,7 +254,7 @@ function plantilla(c){
   (c.mensaje ? '<section class="rv"><h2>Con mucho cariño</h2><div class="div"></div><p>' + esc(c.mensaje) + '</p></section>' : '') +
   '<section class="rv"><h2>Falta poco</h2><div class="cd" id="cd"></div></section>' +
   '<section class="rv"><h2>Mi familia</h2><p><b>Mis padres</b></p><p>' + esc(c.padres) + '</p>' +
-    (c.padrinos ? '<div class="div"></div><p><b>Mis padrinos</b></p><p>' + esc(c.padrinos) + '</p>' : '') + '</section>' +
+    (c.padrinos ? '<div class="div"></div><p><b>Mis padrinos</b></p><p>' + String(c.padrinos).split('\n').map(function(l){ return esc(l); }).join('<br>') + '</p>' : '') + '</section>' +
   '<section><h2 class="rv">Cuándo y dónde</h2><p class="date rv">' + esc(fechaLarga(c.fecha)) + '</p>' +
     lugarCard('Ceremonia', c.ceremonia) + lugarCard('Recepción', c.recepcion) + '</section>' +
   itinerarioSec(c) +

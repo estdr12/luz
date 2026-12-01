@@ -107,6 +107,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .fz-caligrafica i{font:400 52px/1 'Great Vibes',cursive}
 .fz-elegante i{font:italic 400 36px/1 'Playfair Display',Georgia,serif}
 .fz-moderna i{font:400 30px/1 'Cinzel',Georgia,serif}
+/* padrinos: una tarjeta por pareja */
+.pd-fila{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;background:var(--bg,#f8f4ef);border-radius:20px;padding:10px}
+.pd-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pd-fila input{padding:12px 14px;font-size:16px}
+@media(max-width:520px){.pd-campos{grid-template-columns:minmax(0,1fr)}}
+.pd-nueva{animation:pdIn .32s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.pd-nueva:not(:first-child){animation-name:pdIn2}
+.pd-sale{animation:pdOut .26s ease-in forwards;overflow:hidden;pointer-events:none}
+@keyframes pdIn{from{opacity:0;transform:translateY(-8px);max-height:0}to{opacity:1;transform:none;max-height:180px}}
+@keyframes pdIn2{from{opacity:0;transform:translateY(-8px);max-height:0;margin-top:-10px}to{opacity:1;transform:none;max-height:180px;margin-top:0}}
+@keyframes pdOut{from{opacity:1;max-height:180px}to{opacity:0;transform:translateX(24px);max-height:0;margin-bottom:-10px;padding-top:0;padding-bottom:0}}
+@media(prefers-reduced-motion:reduce){.pd-nueva,.pd-sale{animation:none}}
 @media(max-width:380px){.it-fila{grid-template-columns:112px minmax(0,1fr) 40px;gap:6px}.it-x{width:40px;height:40px}}
 </style>
 </head>
@@ -153,13 +165,14 @@ var SECCIONES = [
     { it: 1 } ] },
   { t: 'Tu familia', f: [
     { k: 'padres', l: 'Tus padres', ph: 'Laura y Carlos Méndez' },
-    { k: 'padrinos', l: 'Tus padrinos (opcional)', ph: 'Ana y Jorge Ruiz' },
-    { k: 'vestimenta', l: 'Código de vestimenta', half: 1 }, { k: 'notaVestimenta', l: 'Nota (opcional)', ph: 'Se reserva el color rosa', half: 1 } ] },
+    { pd: 1 },
+    { k: 'vestimenta', l: 'Código de vestimenta', half: 1 }, { k: 'notaVestimenta', l: 'Nota (opcional)', ph: 'No niños, se reserva el color rosa', half: 1 } ] },
   { t: 'Estilo y regalo', f: [
     { c: 1 },
     { p: 1 },
     { g: 'Sugerencia de regalo (opcional)' },
-    { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo. Si deseas tener un detalle, puedes hacerlo por transferencia.' },
+    { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo.' },
+    { g: 'Datos bancarios (opcional)' },
     { k: 'regalos.banco', l: 'Banco', half: 1 }, { k: 'regalos.titular', l: 'Titular', half: 1 },
     { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' } ] }
 ];
@@ -178,7 +191,7 @@ function aFormulario(d){
     nombre: d.nombre || '', fecha: d.fecha || '', mensaje: d.mensaje || '',
     ceremonia: ev(d.ceremonia), recepcion: ev(d.recepcion),
     itin: (d.itinerario || []).map(function(i){ return { hora: String(i.hora || ''), evento: String(i.evento || '') }; }),
-    padres: d.padres || '', padrinos: d.padrinos || '', vestimenta: d.vestimenta || '', notaVestimenta: d.notaVestimenta || '',
+    padres: d.padres || '', padrinos: pdDesde(d.padrinos), vestimenta: d.vestimenta || '', notaVestimenta: d.notaVestimenta || '',
     color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0], portada: portadaValida(d.portada), marco: d.marco ? marcoValido(d.marco) : (d.portada === 'minimal' ? 'lineas' : 'arco'), fuente: fuenteValida(d.fuente),
     regalos: { texto: r.texto || '', banco: r.banco || '', titular: r.titular || '', cuenta: r.cuenta || '' }
   };
@@ -192,7 +205,7 @@ function aDatos(){
     nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '',
     ceremonia: ev(D.ceremonia), recepcion: ev(D.recepcion),
     itinerario: itin.slice(0, 30).map(function(i){ return { hora: i.hora, evento: s(i.evento, 120) }; }),
-    padres: s(D.padres, 120), padrinos: s(D.padrinos, 120), vestimenta: s(D.vestimenta, 60), notaVestimenta: s(D.notaVestimenta, 200),
+    padres: s(D.padres, 120), padrinos: s(pdTexto(), 500), vestimenta: s(D.vestimenta, 60), notaVestimenta: s(D.notaVestimenta, 200),
     regalos: { texto: s(D.regalos.texto, 400), banco: s(D.regalos.banco, 60), titular: s(D.regalos.titular, 80), cuenta: s(D.regalos.cuenta, 40) },
     color: /^#[0-9a-f]{6}$/i.test(D.color) ? D.color : COLORES[0],
     portada: portadaValida(D.portada),
@@ -205,6 +218,7 @@ function aDatos(){
 function campo(f){
   if(f.g) return '<h3 class="gh">' + f.g + '</h3>';
   if(f.it) return '<div class="f" id="itin">' + itinHTML() + '</div>';
+  if(f.pd) return '<div class="f" id="pad">' + pdHTML() + '</div>';
   if(f.p) return '<div class="f">' + portadaHTML() + '</div>';
   if(f.c) return '<div class="f"><label>Color principal</label><div class="sw">' +
     COLORES.map(function(c){ return '<button type="button" data-c="' + c + '" style="background:' + c + '" aria-label="Color ' + c + '"></button>'; }).join('') +
@@ -377,6 +391,74 @@ function itEnlazar(cont){
   });
 }
 
+/* ---------- Padrinos: una tarjeta por pareja (o por un padrino solo) ---------- */
+var pdOcupado = false;
+function pdFila(p, i){
+  return '<div class="pd-fila" data-prow="' + i + '"><div class="pd-campos">' +
+    '<input type="text" data-pd="a" maxlength="60" value="' + esc(p.a) + '" placeholder="Ej. Ana Ruiz" aria-label="Nombre del padrino o madrina ' + (i + 1) + '">' +
+    '<input type="text" data-pd="b" maxlength="60" value="' + esc(p.b) + '" placeholder="Su pareja (opcional)" aria-label="Pareja del padrino o madrina ' + (i + 1) + '">' +
+    '</div><button type="button" class="it-x" data-pdel="' + i + '" aria-label="Quitar padrinos ' + (i + 1) + '">&times;</button></div>';
+}
+function pdHTML(){
+  return '<label>Tus padrinos (opcional)</label><p class="it-ayuda">Una tarjeta por cada pareja de padrinos. Si es un padrino solo, deja vacío el segundo nombre.</p>' +
+    '<div class="it-lista">' + D.padrinos.map(pdFila).join('') + '</div>' +
+    '<button type="button" class="it-add" data-padd="1">+ Agregar padrinos</button>';
+}
+function pdRender(foco, nueva){
+  var c = document.getElementById('pad'); if(!c) return;
+  c.innerHTML = pdHTML();
+  if(nueva != null){
+    var f = c.querySelector('[data-prow="' + nueva + '"]');
+    if(f){
+      f.classList.add('pd-nueva');
+      f.addEventListener('animationend', function(){ f.classList.remove('pd-nueva'); }, { once: true });
+      if(f.scrollIntoView) f.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+  if(foco){ var el = c.querySelector('[data-prow="' + foco.row + '"] [data-pd="' + foco.f + '"]'); if(el) el.focus({ preventScroll: true }); }
+}
+function pdAgregar(){
+  if(D.padrinos.length >= 8) return;
+  D.padrinos.push({ a: '', b: '' }); itSucio();
+  pdRender({ row: D.padrinos.length - 1, f: 'a' }, D.padrinos.length - 1);
+}
+function pdQuitar(i){
+  if(pdOcupado) return;
+  var fila = document.querySelector('#pad [data-prow="' + i + '"]');
+  var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fin(){ D.padrinos.splice(i, 1); if(!D.padrinos.length) D.padrinos.push({ a: '', b: '' }); itSucio(); pdOcupado = false; pdRender(); }
+  if(!fila || reducido){ fin(); return; }
+  pdOcupado = true; fila.classList.add('pd-sale'); setTimeout(fin, 260);
+}
+/* Cada tarjeta es una línea: «Ana Ruiz y Jorge Ruiz». Un padrino solo queda con su nombre. */
+function pdTexto(){
+  return D.padrinos.map(function(p){ return [p.a, p.b].map(function(x){ return String(x || '').trim(); }).filter(Boolean).join(' y '); })
+    .filter(Boolean).join('\n').slice(0, 500);
+}
+function pdDesde(txt){
+  var l = String(txt || '').split('\n').map(function(x){ return x.trim(); }).filter(Boolean).map(function(x){
+    var m = x.split(' y ');
+    return m.length === 2 ? { a: m[0].trim(), b: m[1].trim() } : { a: x, b: '' };
+  });
+  return l.length ? l : [{ a: '', b: '' }];
+}
+function pdEnlazar(cont){
+  cont.addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-padd],[data-pdel]'); if(!b) return;
+    if(b.hasAttribute('data-padd')) pdAgregar(); else pdQuitar(+b.dataset.pdel);
+  });
+  cont.addEventListener('input', function(ev){
+    var f = ev.target.dataset.pd, r = ev.target.closest('[data-prow]'); if(!f || !r) return;
+    D.padrinos[+r.dataset.prow][f] = ev.target.value; itSucio();
+  });
+  cont.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Enter' || !ev.target.dataset.pd) return;
+    ev.preventDefault();
+    if(ev.target.dataset.pd === 'a'){ var b = ev.target.parentNode.querySelector('[data-pd="b"]'); if(b) b.focus(); }
+    else pdAgregar();
+  });
+}
+
 /* ---------- Eventos ---------- */
 q('secciones').addEventListener('input', function(ev){
   var k = ev.target.dataset.k; if(!k) return;
@@ -388,7 +470,7 @@ q('secciones').addEventListener('click', function(ev){
   D.color = b.dataset.c; sucio = true;
   q('secciones').querySelector('input[type=color]').value = D.color; marcarColor();
 });
-itEnlazar(q('secciones')); portadaEnlazar(q('secciones'));
+itEnlazar(q('secciones')); pdEnlazar(q('secciones')); portadaEnlazar(q('secciones'));
 q('guardar').addEventListener('click', guardar);
 q('reintentar').addEventListener('click', function(){ q('error').hidden = true; q('cargando').hidden = false; cargar(); });
 window.addEventListener('beforeunload', function(ev){ if(sucio){ ev.preventDefault(); ev.returnValue = ''; } });   // avisa si hay cambios sin guardar
