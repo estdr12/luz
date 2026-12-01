@@ -247,6 +247,29 @@ function pintar(){
   }
 }
 
+/* ---------- Avisos y botón «atrás» ----------
+   Al abrir un aviso se agrega un paso al historial: «atrás» solo esconde el aviso y no saca de la página.
+   Si el aviso se cierra con la X o con un botón, ese paso se quita para no dejar pasos de sobra. */
+var avisoCierre = null, avisoEspera = null;
+function avisoAbrir(cerrar){
+  if(avisoCierre){ avisoCierre = cerrar; return; }
+  try { history.pushState({ brindiAviso: 1 }, ''); avisoCierre = cerrar; } catch(e){ avisoCierre = null; }
+}
+function avisoQuitar(despues){
+  if(!avisoCierre){ if(despues) despues(); return; }
+  avisoCierre = null;
+  var hecho = false;
+  avisoEspera = function(){ if(hecho) return; hecho = true; avisoEspera = null; if(despues) despues(); };
+  setTimeout(avisoEspera, 600);
+  try { history.back(); } catch(e){ avisoEspera(); }
+}
+window.addEventListener('popstate', function(){
+  if(avisoEspera){ avisoEspera(); return; }
+  if(!avisoCierre) return;
+  if(avisoCierre() === false){ try { history.pushState({ brindiAviso: 1 }, ''); } catch(e){} return; }
+  avisoCierre = null;
+});
+
 /* ---------- Mensaje ---------- */
 function abrirMensaje(g){
   focoPrevio = document.activeElement;
@@ -258,11 +281,13 @@ function abrirMensaje(g){
   if(g.celular){ cel.textContent = g.celular; cel.href = 'tel:' + g.celular.replace(/[^\d+]/g, ''); cel.hidden = false; } else cel.hidden = true;
   q('mTxt').textContent = g.mensaje;
   q('velo').hidden = false; document.body.style.overflow = 'hidden'; q('hoja').focus();
+  avisoAbrir(ocultarMensaje);
 }
-function cerrarMensaje(){
+function ocultarMensaje(){
   q('velo').hidden = true; document.body.style.overflow = '';
   if(focoPrevio && focoPrevio.focus) focoPrevio.focus();
 }
+function cerrarMensaje(){ ocultarMensaje(); avisoQuitar(); }
 q('cerrar').addEventListener('click', cerrarMensaje);
 q('velo').addEventListener('click', function(ev){ if(ev.target === q('velo')) cerrarMensaje(); });
 document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && !q('velo').hidden) cerrarMensaje(); });
@@ -277,12 +302,14 @@ function eliminar(g){
     : 'Se borrará su confirmación. Esto no se puede deshacer.';
   q('dErr').textContent = '';
   q('veloDel').hidden = false; document.body.style.overflow = 'hidden'; q('dNo').focus();
+  avisoAbrir(ocultarDel);
 }
-function cerrarDel(){
-  if(q('dSi').disabled) return;
+function ocultarDel(){
+  if(q('dSi').disabled) return false;
   q('veloDel').hidden = true; document.body.style.overflow = ''; pendiente = null;
   if(focoDel && focoDel.focus) focoDel.focus();
 }
+function cerrarDel(){ if(ocultarDel() === false) return; avisoQuitar(); }
 q('dNo').addEventListener('click', cerrarDel);
 q('veloDel').addEventListener('click', function(ev){ if(ev.target === q('veloDel')) cerrarDel(); });
 document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape' && !q('veloDel').hidden) cerrarDel(); });

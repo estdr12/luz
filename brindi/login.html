@@ -237,6 +237,29 @@ q('formNueva').addEventListener('submit', async function(ev){
   setTimeout(irSiguiente, 800);
 });
 
+/* ---------- Avisos y botón «atrás» ----------
+   Al abrir un aviso se agrega un paso al historial: «atrás» solo esconde el aviso y no saca de la página.
+   Si el aviso se cierra con la X o con un botón, ese paso se quita para no dejar pasos de sobra. */
+var avisoCierre = null, avisoEspera = null;
+function avisoAbrir(cerrar){
+  if(avisoCierre){ avisoCierre = cerrar; return; }
+  try { history.pushState({ brindiAviso: 1 }, ''); avisoCierre = cerrar; } catch(e){ avisoCierre = null; }
+}
+function avisoQuitar(despues){
+  if(!avisoCierre){ if(despues) despues(); return; }
+  avisoCierre = null;
+  var hecho = false;
+  avisoEspera = function(){ if(hecho) return; hecho = true; avisoEspera = null; if(despues) despues(); };
+  setTimeout(avisoEspera, 600);
+  try { history.back(); } catch(e){ avisoEspera(); }
+}
+window.addEventListener('popstate', function(){
+  if(avisoEspera){ avisoEspera(); return; }
+  if(!avisoCierre) return;
+  if(avisoCierre() === false){ try { history.pushState({ brindiAviso: 1 }, ''); } catch(e){} return; }
+  avisoCierre = null;
+});
+
 /* Al cargar: si llegó por el correo de recuperación, pide la contraseña nueva; si ya hay sesión, pasa directo */
 function mostrarNueva(){
   q('vistaAuth').classList.add('hide'); q('vistaSesion').classList.add('hide');
@@ -256,13 +279,18 @@ sb.auth.getSession().then(function(r){
   q('sesCorreo').textContent = s.user.email || 'tu cuenta';
   q('vistaAuth').classList.add('hide'); q('aviso').style.display = 'none';
   q('vistaSesion').classList.remove('hide');
+  avisoAbrir(function(){                                             // botón «atrás»: vuelve al formulario
+    q('vistaSesion').classList.add('hide'); q('vistaAuth').classList.remove('hide');
+    if(params.get('aviso') === 'guardar') q('aviso').style.display = 'block';
+  });
 });
-q('continuar').addEventListener('click', irSiguiente);
+q('continuar').addEventListener('click', function(){ avisoQuitar(irSiguiente); });
 q('otraCuenta').addEventListener('click', async function(){
   var b = q('otraCuenta'); b.disabled = true; b.textContent = 'Cerrando sesión…';
   await cerrarSesion();
   q('vistaSesion').classList.add('hide'); q('vistaAuth').classList.remove('hide');
   if(params.get('aviso') === 'guardar') q('aviso').style.display = 'block';
+  avisoQuitar();
   b.disabled = false; b.textContent = 'Usar otra cuenta';
 });
 </script>

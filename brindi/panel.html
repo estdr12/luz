@@ -283,6 +283,29 @@ function borrarBorrador(user){
   if(user.user_metadata && user.user_metadata.borrador) sb.auth.updateUser({ data: { borrador: null } });
 }
 
+/* ---------- Avisos y botón «atrás» ----------
+   Al abrir un aviso se agrega un paso al historial: «atrás» solo esconde el aviso y no saca de la página.
+   Si el aviso se cierra con la X o con un botón, ese paso se quita para no dejar pasos de sobra. */
+var avisoCierre = null, avisoEspera = null;
+function avisoAbrir(cerrar){
+  if(avisoCierre){ avisoCierre = cerrar; return; }
+  try { history.pushState({ brindiAviso: 1 }, ''); avisoCierre = cerrar; } catch(e){ avisoCierre = null; }
+}
+function avisoQuitar(despues){
+  if(!avisoCierre){ if(despues) despues(); return; }
+  avisoCierre = null;
+  var hecho = false;
+  avisoEspera = function(){ if(hecho) return; hecho = true; avisoEspera = null; if(despues) despues(); };
+  setTimeout(avisoEspera, 600);
+  try { history.back(); } catch(e){ avisoEspera(); }
+}
+window.addEventListener('popstate', function(){
+  if(avisoEspera){ avisoEspera(); return; }
+  if(!avisoCierre) return;
+  if(avisoCierre() === false){ try { history.pushState({ brindiAviso: 1 }, ''); } catch(e){} return; }
+  avisoCierre = null;
+});
+
 /* ---------- Aviso al reemplazar una invitación ---------- */
 function preguntarReemplazo(viejo, nuevo){
   return new Promise(function(resolve){
@@ -290,11 +313,12 @@ function preguntarReemplazo(viejo, nuevo){
       ', se borrarán la invitación anterior, sus links y todos sus invitados y confirmaciones. Esto no se puede deshacer.';
     var v = q('veloRep'); v.hidden = false; document.body.style.overflow = 'hidden'; q('rNo').focus();
     function esc(ev){ if(ev.key === 'Escape') fin('conservar'); }
-    function fin(r){
+    function ocultar(){
       v.hidden = true; document.body.style.overflow = '';
       q('rSi').onclick = q('rNo').onclick = q('rOtra').onclick = null; document.removeEventListener('keydown', esc);
-      resolve(r);
     }
+    function fin(r){ ocultar(); avisoQuitar(function(){ resolve(r); }); }
+    avisoAbrir(function(){ ocultar(); resolve('conservar'); });          // botón «atrás»
     q('rSi').onclick = function(){ fin('reemplazar'); };
     q('rNo').onclick = function(){ fin('conservar'); };
     q('rOtra').onclick = function(){ fin('otra'); };
@@ -437,11 +461,13 @@ function abrirHoja(){
   q('urlLibre').textContent = l; q('wLibre').href = waHref(textoWa(l));
   pestana(false); reiniciarPers();
   q('velo').hidden = false; document.body.style.overflow = 'hidden'; q('hoja').focus();
+  avisoAbrir(ocultarHoja);
 }
-function cerrarHoja(){
+function ocultarHoja(){
   q('velo').hidden = true; document.body.style.overflow = '';
   if(focoPrevio && focoPrevio.focus) focoPrevio.focus();
 }
+function cerrarHoja(){ ocultarHoja(); avisoQuitar(); }
 q('abrirCompartir').addEventListener('click', abrirHoja);
 q('cerrar').addEventListener('click', cerrarHoja);
 q('velo').addEventListener('click', function(ev){ if(ev.target === q('velo')) cerrarHoja(); });
@@ -488,12 +514,14 @@ function abrirDel(){
   q('dTxt').textContent = 'Se borrará la invitación de ' + ACTUAL.datos.nombre + ', todos sus links y las confirmaciones de tus invitados. Esto no se puede deshacer.';
   q('dMsg').textContent = '';
   q('veloDel').hidden = false; document.body.style.overflow = 'hidden'; q('dNo').focus();
+  avisoAbrir(ocultarDel);
 }
-function cerrarDel(){
-  if(q('dSi').disabled) return;
+function ocultarDel(){
+  if(q('dSi').disabled) return false;
   q('veloDel').hidden = true; document.body.style.overflow = '';
   if(focoDel && focoDel.focus) focoDel.focus();
 }
+function cerrarDel(){ if(ocultarDel() === false) return; avisoQuitar(); }
 q('borrar').addEventListener('click', function(){ if(ACTUAL) abrirDel(); });
 q('dNo').addEventListener('click', cerrarDel);
 q('veloDel').addEventListener('click', function(ev){ if(ev.target === q('veloDel')) cerrarDel(); });
@@ -507,7 +535,7 @@ q('dSi').addEventListener('click', async function(){
     if(r.error) throw r.error;
     if(!r.data || !r.data.length) throw new Error('No se borró ninguna fila (revisa la política de borrado en Supabase)');
     try { localStorage.removeItem(KEY); } catch(e){}
-    location.replace('crear.html');
+    avisoQuitar(function(){ location.replace('crear.html'); });
   } catch(e){
     console.error(e);
     q('dMsg').textContent = 'No pudimos eliminar la invitación. Revisa tu conexión e inténtalo de nuevo.';

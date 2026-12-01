@@ -243,7 +243,30 @@ async function cerrarSesion(){
   } catch(e){}
 }
 
-  var correo = '', yaTiene = false, nombreGuardado = '';
+  /* ---------- Avisos y botón «atrás» ----------
+     Al abrir un aviso se agrega un paso al historial: «atrás» solo esconde el aviso y no saca de la página.
+     Si el aviso se cierra con la X o con un botón, ese paso se quita para no dejar pasos de sobra. */
+  var avisoCierre = null, avisoEspera = null;
+  function avisoAbrir(cerrar){
+    if(avisoCierre){ avisoCierre = cerrar; return; }
+    try { history.pushState({ brindiAviso: 1 }, ''); avisoCierre = cerrar; } catch(e){ avisoCierre = null; }
+  }
+  function avisoQuitar(despues){
+    if(!avisoCierre){ if(despues) despues(); return; }
+    avisoCierre = null;
+    var hecho = false;
+    avisoEspera = function(){ if(hecho) return; hecho = true; avisoEspera = null; if(despues) despues(); };
+    setTimeout(avisoEspera, 600);
+    try { history.back(); } catch(e){ avisoEspera(); }
+  }
+  window.addEventListener('popstate', function(){
+    if(avisoEspera){ avisoEspera(); return; }
+    if(!avisoCierre) return;
+    if(avisoCierre() === false){ try { history.pushState({ brindiAviso: 1 }, ''); } catch(e){} return; }
+    avisoCierre = null;
+  });
+  
+var correo = '', yaTiene = false, nombreGuardado = '';
 
   /* ¿Hay sesión? ¿Ya tiene invitación? Se consulta al cargar para que el botón responda al instante. */
   var revision = (async function(){
@@ -256,18 +279,19 @@ async function cerrarSesion(){
     } catch(e){}
   })();
 
-  function irCrear(){ location.href = 'crear.html' + (nombreGuardado ? '?nombre=' + encodeURIComponent(nombreGuardado) : ''); }
-  function irContinuar(){ if(yaTiene) location.href = 'panel.html'; else irCrear(); }
+  function irCrear(){ var u = 'crear.html' + (nombreGuardado ? '?nombre=' + encodeURIComponent(nombreGuardado) : ''); avisoQuitar(function(){ location.href = u; }); }
+  function irContinuar(){ if(yaTiene) avisoQuitar(function(){ location.href = 'panel.html'; }); else irCrear(); }
 
   async function ir(conNombre){
     nombreGuardado = conNombre && inp ? inp.value.trim() : '';
     await Promise.race([revision, new Promise(function(ok){ setTimeout(ok, 2500); })]);   // si tarda mucho, sigue normal
     if(!correo) return irCrear();                    // sin sesión: flujo normal
     q('sesCorreo').textContent = correo;             // con sesión: pregunta con qué cuenta seguir
-    q('veloSes').hidden = false; document.body.style.overflow = 'hidden'; q('sesSi').focus();
+    q('veloSes').hidden = false; document.body.style.overflow = 'hidden'; q('sesSi').focus(); avisoAbrir(ocultarAviso);
   }
   function q(id){ return document.getElementById(id); }
-  function cerrarAviso(){ q('veloSes').hidden = true; document.body.style.overflow = ''; }
+  function ocultarAviso(){ q('veloSes').hidden = true; document.body.style.overflow = ''; }
+  function cerrarAviso(){ ocultarAviso(); avisoQuitar(); }
 
   q('sesSi').addEventListener('click', irContinuar);
   q('sesOtra').addEventListener('click', async function(){
