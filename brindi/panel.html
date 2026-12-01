@@ -428,10 +428,13 @@ function urlInv(codigo){
   return u.href;
 }
 function textoWa(url, nombre, pases){
-  var xv = ACTUAL.datos.nombre;
-  return nombre
-    ? 'Hola ' + nombre + ' 💕 Te compartimos la invitación a los XV años de ' + xv + ' (' + pases + (pases === 1 ? ' pase' : ' pases') + '): ' + url
-    : 'Hola 💕 Te compartimos la invitación a los XV años de ' + xv + ': ' + url;
+  var xv = ACTUAL.datos.nombre, fecha = ACTUAL.datos.fecha ? fechaLarga(ACTUAL.datos.fecha) : '';
+  var cab = nombre ? 'Hola ' + nombre + ' 💕' : 'Hola 💕';
+  var cuerpo = 'Con mucho cariño te invitamos a los XV años de ' + xv + ' ✨' + (fecha ? '\n📅 ' + fecha : '');
+  var pide = nombre
+    ? 'Tienes ' + pases + (pases === 1 ? ' pase reservado' : ' pases reservados') + '. Entra a tu invitación, conoce todos los detalles y confirma tu asistencia 👇'
+    : 'Entra a la invitación, conoce todos los detalles y confirma tu asistencia 👇';
+  return cab + '\n\n' + cuerpo + '\n\n' + pide + '\n' + url;
 }
 function waHref(texto){ return 'https://wa.me/?text=' + encodeURIComponent(texto); }
 function copiar(txt, btn){
