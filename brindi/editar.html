@@ -145,6 +145,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
+<script src="guardia.js?v=1"></script>
 <script>
 /* ---------- Datos: los mismos campos que pide crear.html ---------- */
 var D = null, INV = null, sucio = false;
@@ -473,7 +474,16 @@ q('secciones').addEventListener('click', function(ev){
 itEnlazar(q('secciones')); pdEnlazar(q('secciones')); portadaEnlazar(q('secciones'));
 q('guardar').addEventListener('click', guardar);
 q('reintentar').addEventListener('click', function(){ q('error').hidden = true; q('cargando').hidden = false; cargar(); });
-window.addEventListener('beforeunload', function(ev){ if(sucio){ ev.preventDefault(); ev.returnValue = ''; } });   // avisa si hay cambios sin guardar
+/* Si hay cambios sin guardar, avisa con una ventana de Brindi (en vez del aviso del navegador) */
+Guardia.iniciar({
+  haySinGuardar: function(){ return sucio; },
+  descartar: function(){ sucio = false; },
+  destino: 'panel.html',
+  titulo: '¿Salir sin guardar?',
+  texto: 'Hiciste cambios en tu invitación que todavía no has guardado. Si sales ahora, se perderán.',
+  seguir: 'Seguir editando',
+  salir: 'Salir sin guardar'
+});
 
 /* ---------- Carga ---------- */
 async function cargar(){

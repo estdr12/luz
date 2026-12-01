@@ -180,6 +180,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
+<script src="guardia.js?v=1"></script>
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
@@ -221,7 +222,7 @@ var STEPS = [
     { k: 'regalos.banco', l: 'Banco', half: 1 }, { k: 'regalos.titular', l: 'Titular', half: 1 },
     { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' } ] }
 ];
-var paso = 0;
+var paso = 0, sucio = false;      // «sucio»: la persona ya escribió algo que todavía no se ha guardado
 
 /* ---------- Utilidades ---------- */
 function q(id){ return document.getElementById(id); }
@@ -303,6 +304,7 @@ function crear(){
      Si no hay sesión, el panel manda a crear cuenta y vuelve a guardarlo. */
   try { localStorage.setItem('brindi_borrador', JSON.stringify(o)); }
   catch(e){ q('err').textContent = 'Tu navegador no deja guardar el borrador. Desactiva el modo privado e inténtalo de nuevo.'; return; }
+  sucio = false;
   location.href = 'panel.html';
 }
 function siguiente(){
@@ -491,25 +493,36 @@ function pdEnlazar(cont){
 /* ---------- Eventos ---------- */
 q('form').addEventListener('input', function(ev){
   var k = ev.target.dataset.k; if(!k) return;
-  set(k, ev.target.value);
+  set(k, ev.target.value); sucio = true;
   if(k === 'color') marcarColor();
   vista();
 });
 q('form').addEventListener('click', function(ev){
   var b = ev.target.closest('[data-c]'); if(!b) return;
-  D.color = b.dataset.c; q('form').querySelector('input[type=color]').value = D.color; marcarColor(); vista();
+  D.color = b.dataset.c; sucio = true; q('form').querySelector('input[type=color]').value = D.color; marcarColor(); vista();
 });
 q('form').addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && ev.target.tagName === 'INPUT' && !ev.target.dataset.it && !ev.target.dataset.pd){ ev.preventDefault(); siguiente(); } });
 itEnlazar(q('form')); pdEnlazar(q('form')); portadaEnlazar(q('form'));
 q('next').addEventListener('click', siguiente);
 q('back').addEventListener('click', function(){
   if(paso){ paso--; mostrar(); window.scrollTo(0, 0); }
-  else location.href = 'index.html';             // en el primer paso, regresa al inicio
+  else Guardia.salirA('index.html');             // en el primer paso, regresa al inicio (avisa si hay algo escrito)
 });
 
 var pre = new URLSearchParams(location.search).get('nombre');
 if(pre) D.nombre = pre.slice(0, 40);
 mostrar(); vista();
+
+/* Si ya escribió algo y intenta salir (botón Atrás, botón del teléfono o enlaces), avisa que se perderá */
+Guardia.iniciar({
+  haySinGuardar: function(){ return sucio; },
+  descartar: function(){ sucio = false; },
+  destino: 'index.html',
+  titulo: '¿Salir sin terminar?',
+  texto: 'Todo lo que llevas escrito de tu invitación se perderá y tendrás que empezar de nuevo.',
+  seguir: 'Seguir creando',
+  salir: 'Salir sin guardar'
+});
 
 /* Sesión: si hay una cuenta iniciada, muestra su correo y el botón para cerrarla */
 if(typeof sb !== 'undefined'){
@@ -517,11 +530,13 @@ if(typeof sb !== 'undefined'){
     var s = r.data && r.data.session;
     if(s){ q('sesMail').textContent = s.user.email || 'Sesión iniciada'; q('ses').hidden = false; }
   }).catch(function(){});
-  q('salir').addEventListener('click', async function(){
+  async function cerrarSesion(){
     var b = q('salir'); b.disabled = true; b.textContent = 'Saliendo…';
     try { await sb.auth.signOut(); } catch(e){}
+    sucio = false;
     location.href = 'login.html';
-  });
+  }
+  q('salir').addEventListener('click', function(){ if(sucio) Guardia.preguntar(cerrarSesion); else cerrarSesion(); });
 }
 </script>
 </body>
