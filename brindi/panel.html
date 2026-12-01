@@ -228,6 +228,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 var KEY = 'brindi_borrador';
 function q(id){ return document.getElementById(id); }
 function slug(s){ return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); }
+function fechaCorta(f){ if(!f) return ''; var p = f.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }   // día/mes/año, igual que en la invitación
 function fechaLarga(f){ var p = f.split('-'); return new Date(p[0], p[1] - 1, p[2]).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }); }
 
 /* ---------- Borrador (viene de crear.html) ---------- */
@@ -287,7 +288,7 @@ function pintar(inv, resumen, nuevo){
   var fu = ['caligrafica', 'elegante', 'moderna'].indexOf(d.fuente) > -1 ? d.fuente : 'caligrafica';
   q('cover').className = 'cover p-' + po + ' m-' + ma + ' f-' + fu;
   q('nm').textContent = d.nombre;
-  q('fe').textContent = fechaLarga(d.fecha);
+  q('fe').textContent = fechaCorta(d.fecha);
   q('ver').href = linkInvitacion(inv);
   q('sInv').textContent = resumen.invitados; q('sConf').textContent = resumen.confirmados; q('sPases').textContent = resumen.pases;
   var aviso = null;
