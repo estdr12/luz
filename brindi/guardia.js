@@ -1,11 +1,15 @@
 /* Guardia de salida de Brindi.
    Antes de perder cambios sin guardar muestra una ventana con el estilo de Brindi, tanto al tocar un enlace
    o botón de regreso como al usar el botón «atrás» del navegador o del teléfono.
-   Uso:  Guardia.iniciar({ haySinGuardar, descartar, destino, titulo, texto, seguir, salir })
+   Uso:  Guardia.iniciar({ haySinGuardar, descartar, destino, titulo, texto, seguir, salir, clave, guardar, restaurar })
          Guardia.preguntar(fn)  → pide confirmación y, si la persona sale, ejecuta fn
-         Guardia.salirA(url)    → va a url, pidiendo confirmación si hay cambios sin guardar              */
+         Guardia.salirA(url)    → va a url, pidiendo confirmación si hay cambios sin guardar
+         Guardia.restaurar()    → recupera el borrador guardado (la página lo llama cuando ya está lista)
+   Borrador automático (opcional): si se pasan clave (texto o función), guardar() → objeto y restaurar(objeto),
+   lo escrito se guarda en sessionStorage mientras haya cambios. Al recargar no se pierde nada y ya no sale el aviso del navegador. */
 var Guardia = (function(){
   var cfg = null, empujado = false, saliendo = false, velo = null, focoPrevio = null, alSalir = null;
+  var listo = false, persistido = false, timer = null;
 
   var CSS =
     '.gd-velo{position:fixed;inset:0;z-index:1000;background:rgba(42,33,37,.5);display:flex;align-items:flex-end;justify-content:center;animation:gdFade .2s ease-out}' +
@@ -90,10 +94,52 @@ var Guardia = (function(){
     }
   }
 
+  /* ---------- Borrador automático: sobrevive a recargar la página ---------- */
+  function clave(){ var c = cfg && cfg.clave; return typeof c === 'function' ? c() : c; }
+  function volcar(){
+    if(!cfg || !listo || !cfg.guardar) return;
+    var k = clave(); if(!k) return;
+    try {
+      if(cfg.haySinGuardar()){ sessionStorage.setItem(k, JSON.stringify(cfg.guardar())); persistido = true; }
+      else { sessionStorage.removeItem(k); persistido = false; }
+    } catch(e){ persistido = false; }
+  }
+  function agendar(){ if(!cfg.guardar) return; clearTimeout(timer); timer = setTimeout(volcar, 300); }
+  function restaurar(){
+    var ok = false;
+    if(cfg && cfg.guardar && cfg.restaurar){
+      var k = clave();
+      try {
+        var raw = k && sessionStorage.getItem(k);
+        if(raw){ var o = JSON.parse(raw); if(o && typeof o === 'object'){ cfg.restaurar(o); ok = true; } }
+      } catch(e){ try { sessionStorage.removeItem(k); } catch(_){} }
+    }
+    listo = true;
+    if(ok){ revisar(); persistido = true; }
+    return ok;
+  }
+  function limpiar(){ clearTimeout(timer); try { var k = clave(); if(k) sessionStorage.removeItem(k); } catch(e){} persistido = false; }
+  /* Copia a «base» solo los campos que ya existen en ella y tienen el mismo tipo (protege contra datos viejos o dañados) */
+  function fusionar(base, src){
+    if(!src || typeof src !== 'object') return base;
+    Object.keys(base).forEach(function(k){
+      if(!(k in src)) return;
+      var b = base[k], s = src[k];
+      if(Array.isArray(b)){
+        if(Array.isArray(s)) base[k] = s.slice(0, 30).filter(function(x){ return x && typeof x === 'object'; }).map(function(x){
+          var o = {}; Object.keys(x).forEach(function(f){ if(typeof x[f] === 'string') o[f] = x[f].slice(0, 600); }); return o;
+        });
+      } else if(b && typeof b === 'object') fusionar(b, s);
+      else if(typeof s === typeof b) base[k] = typeof s === 'string' ? s.slice(0, 600) : s;
+    });
+    return base;
+  }
+
   function iniciar(opciones){
     cfg = opciones;
+    if(history.state && history.state.brindiGuardia) empujado = true;    // al recargar, la entrada extra del historial sigue ahí
     ['input', 'change', 'click', 'keydown'].forEach(function(t){
-      document.addEventListener(t, function(){ setTimeout(revisar, 0); }, true);
+      document.addEventListener(t, function(){ setTimeout(function(){ revisar(); agendar(); }, 0); }, true);
     });
     window.addEventListener('popstate', alPopstate);
     /* Enlaces de la página: se pregunta antes de salir */
@@ -107,10 +153,14 @@ var Guardia = (function(){
       preguntar(function(){ cfg.descartar(); location.href = a.href; });
     });
     /* Cerrar la pestaña o recargar: aquí el navegador pone su propio aviso, que no se puede personalizar */
+    window.addEventListener('pagehide', volcar);
+    document.addEventListener('visibilitychange', function(){ if(document.visibilityState === 'hidden') volcar(); });
+    /* Si el borrador quedó guardado, recargar no pierde nada y no hace falta avisar */
     window.addEventListener('beforeunload', function(ev){
-      if(!saliendo && cfg.haySinGuardar()){ ev.preventDefault(); ev.returnValue = ''; }
+      volcar();
+      if(!saliendo && cfg.haySinGuardar() && !persistido){ ev.preventDefault(); ev.returnValue = ''; }
     });
   }
 
-  return { iniciar: iniciar, preguntar: preguntar, salirA: salirA };
+  return { iniciar: iniciar, preguntar: preguntar, salirA: salirA, restaurar: restaurar, limpiar: limpiar, fusionar: fusionar };
 })();

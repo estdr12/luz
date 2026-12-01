@@ -180,7 +180,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
-<script src="guardia.js?v=1"></script>
+<script src="guardia.js?v=2"></script>
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
@@ -509,8 +509,6 @@ q('back').addEventListener('click', function(){
   else Guardia.salirA('index.html');             // en el primer paso, regresa al inicio (avisa si hay algo escrito)
 });
 
-var pre = new URLSearchParams(location.search).get('nombre');
-if(pre) D.nombre = pre.slice(0, 40);
 mostrar(); vista();
 
 /* Si ya escribió algo y intenta salir (botón Atrás, botón del teléfono o enlaces), avisa que se perderá */
@@ -521,8 +519,20 @@ Guardia.iniciar({
   titulo: '¿Salir sin terminar?',
   texto: 'Todo lo que llevas escrito de tu invitación se perderá y tendrás que empezar de nuevo.',
   seguir: 'Seguir creando',
-  salir: 'Salir sin guardar'
+  salir: 'Salir sin guardar',
+  /* Borrador automático: al recargar la página se recupera lo escrito y el paso en el que ibas */
+  clave: 'brindi_crear_borrador',
+  guardar: function(){ return { D: D, paso: paso }; },
+  restaurar: function(o){
+    Guardia.fusionar(D, o.D);
+    paso = (o.paso | 0) >= 0 && (o.paso | 0) < STEPS.length ? (o.paso | 0) : 0;
+    sucio = true; mostrar(); vista();
+  }
 });
+if(!Guardia.restaurar()){                                  // sin borrador: se usa el nombre que venga en el enlace
+  var pre = new URLSearchParams(location.search).get('nombre');
+  if(pre){ D.nombre = pre.slice(0, 40); mostrar(); vista(); }
+}
 
 /* Sesión: si hay una cuenta iniciada, muestra su correo y el botón para cerrarla */
 if(typeof sb !== 'undefined'){
