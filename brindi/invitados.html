@@ -148,7 +148,7 @@ function esPers(g){ return g.tipo === 'personalizado'; }
 
 /* ---------- Enlaces ---------- */
 function urlInv(g){
-  var u = new URL('invitacion-xv.html', location.href);
+  var u = new URL('inv', location.href);
   u.searchParams.set('i', INV.slug);
   if(g) u.searchParams.set('g', g);
   return u.href;

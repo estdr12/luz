@@ -316,7 +316,7 @@ async function crearInvitacion(datos){
 }
 
 /* ---------- Pantalla ---------- */
-function linkInvitacion(inv){ return 'invitacion-xv.html?i=' + encodeURIComponent(inv.slug); }
+function linkInvitacion(inv){ return 'inv?i=' + encodeURIComponent(inv.slug); }
 var ACTUAL = null, RESUMEN = null;
 function pintar(inv, resumen, nuevo){
   ACTUAL = inv; RESUMEN = resumen;
@@ -398,7 +398,7 @@ async function iniciar(){
 /* ---------- Compartir ---------- */
 var pasesN = 2, focoPrevio = null;
 function urlInv(codigo){
-  var u = new URL('invitacion-xv.html', location.href);
+  var u = new URL('inv', location.href);
   u.searchParams.set('i', ACTUAL.slug);
   if(codigo) u.searchParams.set('g', codigo);
   return u.href;
