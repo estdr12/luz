@@ -334,17 +334,16 @@ function itRender(foco, nueva){
   }
   if(foco){ var el = c.querySelector('[data-row="' + foco.row + '"] [data-it="' + foco.f + '"]'); if(el) el.focus({ preventScroll: true }); }
 }
-var itOcupado = false, itTimer = null;
+var itOcupado = false;
 function itQuitar(i){                                  // la fila se desvanece y luego se borra
   if(itOcupado) return;
   var fila = document.querySelector('#itin [data-row="' + i + '"]');
   var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fin(){ D.itin.splice(i, 1); D.itin.sort(itOrden); itSucio(); itOcupado = false; itRender(); }
+  function fin(){ D.itin.splice(i, 1); itSucio(); itOcupado = false; itRender(); }
   if(!fila || reducido){ fin(); return; }
-  clearTimeout(itTimer); itOcupado = true; fila.classList.add('it-sale'); setTimeout(fin, 260);
+  itOcupado = true; fila.classList.add('it-sale'); setTimeout(fin, 260);
 }
 function itSucio(){ if(typeof sucio !== 'undefined') sucio = true; }
-function itOrden(a, b){ return (a.hora || '99:99') < (b.hora || '99:99') ? -1 : (a.hora || '99:99') > (b.hora || '99:99') ? 1 : 0; }
 function itSiguienteHora(){
   var u = D.itin.length ? D.itin[D.itin.length - 1].hora : '';
   if(!/^\d{2}:\d{2}$/.test(u)) return '17:00';
@@ -352,12 +351,11 @@ function itSiguienteHora(){
 }
 function itAgregar(nombre){
   if(D.itin.length >= 30) return;
-  clearTimeout(itTimer); D.itin.sort(itOrden);
   D.itin.push({ hora: itSiguienteHora(), evento: nombre });
   itSucio(); itRender(nombre ? null : { row: D.itin.length - 1, f: 'evento' }, D.itin.length - 1);
 }
 function itLimpio(){
-  return D.itin.filter(function(i){ return /^\d{1,2}:\d{2}$/.test(i.hora) && i.evento.trim(); }).slice().sort(itOrden)
+  return D.itin.filter(function(i){ return /^\d{1,2}:\d{2}$/.test(i.hora) && i.evento.trim(); }).slice()
     .map(function(i){ return { hora: ('0' + i.hora).slice(-5), evento: i.evento.trim().slice(0, 120) }; });
 }
 function itIncompleto(){
@@ -373,18 +371,6 @@ function itEnlazar(cont){
   cont.addEventListener('input', function(ev){
     var f = ev.target.dataset.it, r = ev.target.closest('[data-row]'); if(!f || !r) return;
     D.itin[+r.dataset.row][f] = ev.target.value; itSucio();
-  });
-  /* Las actividades se acomodan por hora solo cuando terminas de editar (sales de la lista),
-     nunca mientras escribes, para que la fila no se mueva ni se mezcle con otra. */
-  cont.addEventListener('focusout', function(ev){
-    if(!ev.target.dataset || !ev.target.dataset.it) return;
-    clearTimeout(itTimer);
-    itTimer = setTimeout(function(){
-      var a = document.activeElement;
-      if(a && a.closest && a.closest('#itin')) return;           // sigue dentro de la lista: no tocar nada
-      var antes = D.itin.slice(); D.itin.sort(itOrden);
-      if(D.itin.some(function(x, i){ return x !== antes[i]; })) itRender();
-    }, 450);
   });
   cont.addEventListener('keydown', function(ev){
     if(ev.key === 'Enter' && ev.target.dataset.it){ ev.preventDefault(); if(ev.target.dataset.it === 'evento') itAgregar(''); }

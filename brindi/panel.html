@@ -30,6 +30,8 @@ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bott
 /* eliminar invitación */
 .borrar{display:block;margin:34px auto 0;background:none;border:0;color:#b3261e;font:500 15px var(--sans);cursor:pointer;padding:10px 8px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
 .borrar:hover{opacity:1}
+.otra-cuenta{display:block;width:100%;margin:12px 0 0;background:none;border:0;color:var(--mut);font:500 15px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 8px}
+.otra-cuenta:hover{color:var(--acc)}
 .btn.peligro{background:#b3261e;box-shadow:0 10px 24px rgba(179,38,30,.28)}
 .btn:disabled{opacity:.65;cursor:default}
 .hoja .aviso-del{margin:0 0 4px;color:var(--mut);font-size:16px}
@@ -172,6 +174,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       <button class="btn sec" type="button" id="rNo">Conservar la actual</button>
       <button class="btn peligro" type="button" id="rSi">Sí, reemplazar</button>
     </div>
+    <button class="otra-cuenta" type="button" id="rOtra">Guardar mi borrador en otra cuenta</button>
   </div>
 </div>
 
@@ -286,14 +289,15 @@ function preguntarReemplazo(viejo, nuevo){
     q('rTxt').textContent = 'Ya tienes la invitación de ' + viejo + '. Si la reemplazas con la de ' + nuevo +
       ', se borrarán la invitación anterior, sus links y todos sus invitados y confirmaciones. Esto no se puede deshacer.';
     var v = q('veloRep'); v.hidden = false; document.body.style.overflow = 'hidden'; q('rNo').focus();
-    function esc(ev){ if(ev.key === 'Escape') fin(false); }
-    function fin(ok){
+    function esc(ev){ if(ev.key === 'Escape') fin('conservar'); }
+    function fin(r){
       v.hidden = true; document.body.style.overflow = '';
-      q('rSi').onclick = q('rNo').onclick = null; document.removeEventListener('keydown', esc);
-      resolve(ok);
+      q('rSi').onclick = q('rNo').onclick = q('rOtra').onclick = null; document.removeEventListener('keydown', esc);
+      resolve(r);
     }
-    q('rSi').onclick = function(){ fin(true); };
-    q('rNo').onclick = function(){ fin(false); };
+    q('rSi').onclick = function(){ fin('reemplazar'); };
+    q('rNo').onclick = function(){ fin('conservar'); };
+    q('rOtra').onclick = function(){ fin('otra'); };
     document.addEventListener('keydown', esc);
   });
 }
@@ -359,12 +363,23 @@ async function iniciar(){
     if(bor){
       var datos = limpiar(bor);
       if(!inv){ inv = await crearInvitacion(datos); nuevo = true; }
-      else if(await preguntarReemplazo(inv.datos.nombre, datos.nombre)){
-        var bg = await sb.from('invitados').delete().eq('invitacion_id', inv.id);     // la nueva invitación empieza sin los invitados de la anterior
-        if(bg.error) throw bg.error;
-        var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
-        if(u.error) throw u.error;
-        inv = u.data; nuevo = true;
+      else {
+        var dec = await preguntarReemplazo(inv.datos.nombre, datos.nombre);
+        if(dec === 'otra'){
+          /* Se conserva el borrador en este navegador y se sale de la cuenta, para guardarlo en otra */
+          try { localStorage.setItem(KEY, JSON.stringify(bor)); } catch(e){}
+          try { if(user.user_metadata && user.user_metadata.borrador) await sb.auth.updateUser({ data: { borrador: null } }); } catch(e){}   // ya viaja en este navegador
+          await cerrarSesion();
+          location.replace('login.html?aviso=guardar&next=panel.html');
+          return;
+        }
+        if(dec === 'reemplazar'){
+          var bg = await sb.from('invitados').delete().eq('invitacion_id', inv.id);     // la nueva invitación empieza sin los invitados de la anterior
+          if(bg.error) throw bg.error;
+          var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
+          if(u.error) throw u.error;
+          inv = u.data; nuevo = true;
+        }
       }
       borrarBorrador(user);
     }
