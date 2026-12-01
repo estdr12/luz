@@ -327,14 +327,20 @@ function preguntarReemplazo(viejo, nuevo){
 }
 
 /* ---------- Base de datos ---------- */
+/* Letras y números al azar (con el generador seguro del navegador) para que el enlace no se pueda adivinar */
+function azar(n){
+  var c = 'abcdefghijklmnopqrstuvwxyz0123456789', v = new Uint8Array(n), o = '';
+  crypto.getRandomValues(v);
+  for(var i = 0; i < n; i++) o += c[v[i] % c.length];
+  return o;
+}
 async function crearInvitacion(datos){
-  var base = slug(datos.nombre).slice(0, 50) || 'xv';
-  if(base.length < 2) base += '-xv';
+  var base = slug(datos.nombre).slice(0, 40) || 'xv';
   for(var i = 0; i < 6; i++){
-    var s = i ? base + '-' + Math.random().toString(36).slice(2, 6) : base;       // si el nombre ya existe, agrega 4 letras
+    var s = base + '-' + azar(5);                                                  // siempre lleva letras al azar: gabriel-k7m2x
     var r = await sb.from('invitaciones').insert({ slug: s, datos: datos }).select('id,slug,datos').single();
     if(!r.error) return r.data;
-    if(r.error.code !== '23505') throw r.error;                                    // 23505 = ese slug ya existe
+    if(r.error.code !== '23505') throw r.error;                                    // 23505 = ese enlace ya existe: reintenta con otras letras
   }
   throw new Error('No se pudo generar un enlace único');
 }
