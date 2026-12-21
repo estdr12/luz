@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#263c55"><title>Once Upon a Time | Ana Paula · Mis XV</title>
+<meta name="description" content="Invitación de XV años de Ana Paula. Abre el libro y descubre la historia.">
+<style>
+@font-face{font-family:Cormorant;src:url(assets/serif.ttf);font-display:swap}@font-face{font-family:Cormorant;src:url(assets/serif-italic.ttf);font-style:italic;font-display:swap}@font-face{font-family:DM;src:url(assets/sans.ttf);font-display:swap}
+:root{--navy:#294d6d;--ink:#3c5870;--blue:#759bbb;--soft:#dfeef7;--paper:#e7f2f9;--serif:Cormorant,Georgia,serif;--sans:DM,Arial,sans-serif;color:var(--ink);font-family:var(--sans);color-scheme:light}*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 25% 15%,#f2f8fd 0%,transparent 38%),radial-gradient(ellipse at 85% 65%,#a8c7de 0%,transparent 52%),#ccdfed;min-height:100svh;overflow-x:hidden}body:not(.opened){overflow:hidden}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #719fc8;outline-offset:4px}button:disabled{cursor:default;opacity:.6}h1,h2,h3,p{margin:0}img{display:block;width:100%;height:auto}p{font-family:var(--serif);font-size:1.27rem;line-height:1.45;color:var(--ink)}.small{font-family:var(--sans);font-size:.78rem;line-height:1.5;color:#526e85}.eyebrow{font:500 .77rem/1.5 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:#476785}.eyebrow.light{color:#dceaf4}.script{font-family:var(--serif);font-style:italic;font-weight:400}.text-center{text-align:center}
+/* The original book cover is retained, including its exact image. */
+.intro{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,2vh,24px);padding:24px 20px;background:radial-gradient(ellipse at 50% 44%,#6684a3 0%,#3d5673 38%,#24374c 72%,#1d2b3d 100%);color:white;isolation:isolate;transition:opacity .6s ease,visibility .6s;overflow:hidden}.intro.opening{pointer-events:none}.intro.gone{opacity:0;visibility:hidden}
+.cover-stage{width:min(73vw,360px,48svh);aspect-ratio:1060/1484;flex:0 0 auto;perspective:1600px;position:relative;margin:8px 0;filter:drop-shadow(0 20px 22px #15283c99)}.book-base{position:absolute;inset:0;background:#f1e4cc;border-radius:5px 10px 10px 5px;box-shadow:5px 5px 0 #d9c7ab,8px 6px 0 #a98b65,12px 9px 0 #455f7b;background-image:url(assets/papel-vintage.webp);background-blend-mode:normal;background-size:cover;display:grid;place-content:center;text-align:center;padding:30px;color:var(--navy)}.book-base .script{font-size:clamp(2rem,8vw,3.4rem)}.book-base .eyebrow{margin-top:8px}.book-cover{position:absolute;inset:0;padding:0;border:0;background:none;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.15s cubic-bezier(.25,.6,.18,1);border-radius:5px 10px 10px 5px}.cover-face,.cover-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:5px 10px 10px 5px;overflow:hidden}.cover-face{background:#799bb5 url(assets/cover.webp) center/contain no-repeat;box-shadow:inset 9px 0 14px #244c7435,4px 0 0 #718fa9}.cover-back{background:#f1e4cc url(assets/papel-vintage.webp) center/contain no-repeat;background-blend-mode:normal;transform:rotateY(180deg);box-shadow:inset 0 0 12px #805b2f44}.intro.opening .book-cover{transform:rotateY(-175deg)}.intro .open-button{border:1px solid #ffffff80;background:#eaf2fa;color:#345571;border-radius:28px;padding:12px 26px;min-height:46px;box-shadow:0 8px 20px #102b4560}.intro .instruction{color:#d5e5f2;font:400 .85rem/1.45 var(--sans)}.intro .demo-note{position:absolute;bottom:14px;font-size:.69rem;color:#ccdbe9;text-align:center;margin:0 14px}
+/* The side facing the viewer switches as the cover passes its edge. */
+.book-cover:disabled{opacity:1}.cover-face,.cover-back{backface-visibility:visible;-webkit-backface-visibility:visible}.cover-back{transform:none;opacity:0}.intro.opening .cover-face{opacity:0;transition:opacity 0s .36s}.intro.opening .cover-back{opacity:1;transition:opacity 0s .36s}
+/* A single continuous, vertical invitation, with original blue vintage ornament. */
+.invitation{width:min(100%,540px);margin:0 auto;position:relative;min-height:100svh;background:var(--paper);box-shadow:0 0 55px #537fa43a;isolation:isolate}.invitation:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(103deg,#2f5a7a03 0px,transparent 1px,transparent 5px),radial-gradient(ellipse at 0% 20%,#aacde05e,transparent 40%),radial-gradient(ellipse at 100% 70%,#9fc0db45,transparent 30%),#eaf4fa}.ornate{background-image:linear-gradient(#9cbedc,#9cbedc),url(assets/papel-vintage.webp);background-blend-mode:color,normal;background-size:100% 100%;background-repeat:no-repeat}.hero{min-height:530px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:100px 11% 85px}.hero .mini{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:#527696}.hero h1{font:italic 400 clamp(3.5rem,12vw,5rem)/.86 var(--serif);color:#274b6b;margin:14px 0 12px;letter-spacing:-.035em}.hero h1 span{display:block}.hero .opening-line{font-size:1.22rem;margin-top:6px}.portrait-frame{position:relative;width:min(90%,320px);margin:25px auto 22px;padding:5px;border:1px solid #7296b2;border-radius:50% 50% 4px 4px / 36% 36% 4px 4px;background:#e9f4fa;box-shadow:0 7px 16px #426b8e30}.portrait-frame::before{content:"";position:absolute;inset:9px;border:1px solid #eaf6ff88;border-radius:inherit;pointer-events:none}.portrait-frame img{aspect-ratio:4/4.55;object-fit:cover;object-position:50% 30%;border-radius:50% 50% 2px 2px / 36% 36% 2px 2px}.hero .invited{font:italic 1.32rem/1.2 var(--serif)}.scroll-cue{display:flex;align-items:center;justify-content:center;gap:8px;background:none;color:var(--navy);border:0;margin-top:15px;font:500 .82rem var(--sans);min-height:42px}.scroll-cue::after{content:"";width:10px;height:10px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-5px}
+.section{padding:48px clamp(26px,8%,46px);text-align:center;position:relative}.section h2{font:400 clamp(2.45rem,8vw,3.35rem)/.96 var(--serif);color:var(--navy);margin:9px 0 17px}.section h3{font:400 1.65rem/1.05 var(--serif);color:var(--navy)}.section .lead{font-size:1.34rem;line-height:1.34}.ruled{border-top:1px solid #a5c2d785;border-bottom:1px solid #a5c2d785;background:#f6fbff6b}.ornament{display:flex;align-items:center;justify-content:center;gap:10px;color:#789ab9;font:1.8rem/1 var(--serif);margin:22px auto;max-width:220px}.ornament:before,.ornament:after{content:"";height:1px;background:linear-gradient(90deg,transparent,#8caac3);flex:1}.ornament:after{transform:rotate(180deg)}.reserved{display:flex;align-items:center;justify-content:center;gap:15px;font:.74rem/1.35 var(--sans);text-transform:uppercase;color:#446682;letter-spacing:.08em}.reserved strong{font:italic 4.2rem/.85 var(--serif);font-weight:400;color:#587e9e}.reserved span{max-width:92px}.poem{margin-top:20px}.poem p+p{margin-top:10px}.parents{margin-top:28px}.parents .script{font-size:2.15rem;color:#587e9e;margin-bottom:10px}.date-section{padding-top:42px;padding-bottom:39px}.calendar{display:flex;align-items:center;justify-content:center;gap:13px;color:var(--navy);margin:17px auto 0}.calendar .day-month{border-block:1px solid #90adc5;padding:8px 0;font:.83rem/1.4 var(--sans);text-transform:uppercase;letter-spacing:.08em}.calendar .big-day{font:italic 5.2rem/.85 var(--serif);color:#4d7698}.year{font-family:var(--serif);font-size:1.7rem;letter-spacing:.16em;color:#456e8e;margin:10px 0 28px}.countdown{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px auto 5px;max-width:390px}.timebox{border-top:1px solid #afc9db;border-bottom:1px solid #afc9db;padding:11px 2px;background:#f4faff75}.timebox b{font:400 clamp(1.7rem,6.5vw,2.65rem)/1 var(--serif);display:block;color:#365d7e;font-variant-numeric:tabular-nums}.timebox span{font:500 .63rem var(--sans);color:#496a84;text-transform:uppercase;letter-spacing:.06em}.photo-wide{position:relative;isolation:isolate;margin:0;overflow:hidden;background:#b2d1e4}.photo-wide img{aspect-ratio:4/3;object-fit:cover;object-position:50% 38%}.photo-wide::after{content:"";position:absolute;bottom:-1px;left:0;height:26px;width:100%;background:#e8f3fa;clip-path:polygon(0% 85%,6% 32%,17% 58%,23% 18%,34% 62%,44% 24%,55% 48%,66% 20%,75% 48%,87% 19%,95% 60%,100% 36%,100% 100%,0% 100%)}.locations{display:grid;gap:30px;margin-top:20px}.location{display:grid;gap:10px;justify-items:center}.location+.location{border-top:1px solid #a4c1d7;padding-top:30px}.location .time{font:400 2rem/1 var(--serif);color:#2a5275}.location .symbol,.gift-symbol{font:400 2.6rem/1 Georgia,serif;color:#6b91b1}.button{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:45px;border:1px solid #416e92;background:#547e9f;color:#fff;border-radius:26px;padding:12px 23px;font:500 .87rem/1.3 var(--sans);text-decoration:none;transition:background .2s,transform .2s;max-width:100%}.button:hover{background:#3c6689;transform:translateY(-1px)}.button.outline{background:#f7fbff9c;border-color:#99b8cd;color:var(--navy)}.button.outline:hover{background:#e1eff8}.timeline{position:relative;margin:26px auto 8px;display:grid;gap:0;max-width:350px;text-align:left}.timeline:before{content:"";position:absolute;left:99px;top:22px;bottom:22px;width:1px;background:#91b4ce}.event{display:grid;grid-template-columns:86px 26px 1fr;align-items:center;min-height:64px;gap:0}.event time{font:600 .76rem var(--sans);text-align:right;color:#456885;padding-right:3px;white-space:nowrap}.event .dot{width:10px;height:10px;border:1px solid #6e99b7;border-radius:50%;background:#c9e0ee;justify-self:center;box-shadow:0 0 0 3px #e8f4fb;z-index:1}.event .event-name{font:400 1.35rem/1.2 var(--serif);padding-left:7px;color:var(--navy)}.dress{padding-block:40px}.dress .formal{font:400 2.35rem/1 var(--serif);letter-spacing:.14em;color:#375a77;margin:12px 0 20px}.dress .note{font-family:var(--sans);font-size:.87rem;line-height:1.6;max-width:270px;margin:auto}.photo-detail{height:320px;overflow:hidden;position:relative}.photo-detail img{height:100%;object-fit:cover;object-position:50% 25%}.photo-detail:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#18324d5c,transparent 36%);pointer-events:none}.gifts .gift-symbol{font-size:3.7rem}.rsvp{padding:67px 12% 76px}.rsvp p{margin:12px 0 19px}.rsvp .button{margin:12px auto}.rsvp .small{font-size:.75rem;margin-top:1px}.thanks-line{font:italic 400 2.3rem/1.05 var(--serif);margin-top:20px;color:#355e80}.footer{padding:22px 24px 30px;text-align:center;background:#eadbc366}.footer .button{margin:0 auto 10px}.footer .small{font-size:.72rem}
+dialog{width:min(440px,91vw);border:1px solid #9ab8cf;border-radius:9px;padding:29px 24px;color:var(--ink);background:#e9f4fb;box-shadow:0 18px 50px #183a5770;text-align:center}dialog::backdrop{background:#17283dc4;backdrop-filter:blur(5px)}dialog h2{font:400 2.4rem/1 var(--serif);color:var(--navy);margin:0 0 10px}dialog p{font:400 .94rem/1.5 var(--sans);margin:8px 0 17px}dialog form{display:grid;text-align:left;gap:14px}dialog label{display:grid;gap:6px;font:500 .85rem var(--sans)}dialog input,dialog select{padding:11px 12px;border:1px solid #9db8ca;border-radius:5px;background:#fff;color:var(--ink);width:100%;min-height:44px}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:540px){.invitation{width:100%;box-shadow:none}.hero{min-height:unset;padding-top:80px;padding-bottom:65px}.hero h1{font-size:clamp(3.2rem,13vw,4.6rem)}.portrait-frame{width:80%;margin-top:20px}.section{padding-block:42px}.rsvp{padding-block:58px}.photo-detail{height:270px}}
+@media(max-width:365px){.section{padding-inline:19px}.calendar{gap:7px}.calendar .day-month{font-size:.72rem}.timebox span{font-size:.56rem}.timeline:before{left:89px}.event{grid-template-columns:76px 26px 1fr}.hero{padding-inline:10%}.hero h1{font-size:3.35rem}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+/* Papel marfil envejecido, con pátina sepia en bordes y flores azules originales. */
+.invitation{background:#d4c0a2;padding-bottom:10px;box-shadow:0 0 55px #785d3e32,inset 0 0 16px #8b6b4940;scroll-padding-top:8px}
+.invitation:before{background:linear-gradient(90deg,#8b6b494d 0%,#e0d0b7 2.2%,#ceb596 50%,#e6d7bf 98%,#8b6b494d 100%)}
+.invitation .page-sheet{position:relative;isolation:isolate;margin:12px 9px 16px;overflow:hidden;border:1px solid #a5825999;border-radius:3px 5px 4px 3px;box-shadow:0 2px 0 #d9c7ab,0 4px 0 #95785580,0 6px 0 #dfccb0,0 10px 16px #6f513b3b,inset 0 0 24px #805b2f25;background-color:#f1e4cc;background-image:linear-gradient(90deg,#805b302b 0%,#a0784910 4%,transparent 14%,transparent 88%,#a0784914 97%,#805b3027 100%),radial-gradient(ellipse at 50% 45%,transparent 48%,#95663418 100%),url(assets/papel-vintage.webp);background-blend-mode:normal,normal,normal;background-size:100% 100%;background-repeat:no-repeat;scroll-margin-top:10px}
+.invitation .hero.page-sheet{padding:100px 11% 90px}
+.invitation .section.page-sheet{padding:76px 12% 84px;min-height:270px}
+.invitation .section.page-sheet.rsvp{padding:88px 12% 85px}
+.invitation .section.page-sheet.dress{padding:64px 13% 68px}
+.invitation .page-sheet.photo-page{padding:34px 7%;background-size:100% 100%;height:auto}
+.invitation .photo-page img{border-radius:2px;box-shadow:0 4px 12px #3e5b7338;border:2px solid #f0f6f7;outline:1px solid #7393ad;object-fit:cover;aspect-ratio:4/3;height:auto;width:100%}
+.invitation .photo-page.photo-detail img{aspect-ratio:4/2.9;object-position:50% 25%}
+.invitation .photo-page:after{display:none}
+.invitation .page-sheet .small{color:#385b76}
+.invitation .page-sheet .timebox{background:#faf0dfb8;border-color:#b9a78b}
+@media(max-width:540px){.invitation .page-sheet{margin:10px 5px 14px}.invitation .hero.page-sheet{padding:80px 11% 76px}.invitation .section.page-sheet{padding:65px 11% 72px}.invitation .section.page-sheet.rsvp{padding:70px 11% 80px}.invitation .section.page-sheet.dress{padding:57px 11% 66px}.invitation .page-sheet.photo-page{padding:28px 6%}}
+@media(max-width:365px){.invitation .section.page-sheet{padding-inline:10%}.invitation .hero.page-sheet{padding-inline:10%}.invitation .section.page-sheet.rsvp{padding-inline:10%}.countdown{gap:4px}.calendar{gap:8px}.timeline:before{left:83px}.event{grid-template-columns:70px 26px 1fr}.event .event-name{font-size:1.18rem}}
+
+
+/* Mariposas del cuento: ilustración original en movimiento sin estrellas ni destellos. */
+
+.butterfly-button,.butterfly-ambient,.butterfly-release,.cover-butterfly{position:absolute;z-index:4;display:grid;place-items:center;width:var(--butterfly-size,60px);aspect-ratio:1;pointer-events:none;user-select:none;-webkit-user-select:none}
+.butterfly-button{right:10px;bottom:12px;border:0;padding:0;background:transparent;pointer-events:auto;touch-action:manipulation;--butterfly-size:64px;filter:drop-shadow(0 2px 4px #234c7070);outline-offset:0;animation:butterflyHover 5.5s ease-in-out infinite;animation-play-state:paused}
+.butterfly-button:hover,.butterfly-button:focus-visible{filter:drop-shadow(0 3px 5px #315e85ba)}.butterfly-button.touched{filter:drop-shadow(0 3px 5px #315e85ba)}
+.butterfly-art{display:block;width:100%;height:100%;position:relative;perspective:180px;transform-style:preserve-3d;pointer-events:none}
+.butterfly-wing{position:absolute;inset:0;display:block;background-image:url(assets/mariposa-azul.webp);background-position:center;background-size:contain;background-repeat:no-repeat;transform-origin:50% 50%;backface-visibility:visible}
+.butterfly-wing.left{clip-path:inset(0 49.7% 0 0);animation:wingLeft .61s ease-in-out infinite;animation-delay:var(--wing-delay,0s)}
+.butterfly-wing.right{clip-path:inset(0 0 0 49.7%);animation:wingRight .61s ease-in-out infinite;animation-delay:var(--wing-delay,0s)}
+@keyframes wingLeft{0%,100%{transform:rotateY(14deg)}48%{transform:rotateY(75deg)}}
+@keyframes wingRight{0%,100%{transform:rotateY(-14deg)}48%{transform:rotateY(-75deg)}}
+@keyframes butterflyHover{0%,100%{transform:translate(-1px,0) rotate(-16deg)}26%{transform:translate(-10px,-14px) rotate(-29deg)}55%{transform:translate(-3px,-27px) rotate(3deg)}82%{transform:translate(6px,-9px) rotate(20deg)}}
+.butterfly-ambient{z-index:3;top:var(--start-top,12%);left:var(--start-left,3%);--butterfly-size:46px;opacity:.92;filter:drop-shadow(0 1px 2px #355c7f55);animation:butterflyWander 10.5s ease-in-out infinite;animation-play-state:paused;animation-delay:var(--fly-delay,0s)}
+.butterfly-ambient.alt{--butterfly-size:36px;left:auto;right:5%;top:var(--alt-top,34%);animation-name:butterflyWanderRight;animation-duration:13.5s;opacity:.83}
+@keyframes butterflyWander{0%,100%{transform:translate(0,0) rotate(-49deg)}20%{transform:translate(10px,-28px) rotate(5deg)}47%{transform:translate(33px,6px) rotate(51deg)}71%{transform:translate(13px,45px) rotate(113deg)}85%{transform:translate(-4px,23px) rotate(160deg)}}
+@keyframes butterflyWanderRight{0%,100%{transform:translate(0,0) rotate(32deg)}22%{transform:translate(-27px,26px) rotate(-125deg)}48%{transform:translate(-7px,55px) rotate(170deg)}73%{transform:translate(8px,18px) rotate(15deg)}}
+.page-sheet:not(.on-screen) .butterfly-wing{animation-play-state:paused}.page-sheet.on-screen .butterfly-wing,.page-sheet.on-screen .butterfly-button,.page-sheet.on-screen .butterfly-ambient{animation-play-state:running}
+.butterfly-release{z-index:5;opacity:0;transform-origin:center;filter:drop-shadow(0 2px 2px #244b6b50);animation:butterflyRelease 3.1s ease-in-out both;animation-delay:var(--release-delay,0s)}
+@keyframes butterflyRelease{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotate(-32deg)}12%{opacity:1}33%{opacity:1;transform:translate(calc(-50% + var(--dx)*.3),calc(-50% + var(--dy)*.32)) rotate(-54deg) scale(.94)}61%{opacity:1;transform:translate(calc(-50% + var(--dx)*.76),calc(-50% + var(--dy)*.54)) rotate(7deg) scale(.89)}86%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(-31deg) scale(.68)}}
+.cover-flights{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.cover-butterfly{--butterfly-size:72px;opacity:.9;filter:drop-shadow(0 2px 5px #203c58a6);left:var(--cover-x);top:var(--cover-y);animation:coverFlutter 14s ease-in-out infinite;animation-delay:var(--fly-delay)}
+.cover-butterfly:nth-child(2){--butterfly-size:48px;animation-duration:17s}.cover-butterfly:nth-child(3){--butterfly-size:56px;animation-duration:16s}.cover-butterfly:nth-child(4){--butterfly-size:39px;animation-duration:19s}
+@keyframes coverFlutter{0%,100%{transform:translate(0,0) rotate(-20deg)}27%{transform:translate(29px,-36px) rotate(18deg)}60%{transform:translate(-12px,-65px) rotate(-17deg)}80%{transform:translate(-21px,-29px) rotate(-55deg)}}
+@media(max-width:540px){.butterfly-button{right:4px;bottom:8px;--butterfly-size:54px}.butterfly-ambient{--butterfly-size:37px;left:2%}.butterfly-ambient.alt{--butterfly-size:30px;right:3%}.cover-butterfly{--butterfly-size:46px}.cover-butterfly:nth-child(2){--butterfly-size:33px}.cover-butterfly:nth-child(3){--butterfly-size:39px}.cover-butterfly:nth-child(4){--butterfly-size:28px}}
+@media(prefers-reduced-motion:reduce){.butterfly-wing,.butterfly-button,.butterfly-ambient,.cover-butterfly{animation:none!important}.butterfly-release{display:none}.butterfly-button.touched{filter:drop-shadow(0 3px 8px #305a83b5);transform:scale(1.1)}}
+
+
+/* Grabado acuarelado del castillo, apenas visible debajo de la tipografía. */
+.invitation .page-sheet.castle-page::before{content:"";position:absolute;z-index:-1;inset:9% 10% 8%;background-image:url(assets/castillo-acuarela.webp);background-repeat:no-repeat;background-position:center center;background-size:contain;opacity:.23;pointer-events:none}
+.invitation .page-sheet.castle-story::before{inset:10% 9% 6%;opacity:.23;background-position:center 62%}
+.invitation .page-sheet.castle-date::before{inset:9% 13% 5%;opacity:.18;background-position:center bottom}
+.invitation .page-sheet.castle-rsvp::before{inset:9% 11% 8%;opacity:.20;background-position:center 62%}
+@media(max-width:540px){.invitation .page-sheet.castle-story::before{inset:12% 6% 7%}.invitation .page-sheet.castle-date::before{inset:11% 7% 6%}.invitation .page-sheet.castle-rsvp::before{inset:10% 6% 8%}}
+
+/* Las glicinas (wisteria) de la primera hoja se mecen suavemente bajo una brisa. */
+.hero-wisteria{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.wisteria-branch{position:absolute;top:-17px;left:-10px;width:clamp(95px,28%,155px);pointer-events:none;opacity:.91;filter:drop-shadow(0 3px 5px #45648222)}
+.wisteria-branch.right-wisteria{left:auto;right:-13px;top:-12px;transform:scaleX(-1);width:clamp(89px,26%,145px);opacity:.86}
+.wisteria-branch img{display:block;width:100%;height:auto;transform-origin:9% 5%;animation:wisteriaBreeze 5.8s ease-in-out infinite;animation-play-state:paused;user-select:none;-webkit-user-drag:none}
+.right-wisteria img{animation-duration:7.1s;animation-delay:-2.4s}
+.hero.page-sheet.on-screen .wisteria-branch img{animation-play-state:running}
+.hero .mini,.hero h1,.hero .eyebrow{position:relative;z-index:2}
+@keyframes wisteriaBreeze{0%,100%{transform:rotate(-4deg) translate(0,0)}35%{transform:rotate(5deg) translate(1px,0)}66%{transform:rotate(1deg) translate(-1px,1px)}85%{transform:rotate(-2deg)}}
+@media(max-width:540px){.wisteria-branch{top:-12px;left:-9px;width:28%}.wisteria-branch.right-wisteria{right:-9px;top:-10px;width:26%}}
+@media(prefers-reduced-motion:reduce){.wisteria-branch img{animation:none!important}}
+
+/* Tipografía del interior: caligrafía clásica de invitación y serif de alto contraste. La portada es una imagen y no se modifica. */
+@font-face{font-family:Chancery;src:url(assets/caligrafia.otf) format("opentype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Bodoni;src:url(assets/bodoni.ttf) format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Bodoni;src:url(assets/bodoni-italic.ttf) format("truetype");font-weight:400;font-style:italic;font-display:swap}
+:root{--calligraphy:Chancery,Cormorant,Georgia,serif;--display:Bodoni,Cormorant,Georgia,serif}
+.hero h1{font-family:var(--calligraphy);font-size:clamp(3.4rem,13vw,5.45rem);font-style:normal;font-weight:400;letter-spacing:-.015em;line-height:1.03;margin:11px 0 15px;text-shadow:0 1px 0 #f7fcff75}
+.hero .mini{font-family:var(--calligraphy);text-transform:none;letter-spacing:.015em;font-size:1.7rem;line-height:1.12;color:#426783}
+.hero .eyebrow{font-family:var(--display);font-size:.92rem;letter-spacing:.23em}
+.hero .invited{font-family:var(--calligraphy);font-style:normal;font-size:1.48rem;line-height:1.14;color:#375f80}
+.book-base .script{font-family:var(--calligraphy);font-style:normal;font-size:clamp(2.25rem,9vw,3.6rem);line-height:1.1}
+.invitation .section h2{font-family:var(--calligraphy);font-style:normal;font-weight:400;font-size:clamp(2.55rem,8.5vw,3.65rem);letter-spacing:-.025em;line-height:1.07;margin:12px 0 19px}
+.invitation .section h3{font-family:var(--display);font-weight:400;font-size:1.5rem;line-height:1.22;letter-spacing:0}
+.invitation .parents h3.script{font-family:var(--calligraphy);font-style:normal;font-size:clamp(1.9rem,6.5vw,2.4rem);line-height:1.13}
+.invitation .rsvp .thanks-line,.invitation .rsvp .script{font-family:var(--calligraphy);font-style:normal;line-height:1.13}
+.invitation .rsvp .thanks-line{font-size:2.6rem}.invitation .rsvp .script{font-size:1.4rem}
+.invitation .dress h2.formal{font-family:var(--display);font-weight:400;font-style:normal;font-size:2.15rem;letter-spacing:.16em;text-transform:uppercase}
+.calendar .big-day,.reserved strong{font-family:var(--display);font-style:italic;color:#426c91}.calendar .big-day{font-size:4.7rem;line-height:.98}.reserved strong{font-size:3.8rem}
+.year,.timebox b,.location .time{font-family:var(--display);font-weight:400}.timebox b{font-size:clamp(1.5rem,6.4vw,2.35rem);line-height:1.12}
+.section p:not(.small):not(.note):not(.script):not(.time):not(.year){letter-spacing:.008em;line-height:1.47}
+.dialog h2,dialog h2{font-family:var(--calligraphy);font-style:normal;line-height:1.13}
+@media(max-width:540px){.hero h1{font-size:clamp(3.1rem,12.9vw,4.5rem);line-height:1.08}.hero .mini{font-size:1.45rem}.hero .eyebrow{font-size:.85rem}.hero .invited{font-size:1.31rem}.invitation .section h2{font-size:clamp(2.3rem,8.3vw,3.1rem)}.invitation .section h3{font-size:1.37rem}.invitation .parents h3.script{font-size:clamp(1.8rem,6.5vw,2.25rem)}.invitation .rsvp .thanks-line{font-size:2.2rem}.calendar .big-day{font-size:4.05rem}.reserved strong{font-size:3.3rem}.invitation .dress h2.formal{font-size:1.93rem}}
+@media(max-width:365px){.hero h1{font-size:3.05rem}.invitation .section h2{font-size:2.15rem}.year{font-size:1.4rem}.timebox b{font-size:1.42rem}.calendar .big-day{font-size:3.6rem}}
+/* Solo tres hojas tienen mariposas. Recorren el papel en trayectorias amplias y suaves. */
+.page-sheet.flight-page .butterfly-button{left:19%;top:72%;right:auto;bottom:auto;--butterfly-size:59px;animation:flyAcrossPage 16s ease-in-out infinite;animation-delay:var(--fly-delay,0s);animation-play-state:paused;transform:translate(-50%,-50%);touch-action:pan-y}
+.page-sheet.flight-page .butterfly-ambient{left:76%;top:30%;right:auto;bottom:auto;--butterfly-size:40px;animation:flyAcrossPageSmall 19s ease-in-out infinite;animation-delay:var(--fly-delay,0s);animation-play-state:paused;transform:translate(-50%,-50%);opacity:.85}
+.page-sheet.flight-page.on-screen .butterfly-button,.page-sheet.flight-page.on-screen .butterfly-ambient{animation-play-state:running}
+.page-sheet.flight-page .butterfly-button:hover,.page-sheet.flight-page .butterfly-button:focus-visible{animation-play-state:paused}
+.hero .scroll-cue,.rsvp #rsvpButton{position:relative;z-index:6}
+@keyframes flyAcrossPage{
+  0%{left:19%;top:72%;transform:translate(-50%,-50%) rotate(-3deg)}
+  12%{left:25%;top:48%;transform:translate(-50%,-50%) rotate(22deg)}
+  27%{left:48%;top:24%;transform:translate(-50%,-50%) rotate(42deg)}
+  43%{left:83%;top:32%;transform:translate(-50%,-50%) rotate(121deg)}
+  57%{left:76%;top:59%;transform:translate(-50%,-50%) rotate(206deg)}
+  72%{left:49%;top:81%;transform:translate(-50%,-50%) rotate(237deg)}
+  87%{left:17%;top:86%;transform:translate(-50%,-50%) rotate(303deg)}
+  100%{left:19%;top:72%;transform:translate(-50%,-50%) rotate(357deg)}
+}
+@keyframes flyAcrossPageSmall{
+  0%{left:79%;top:25%;transform:translate(-50%,-50%) rotate(142deg)}
+  15%{left:85%;top:49%;transform:translate(-50%,-50%) rotate(194deg)}
+  33%{left:61%;top:69%;transform:translate(-50%,-50%) rotate(248deg)}
+  49%{left:26%;top:62%;transform:translate(-50%,-50%) rotate(286deg)}
+  65%{left:17%;top:38%;transform:translate(-50%,-50%) rotate(350deg)}
+  82%{left:43%;top:19%;transform:translate(-50%,-50%) rotate(420deg)}
+  100%{left:79%;top:25%;transform:translate(-50%,-50%) rotate(502deg)}
+}
+@media(max-width:540px){.page-sheet.flight-page .butterfly-button{--butterfly-size:51px}.page-sheet.flight-page .butterfly-ambient{--butterfly-size:34px}}
+@media(prefers-reduced-motion:reduce){.page-sheet.flight-page .butterfly-button{left:85%;top:84%;animation:none!important;transform:translate(-50%,-50%)}.page-sheet.flight-page .butterfly-ambient{left:13%;top:28%;animation:none!important;transform:translate(-50%,-50%)}.page-sheet.flight-page .butterfly-button.touched{transform:translate(-50%,-50%) scale(1.08)}}
+
+
+/* Objetos originales del cuento, sobre el papel azul. */
+.story-relic{display:block;position:relative;border:0;background:transparent;padding:0;margin:0 auto 14px;max-width:100%;width:132px;aspect-ratio:1;cursor:pointer;touch-action:manipulation;z-index:2;mix-blend-mode:multiply}
+.story-relic .relic-art{display:block;position:absolute;inset:0;background-image:url(assets/reliquias-cuento.webp);background-repeat:no-repeat;background-size:300% 100%;transform-origin:center;filter:none;mask-image:linear-gradient(to right,transparent,#000 4%,#000 96%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect;transition:filter .25s,transform .25s}
+.story-relic.slipper .relic-art{background-position:left center}
+.story-relic.carriage .relic-art{background-position:center center}
+.story-relic.clock .relic-art{background-position:right center}
+.story-relic.clock{width:142px;margin:-14px auto 9px}
+.story-relic.carriage{width:190px;margin:-8px auto 0}
+.story-relic.slipper{width:144px;margin:-15px auto 0}
+.story-relic:hover .relic-art,.story-relic:focus-visible .relic-art{filter:brightness(1.08)}
+.story-relic.slipper.relic-playing .relic-art{animation:slipperGlint 1.55s ease-in-out}
+.story-relic.carriage.relic-playing .relic-art{animation:carriageRide 1.8s ease-in-out}
+.story-relic.clock.relic-playing .relic-art{animation:clockChime 1.4s ease-in-out}
+@keyframes slipperGlint{0%,100%{transform:none;filter:none}30%{transform:translateY(-6px) rotate(-7deg);filter:brightness(1.32)}65%{transform:translateY(-3px) rotate(4deg);filter:brightness(1.12)}}
+@keyframes carriageRide{0%,100%{transform:none}22%{transform:translateX(-12px) rotate(-2deg)}69%{transform:translateX(14px) rotate(2deg)}}
+@keyframes clockChime{0%,100%{transform:none}15%,45%,75%{transform:rotate(-4deg)}30%,60%,90%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.story-relic .relic-art{animation:none!important;transition:none}.story-relic.relic-playing .relic-art{filter:brightness(1.12)}}
+
+
+/* Flores y cenefas independientes: ningún ornamento cambia de proporción con la altura de la hoja. */
+.invitation .page-sheet,.invitation .page-sheet.photo-page{
+  background:#f1e4cc;
+  --corner:clamp(91px,24vw,128px);
+  --frame-inset:calc(var(--corner)*.119);
+}
+.page-sheet .paper-decoration{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden;border-radius:inherit;container-type:size}
+.paper-grain{position:absolute;inset:0;transform:scale(2.35);background:url(assets/papel-vintage.webp) center/cover no-repeat}
+.paper-line{position:absolute;inset:var(--frame-inset);border:3px double #8999a4ad;border-radius:1px}
+.paper-edge-shade{position:absolute;inset:0;background:linear-gradient(90deg,#8d60301d,transparent 13%,transparent 87%,#8d60301d),radial-gradient(ellipse at center,transparent 56%,#9a6b331a);box-shadow:inset 0 0 20px #805b2f25}
+.paper-corner{position:absolute;width:var(--corner);aspect-ratio:1;background-image:url(assets/papel-vintage.webp);background-size:294.4444% 412.2222%;background-repeat:no-repeat;mask-composite:intersect}
+.paper-corner.tl{left:0;top:0;background-position:left top;mask-image:linear-gradient(to right,#000 76%,transparent),linear-gradient(to bottom,#000 82%,transparent)}
+.paper-corner.tr{right:0;top:0;background-position:right top;mask-image:linear-gradient(to left,#000 76%,transparent),linear-gradient(to bottom,#000 82%,transparent)}
+.paper-corner.bl{left:0;bottom:0;background-position:left bottom;mask-image:linear-gradient(to right,#000 76%,transparent),linear-gradient(to top,#000 82%,transparent)}
+.paper-corner.br{right:0;bottom:0;background-position:right bottom;mask-image:linear-gradient(to left,#000 76%,transparent),linear-gradient(to top,#000 82%,transparent)}
+.paper-crest{position:absolute;left:50%;transform:translateX(-50%);width:calc(var(--corner)*.8333333);height:calc(var(--corner)*.5);background-image:url(assets/papel-vintage.webp);background-repeat:no-repeat;background-size:353.3333% 824.4444%;mask-composite:intersect}
+.paper-crest.top{top:0;background-position:center top;mask-image:linear-gradient(to right,transparent,#000 15%,#000 85%,transparent),linear-gradient(to bottom,#000 78%,transparent)}
+.paper-crest.bottom{bottom:0;background-position:center bottom;mask-image:linear-gradient(to right,transparent,#000 15%,#000 85%,transparent),linear-gradient(to top,#000 78%,transparent)}
+/* Side sprigs appear only when the sheet has enough height. Their scale stays identical to the corners. */
+.paper-sprig{display:none;position:absolute;width:calc(var(--corner)*.5);height:calc(var(--corner)*.7777778);background-image:url(assets/papel-vintage.webp);background-repeat:no-repeat;background-size:588.8889% 530%;mask-composite:intersect;top:50%;transform:translateY(-50%)}
+.paper-sprig.left{left:0;background-position:left 28%;mask-image:linear-gradient(to right,#000 65%,transparent),linear-gradient(to bottom,transparent,#000 15%,#000 85%,transparent)}
+.paper-sprig.right{right:0;background-position:right 28%;mask-image:linear-gradient(to left,#000 65%,transparent),linear-gradient(to bottom,transparent,#000 15%,#000 85%,transparent)}
+.paper-sprig.lower{background-position-y:75%}
+@container (min-height:520px){.paper-sprig:not(.lower){display:block}}
+@container (min-height:790px){.paper-sprig:not(.lower){top:34%}.paper-sprig.lower{display:block;top:66%}}
+
+@media(max-width:540px){.invitation .page-sheet,.invitation .page-sheet.photo-page{--corner:clamp(80px,24vw,118px)}}
+
+.hero .invited{margin-top:16px}.hero .eyebrow{margin-bottom:12px}
+
+/* Tap feedback is intentional rather than the mobile browser's blue overlay. */
+*{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible),input:focus:not(:focus-visible),select:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #98744f;outline-offset:4px}
+
+
+.family-names{display:grid;gap:2px;margin:16px 0 24px;text-align:center}
+.family-names p{font-family:var(--display);font-size:clamp(1.1rem,4.7vw,1.35rem);line-height:1.4;color:var(--navy);text-wrap:balance}
+.family-join{font:italic 1.15rem/1.2 var(--serif);color:#6b8298}
+.family-names+.family-names{padding-top:19px;border-top:1px solid #b8a68888}
+.location .venue-address{font:400 1.05rem/1.4 var(--serif);color:#456680}
+.dress-rules{margin:24px auto 0;max-width:285px}
+.blue-swatch{display:block;width:40px;height:40px;border-radius:50%;background:#b9d9eb;box-shadow:0 0 0 3px #f7ebd6,0 0 0 4px #8ea7b9;margin:0 auto 15px}
+.confirmation-deadline{display:grid;gap:7px;margin:25px auto 12px}
+.confirmation-deadline strong{font:400 1.5rem/1.2 var(--display);color:var(--navy)}
+
+
+/* Photographs retain their original composition and proportions. */
+.hero .real-portrait{width:min(90%,305px);margin:18px auto 14px;border:1px solid #889ca9;padding:5px;background:#f6ead5;border-radius:3px;box-shadow:0 4px 14px #5b54483c;position:relative;z-index:2}
+.hero .real-portrait img{height:auto;width:100%;aspect-ratio:auto;object-fit:contain;border-radius:1px}
+.hero .real-portrait::before{display:none}
+.hero .story-relic.slipper{margin:0 auto}
+.invitation .page-sheet.real-photo{padding:34px 7%;height:auto}
+.invitation .page-sheet.real-photo img{width:100%;height:auto;aspect-ratio:auto;object-fit:contain;border:2px solid #f9f1df;outline:1px solid #8f9fa9;box-shadow:0 4px 12px #584c3c35}
+.song-toggle{display:inline-flex;align-items:center;gap:7px;position:relative;z-index:6;margin:18px auto 0;padding:7px 10px;min-height:36px;border:0;background:transparent;font:italic 1rem/1.2 var(--serif);color:#496b89}
+.song-note{font:400 1.1rem/1 var(--serif)}.song-paused .song-note{opacity:.55}
+@media(max-width:540px){.invitation .page-sheet.real-photo{padding:28px 6%}.hero .real-portrait{width:min(92%,290px)}}
+
+
+.rsvp-inline{position:relative;z-index:6;margin:20px auto 10px;width:min(100%,340px)}
+.rsvp-inline .reserved{margin:18px auto 27px}
+.rsvp-inline form{display:grid;gap:10px;text-align:left;margin:15px auto 0;padding:18px;border:1px solid #a0acb2;border-radius:5px;background:#f6ecdaed;box-shadow:inset 0 0 0 3px #fcf4e5aa}
+.rsvp-inline label{font:500 .91rem/1.35 var(--sans);color:#375d7c}
+.rsvp-inline input,.rsvp-inline select{width:100%;min-width:0;box-sizing:border-box;padding:12px;min-height:46px;border:1px solid #92a9b7;border-radius:5px;background:#fffcf4;color:#2d4d69;font:400 1rem/1.3 var(--sans)}
+.rsvp-inline select{margin-bottom:4px}
+.rsvp-inline .button{width:100%;margin:6px auto 0}
+.rsvp-inline .rsvp-status{font:400 .88rem/1.5 var(--sans);padding:0;margin:14px 0;color:#375d7c}
+.rsvp-inline .rsvp-status:empty{display:none}
+.rsvp-inline .rsvp-status[data-state="success"]{color:#2d674b;background:#e0eddf;border:1px solid #b4c6ad;padding:13px;border-radius:5px}
+.rsvp-inline .rsvp-status[data-state="error"]{color:#8b4c43;background:#f7e2da;border:1px solid #d6a89a;padding:12px;border-radius:5px}
+
+</style></head><body>
+<div class="intro" id="intro"><div class="cover-stage"><div class="book-base" aria-hidden="true"><div class="script">Ana Paula</div><div class="eyebrow">Mis XV años</div></div><button class="book-cover" id="cover" aria-label="Abrir el libro Once upon a Time"><span class="cover-face"></span><span class="cover-back"></span></button></div><button class="open-button" id="open">Abrir el libro</button><p class="instruction">Toca la portada para ver la invitación</p></div>
+<main class="invitation" id="invitation" hidden>
+
+<section class="hero ornate" aria-labelledby="name"><div class="hero-wisteria" aria-hidden="true"><span class="wisteria-branch"><img src="assets/glicinia-rosa.webp" alt="" width="500" height="750"></span><span class="wisteria-branch right-wisteria"><img src="assets/glicinia-rosa.webp" alt="" width="500" height="750"></span></div><span class="mini">Había una vez…</span><h1 id="name" tabindex="-1">Ana Paula</h1><div class="eyebrow">Mis XV años</div><div class="portrait-frame real-portrait"><img src="assets/ana-16437.webp" alt="Ana Paula con vestido azul entre flores" width="1096" height="1536" fetchpriority="high"></div><button type="button" class="story-relic slipper" aria-label="Animar la zapatilla de cristal" title="Toca la zapatilla"><span class="relic-art" aria-hidden="true"></span></button><p class="invited">Una noche mágica, donde los sueños se vuelven realidad.</p><button class="song-toggle" id="songToggle" type="button" aria-label="Pausar Amore mio aiutami" aria-pressed="false"><span class="song-note" aria-hidden="true">♫</span><span>Amore mio aiutami</span></button><button class="scroll-cue" id="scrollCue">Desliza para descubrir más</button></section>
+<section class="section ruled castle-page castle-story" id="story"><div class="ornament" aria-hidden="true">❦</div><p class="lead">Hoy comienza un nuevo capítulo de mi historia. Una noche de ensueño, un baile y la magia de mis quince años.</p><div class="poem"><p>Con la bendición de Dios y el amor de mi familia, te invito a ser parte de mi cuento de hadas.</p></div><div class="parents"><h3 class="script">Con el amor de mis padres</h3><div class="family-names"><p>Francisco Alejandro Escalante Padilla</p><span class="family-join">y</span><p>Karla Spencer Valenzuela</p></div><div class="ornament" aria-hidden="true">❦</div><h3 class="script">Mis padrinos</h3><div class="family-names"><p>Manuel Alfonso Spencer Sánchez</p><span class="family-join">y</span><p>Clementina Valenzuela González</p></div><div class="family-names"><p>Alfredo Escalante Camou</p><span class="family-join">y</span><p>María del Rosario Padilla Monge</p></div></div></section>
+<figure class="photo-wide real-photo"><img src="assets/ana-16438.webp" alt="Ana Paula con vestido azul, bicicleta y sombrilla en el jardín" width="1096" height="1536" loading="lazy" decoding="async"></figure>
+<section class="section date-section castle-page castle-date"><button type="button" class="story-relic clock" aria-label="Animar el reloj de medianoche" title="Toca el reloj"><span class="relic-art" aria-hidden="true"></span></button><div class="eyebrow">Reserva la fecha</div><div class="calendar"><span class="day-month">Sábado</span><strong class="big-day">06</strong><span class="day-month">Febrero</span></div><p class="year">2027</p><h3>Cada instante nos acerca a la magia</h3><div class="countdown" aria-label="Cuenta regresiva para el evento"><div class="timebox"><b data-unit="days">—</b><span>Días</span></div><div class="timebox"><b data-unit="hours">—</b><span>Horas</span></div><div class="timebox"><b data-unit="minutes">—</b><span>Minutos</span></div><div class="timebox"><b data-unit="seconds">—</b><span>Segundos</span></div></div></section>
+
+<figure class="photo-wide real-photo"><img src="assets/ana-16436.webp" alt="Ana Paula con sombrilla y un gran reloj en el jardín" width="1096" height="1536" loading="lazy" decoding="async"></figure>
+<section class="section"><div class="eyebrow">Acompáñame</div><h2>La celebración</h2><div class="locations"><div class="location"><span class="symbol" aria-hidden="true">♱</span><div class="eyebrow">Ceremonia religiosa</div><h3>Iglesia Santa Elena</h3><p class="venue-address">Blvd. Real del Arco #2<br>Col. Villa Satélite</p><p class="time">5:30 p. m.</p><a class="button outline map-button" href="https://www.google.com/maps/search/?api=1&amp;query=Iglesia%20Santa%20Elena%2C%20Blvd.%20Real%20del%20Arco%202%2C%20Villa%20Sat%C3%A9lite%2C%20Hermosillo%2C%20Sonora%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">Ver ubicación</a></div><div class="location"><button type="button" class="story-relic carriage" aria-label="Animar la carroza" title="Toca la carroza"><span class="relic-art" aria-hidden="true"></span></button><div class="eyebrow">Recepción</div><h3>Hotel San Sebastián</h3><p class="venue-address">Perif. Sur #96<br>Col. Y Griega</p><p class="time">8:00 p. m.</p><a class="button outline map-button" href="https://www.google.com/maps/search/?api=1&amp;query=Hotel%20San%20Sebasti%C3%A1n%2C%20Perif%C3%A9rico%20Sur%2096%2C%20Y%20Griega%2C%20Hermosillo%2C%20Sonora%2C%20M%C3%A9xico" target="_blank" rel="noopener noreferrer">Ver ubicación</a></div></div></section>
+<figure class="photo-wide real-photo"><img src="assets/ana-16435.webp" alt="Ana Paula con un ramo de rosas azules" width="1536" height="1096" loading="lazy" decoding="async"></figure>
+<figure class="photo-wide real-photo"><img src="assets/ana-16434.webp" alt="Ana Paula sirviendo té junto a una mesa de dulces y flores" width="1536" height="1096" loading="lazy" decoding="async"></figure>
+<section class="section ruled"><div class="eyebrow">Una noche especial</div><h2>Itinerario</h2><div class="timeline"><div class="event"><time>5:30 p. m.</time><span class="dot" aria-hidden="true"></span><span class="event-name">Misa</span></div><div class="event"><time>8:00 p. m.</time><span class="dot" aria-hidden="true"></span><span class="event-name">Recepción</span></div><div class="event"><time>8:30 p. m.</time><span class="dot" aria-hidden="true"></span><span class="event-name">Presentación y vals</span></div><div class="event"><time>9:00 p. m.</time><span class="dot" aria-hidden="true"></span><span class="event-name">Cena</span></div><div class="event"><time>1:00 a. m.</time><span class="dot" aria-hidden="true"></span><span class="event-name">Fin del evento</span></div></div><div class="ornament" aria-hidden="true">❦</div></section>
+<figure class="photo-wide real-photo"><img src="assets/ana-16433.webp" alt="Ana Paula dejando caer pétalos de rosa en la escalera" width="1096" height="1536" loading="lazy" decoding="async"></figure>
+<figure class="photo-wide real-photo"><img src="assets/ana-16439.webp" alt="Ana Paula en el jardín con vestido de flores y sombrilla cerrada" width="1096" height="1536" loading="lazy" decoding="async"></figure>
+<section class="section dress"><div class="eyebrow">Código de vestimenta</div><h2 class="formal">Formal</h2><p class="note">Te esperamos con tu mejor atuendo para un baile digno de un cuento de hadas.</p><div class="dress-rules"><span class="blue-swatch" aria-hidden="true"></span><p class="note">El color azul (baby blue) está reservado exclusivamente para la quinceañera.</p><div class="ornament" aria-hidden="true">❦</div><p class="note">Celebración solo para adultos.<br>Agradecemos tu comprensión.</p></div></section>
+
+<figure class="photo-wide real-photo"><img src="assets/ana-16441.webp" alt="Ana Paula en el puente del jardín con una sombrilla de encaje" width="1096" height="1536" loading="lazy" decoding="async"></figure>
+<figure class="photo-wide real-photo"><img src="assets/ana-16440.webp" alt="Ana Paula sonriendo bajo una sombrilla de encaje" width="1536" height="1096" loading="lazy" decoding="async"></figure>
+<section class="section rsvp ornate castle-page castle-rsvp"><div class="eyebrow">¿Nos acompañas?</div><h2>Confirma tu asistencia</h2><p>La magia de esta noche no estaría completa sin ti.</p><div class="confirmation-deadline"><span class="eyebrow">Confirma a más tardar el</span><strong>20 de enero de 2027</strong></div><div class="rsvp-inline">
+<div class="reserved" id="passCount" hidden><span>Hemos reservado</span><strong id="reservedNumber"></strong><span id="reservedLabel">pases para ti</span></div>
+<form id="rsvpForm" hidden>
+<label for="guest">Nombre de la familia</label><input id="guest" name="family" required maxlength="100" autocomplete="off" placeholder="Familia">
+<label for="guests">¿Cuántos pases deseas confirmar?</label><select id="guests" name="attendees" required><option value="">Selecciona una opción</option></select>
+<button class="button" id="submitRsvp" type="submit">Confirmar asistencia</button>
+</form>
+<p class="rsvp-status" id="rsvpStatus" role="status" aria-live="polite">Cargando pases…</p>
+</div><div class="thanks-line">¡Muchas gracias!</div><p class="script">Con mucho cariño,<br>Ana Paula</p></section>
+<footer class="footer"><button class="button outline" id="close">Volver a la portada</button></footer>
+</main>
+<audio id="invitationSong" loop preload="auto" src="assets/amore-mio-aiutami.mp3" title="Amore mio aiutami"></audio>
+<script>
+const $=id=>document.getElementById(id);const reduced=matchMedia('(prefers-reduced-motion: reduce)');let busy=false,opened=false;
+function openBook(){if(opened||busy)return;startSong();busy=true;$('intro').classList.add('opening');$('open').disabled=true;$('cover').disabled=true;$('invitation').hidden=false;scrollTo({top:0,behavior:'instant'});setTimeout(()=>{$('intro').classList.add('gone');document.body.classList.add('opened');opened=true;setTimeout(()=>{$('intro').hidden=true;busy=false;$('name').focus({preventScroll:true})},reduced.matches?0:650)},reduced.matches?0:1120)}
+$('cover').onclick=openBook;$('open').onclick=openBook;$('scrollCue').onclick=()=>{$('story').scrollIntoView({behavior:reduced.matches?'instant':'smooth'})};$('close').onclick=()=>{if(busy)return;stopSong();document.body.classList.remove('opened');opened=false;$('intro').hidden=false;$('intro').classList.remove('opening','gone');$('open').disabled=false;$('cover').disabled=false;$('invitation').hidden=true;scrollTo({top:0,behavior:'instant'});$('cover').focus({preventScroll:true})};
+function updateClock(){const t=Math.max(0,Math.floor((new Date('2027-02-06T17:30:00-07:00')-Date.now())/1000));const vals={days:Math.floor(t/86400),hours:Math.floor(t/3600)%24,minutes:Math.floor(t/60)%60,seconds:t%60};document.querySelectorAll('[data-unit]').forEach(el=>el.textContent=String(vals[el.dataset.unit]).padStart(2,'0'))}setInterval(updateClock,1000);updateClock();
+const inviteCode=new URLSearchParams(location.search).get('i')||'';
+const storageKey='ana-paula:rsvp:v1:'+inviteCode;
+let reservedPasses=0,requestId=null,submitting=false;
+function rsvpStatus(msg,state=''){const el=$('rsvpStatus');el.textContent=msg;el.dataset.state=state}
+function readReceipt(){try{const value=JSON.parse(localStorage.getItem(storageKey)||'null');if(!value||typeof value.id!=='string')return null;if(!/^[a-f0-9-]{36}$/i.test(value.id)||typeof value.family!=='string'||!Number.isInteger(value.reserved)||value.reserved<1||value.reserved>5||!Number.isInteger(value.attendees)||value.attendees<0||value.attendees>value.reserved)return null;return value}catch{return null}}
+function saveReceipt(value){try{localStorage.setItem(storageKey,JSON.stringify(value))}catch{}}
+function clearReceipt(){try{localStorage.removeItem(storageKey)}catch{}}
+function showCapacity(n){reservedPasses=n;$('reservedNumber').textContent=n;$('reservedLabel').textContent=n===1?'pase para ti':'pases para ti';$('passCount').hidden=false}
+function showThanks(data){showCapacity(data.reserved);$('rsvpForm').hidden=true;const family=/^familia\b/i.test(data.family)?data.family:'familia '+data.family;const msg=data.attendees===0?'¡Gracias por responder, '+family+'! Recibimos su respuesta.':'¡Gracias por confirmar, '+family+'! Hemos registrado '+data.attendees+(data.attendees===1?' pase.':' pases.');rsvpStatus(msg,'success')}
+async function loadInvitation(){
+ if(!inviteCode){rsvpStatus('Para confirmar, abre el enlace que recibió tu familia.');return}
+ const cached=readReceipt();
+ if(cached?.confirmed)showThanks(cached);
+ try{
+ const url='./api/rsvp?i='+encodeURIComponent(inviteCode)+(cached?.id?'&receipt='+encodeURIComponent(cached.id):'');
+ const response=await fetch(url,{cache:'no-store'}),data=await response.json();
+ if(!response.ok){if(cached?.confirmed&&response.status>=500)return;rsvpStatus(data.error||'No pudimos verificar tu enlace.','error');return}
+ showCapacity(data.reserved);
+ if(data.confirmed&&cached){const record={...data.confirmed,id:cached.id,confirmed:true};saveReceipt(record);showThanks(record);return}
+ if(cached)clearReceipt();
+ if(data.closed){rsvpStatus('La fecha límite de confirmación ha terminado.');return}
+ const select=$('guests');select.replaceChildren(new Option('Selecciona una opción',''));for(let i=1;i<=reservedPasses;i++)select.add(new Option(i+(i===1?' pase':' pases'),String(i)));select.add(new Option('No podremos asistir','0'));
+ if(cached&&!cached.confirmed){$('guest').value=cached.family;select.value=String(cached.attendees);requestId=cached.id}
+ $('rsvpForm').hidden=false;rsvpStatus('');
+ }catch{if(!cached?.confirmed)rsvpStatus('No pudimos cargar tus pases. Actualiza la invitación para intentarlo de nuevo.','error')}
+}
+$('rsvpForm').addEventListener('input',()=>{if(!submitting){requestId=null;const previous=readReceipt();if(previous&&!previous.confirmed)clearReceipt()}});
+$('rsvpForm').onsubmit=async e=>{e.preventDefault();if(submitting)return;
+ const family=$('guest').value.trim(),attendees=Number($('guests').value);
+ if(family.length<2||$('guests').value===''||!Number.isInteger(attendees)||attendees<0||attendees>reservedPasses){rsvpStatus('Revisa el nombre y el número de pases.','error');return}
+ submitting=true;$('submitRsvp').disabled=true;rsvpStatus('Guardando tu respuesta…');requestId=requestId||crypto.randomUUID();
+ const pending={id:requestId,family,attendees,reserved:reservedPasses,confirmed:false};saveReceipt(pending);
+ try{const res=await fetch('./api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:inviteCode,family,attendees,id:requestId})});const data=await res.json();
+ if(!res.ok||!data.ok){rsvpStatus(data.error||'No fue posible guardar tu respuesta.','error');return}
+ const record={...pending,attendees:data.attendees,reserved:data.reserved,confirmed:true};saveReceipt(record);showThanks(record);
+ }catch{rsvpStatus('No pudimos guardar tu respuesta. Inténtalo nuevamente.','error')}finally{submitting=false;$('submitRsvp').disabled=false}
+};
+loadInvitation();
+const song=$('invitationSong'), songToggle=$('songToggle');
+function syncSong(){const playing=!song.paused;songToggle.setAttribute('aria-pressed',String(!playing));songToggle.setAttribute('aria-label',(playing?'Pausar ':'Reproducir ')+'Amore mio aiutami');songToggle.classList.toggle('song-paused',!playing)}
+function startSong(){song.play().then(syncSong).catch(syncSong)}
+function stopSong(){song.pause();try{song.currentTime=0}catch{}syncSong()}
+songToggle.onclick=()=>{if(song.paused)startSong();else{song.pause();syncSong()}};
+song.addEventListener('play',syncSong);song.addEventListener('pause',syncSong);syncSong();
+if('mediaSession' in navigator && 'MediaMetadata' in window){navigator.mediaSession.metadata=new MediaMetadata({title:'Amore mio aiutami',album:'Mis XV · Ana Paula'})}
+// Keep every section as a separate vintage sheet, but display flying butterflies on exactly three.
+const butterflySheets=[...document.querySelectorAll('#invitation > section, #invitation > figure.photo-wide, #invitation > .photo-detail')];
+const butterflyArt='<span class="butterfly-art" aria-hidden="true"><span class="butterfly-wing left"></span><span class="butterfly-wing right"></span></span>';
+function makeButterfly(tag,cls){const el=document.createElement(tag);el.className=cls;el.innerHTML=butterflyArt;return el;}
+for(const [i,page] of butterflySheets.entries()){
+  page.classList.add('page-sheet');if(page.matches('figure,.photo-detail'))page.classList.add('photo-page');
+  const frame=document.createElement('div');frame.className='paper-decoration';frame.setAttribute('aria-hidden','true');
+  frame.innerHTML='<span class="paper-grain"></span><span class="paper-edge-shade"></span><span class="paper-line"></span><span class="paper-sprig left"></span><span class="paper-sprig right"></span><span class="paper-sprig left lower"></span><span class="paper-sprig right lower"></span><span class="paper-corner tl"></span><span class="paper-corner tr"></span><span class="paper-corner bl"></span><span class="paper-corner br"></span><span class="paper-crest top"></span><span class="paper-crest bottom"></span>';
+  page.prepend(frame);
+  if(!page.matches('.hero,#story,.rsvp'))continue;
+  page.classList.add('flight-page');
+  const ambient=makeButterfly('span','butterfly-ambient');ambient.setAttribute('aria-hidden','true');ambient.style.setProperty('--fly-delay',(-i*.7-4.2)+'s');ambient.style.setProperty('--wing-delay','-.29s');page.appendChild(ambient);
+  const button=makeButterfly('button','butterfly-button');button.type='button';button.setAttribute('aria-label','Hacer volar las mariposas de esta hoja');button.style.setProperty('--fly-delay',(-i*1.31-1.6)+'s');page.appendChild(button);
+  button.addEventListener('click',()=>{
+    button.classList.add('touched');clearTimeout(button._touchTimer);button._touchTimer=setTimeout(()=>button.classList.remove('touched'),1100);
+    if(reduced.matches)return;
+    const bw=button.getBoundingClientRect(),pw=page.getBoundingClientRect();const x=bw.left-pw.left+bw.width/2,y=bw.top-pw.top+bw.height/2;
+    const journeys=[[.20,.25,53],[.77,.30,45],[.48,.78,38]];
+    for(const [n,[tx,ty,size]] of journeys.entries()){
+      const flyer=makeButterfly('span','butterfly-release');flyer.setAttribute('aria-hidden','true');flyer.style.left=x+'px';flyer.style.top=y+'px';flyer.style.setProperty('--butterfly-size',size+'px');flyer.style.setProperty('--dx',(tx*pw.width-x)+'px');flyer.style.setProperty('--dy',(ty*pw.height-y)+'px');flyer.style.setProperty('--wing-delay',(-n*.19)+'s');flyer.style.setProperty('--release-delay',(n*.16)+'s');page.appendChild(flyer);flyer.addEventListener('animationend',e=>{if(e.target===flyer)flyer.remove()});setTimeout(()=>flyer.remove(),3800);
+    }
+  });
+}
+if('IntersectionObserver' in window){const butterflyObserver=new IntersectionObserver(entries=>entries.forEach(e=>e.target.classList.toggle('on-screen',e.isIntersecting)),{rootMargin:'70px'});butterflySheets.forEach(page=>butterflyObserver.observe(page));}else{butterflySheets.forEach(page=>page.classList.add('on-screen'));}
+
+// Each original fairytale illustration responds to a tap without affecting page navigation.
+document.querySelectorAll('.story-relic').forEach(relic=>{
+  relic.addEventListener('click',()=>{
+    relic.classList.remove('relic-playing');void relic.offsetWidth;relic.classList.add('relic-playing');
+    clearTimeout(relic._relicTimer);relic._relicTimer=setTimeout(()=>relic.classList.remove('relic-playing'),1900);
+  });
+});
+</script></body></html>
