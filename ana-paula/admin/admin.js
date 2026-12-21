@@ -1,10 +1,11 @@
 import {confirmationsWorkbook} from "./export-confirmations.js";
 const $=id=>document.getElementById(id);
 const base="/ana-paula/api/admin/";
+const access=new URLSearchParams(location.hash.slice(1)).get("acceso")||"";
 let rows=[],invites=[];
 const fmt=new Intl.DateTimeFormat("es-MX",{dateStyle:"short",timeStyle:"short",timeZone:"America/Hermosillo"});
 async function api(path,options={}){
- const response=await fetch(base+path,{cache:"no-store",credentials:"same-origin",...options});
+ const response=await fetch(base+path,{cache:"no-store",credentials:"same-origin",...options,headers:{"Authorization":"Bearer "+access,...options.headers}});
  let result;try{result=await response.json()}catch{throw new Error("No se encontraron las funciones de Cloudflare Pages. Revisa la guía de instalación.")}
  if(!response.ok)throw Object.assign(new Error(result.error||"No fue posible completar la solicitud."),{status:response.status});
  return result;
@@ -12,7 +13,7 @@ async function api(path,options={}){
 function showLogin(message=""){
  rows=[];invites=[];$("rows").replaceChildren();$("links").replaceChildren();
  for(const id of ["families","total","reserved","declined"])$(id).textContent="0";
- $("dashboard").hidden=true;$("login").hidden=false;$("loginButton").disabled=false;$("loginStatus").textContent=message;
+ $("dashboard").hidden=true;$("login").hidden=false;$("loginStatus").textContent=message;
 }
 function error(message=""){$("adminError").hidden=!message;$("adminError").textContent=message}
 function filtered(){const q=$("query").value.trim().toLocaleLowerCase("es-MX"),f=$("filter").value;return rows.filter(r=>r.family.toLocaleLowerCase("es-MX").includes(q)&&(f==="all"||(f==="yes"?r.attendees>0:r.attendees===0)))}
@@ -44,13 +45,7 @@ async function load(){
  catch(e){if(e.status===401||$("dashboard").hidden)showLogin(e.message);else error(e.message)}
  finally{$("refresh").disabled=false}
 }
-$("loginForm").addEventListener("submit",async e=>{
- e.preventDefault();$("loginButton").disabled=true;$("loginStatus").textContent="Ingresando…";
- try{await api("session",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("password").value})});$("password").value="";await load()}
- catch(e){showLogin(e.message);$("password").value="";$("password").focus()}
-});
 $("refresh").addEventListener("click",load);
-$("logout").addEventListener("click",async()=>{try{await api("session",{method:"DELETE"});showLogin()}catch(e){error(e.message)}});
 $("query").addEventListener("input",renderRows);$("filter").addEventListener("change",renderRows);
 $("export").addEventListener("click",()=>{const file=confirmationsWorkbook(filtered()),url=URL.createObjectURL(new Blob([file],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})),a=document.createElement("a");a.href=url;a.download="confirmaciones-ana-paula.xlsx";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)});
-try{const data=await api("session");if(data.authenticated)await load();else showLogin()}catch(e){showLogin(e.message)}
+if(access)await load();else showLogin("Abre el enlace privado del panel para consultar las confirmaciones.");
