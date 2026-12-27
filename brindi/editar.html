@@ -146,7 +146,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
 <script src="guardia.js?v=2"></script>
-<script src="lugares.js"></script>
+<script src="fotos.js"></script>
 <script>
 /* ---------- Datos: los mismos campos que pide crear.html ---------- */
 var D = null, INV = null, sucio = false;
@@ -155,6 +155,7 @@ var SECCIONES = [
   { t: 'Tu fiesta', f: [
     { k: 'nombre', l: 'Nombre de la quinceañera', ph: 'Valentina' },
     { k: 'fecha', l: '¿Qué día es?', t: 'date' },
+    { k: 'foto', l: 'Foto de la quinceañera', t: 'hidden' },
     { k: 'mensaje', l: 'Mensaje para tus invitados', t: 'area', rows: 4 } ] },
   { t: 'El evento', f: [
     { g: 'Ceremonia' },
@@ -195,6 +196,7 @@ function aFormulario(d){
     itin: (d.itinerario || []).map(function(i){ return { hora: String(i.hora || ''), evento: String(i.evento || '') }; }),
     padres: d.padres || '', padrinos: pdDesde(d.padrinos), vestimenta: d.vestimenta || '', notaVestimenta: d.notaVestimenta || '',
     color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0], portada: portadaValida(d.portada), marco: d.marco ? marcoValido(d.marco) : (d.portada === 'minimal' ? 'lineas' : 'arco'), fuente: fuenteValida(d.fuente),
+    foto: d.foto || '',
     regalos: { texto: r.texto || '', banco: r.banco || '', titular: r.titular || '', cuenta: r.cuenta || '' }
   };
 }
@@ -204,7 +206,7 @@ function aDatos(){
   function s(x, n){ return String(x == null ? '' : x).trim().slice(0, n); }
   function ev(e){ return { hora: s(e.hora, 5), lugar: s(e.lugar, 120), direccion: s(e.direccion, 200), mapa: /^https?:\/\//i.test(e.mapa || '') ? s(e.mapa, 500) : '' }; }
   return {
-    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '',
+    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: D.foto,
     ceremonia: ev(D.ceremonia), recepcion: ev(D.recepcion),
     itinerario: itin.slice(0, 30).map(function(i){ return { hora: i.hora, evento: s(i.evento, 120) }; }),
     padres: s(D.padres, 120), padrinos: s(pdTexto(), 500), vestimenta: s(D.vestimenta, 60), notaVestimenta: s(D.notaVestimenta, 200),
