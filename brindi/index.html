@@ -102,12 +102,23 @@ h3{font-size:21px;font-weight:600;margin:0 0 4px;line-height:1.25}
 .step p{color:var(--mut);margin:0;font-size:16px}
 @media(max-width:860px){.steps{grid-template-columns:1fr}.step + .step{border-left:0;border-top:1px solid var(--line);padding-left:0}.step{padding-right:0}}
 
-.ej{display:inline-block;margin-top:18px;font-weight:600;color:var(--acc)}
+.ej{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:8px 24px 8px 8px;border:1px solid var(--acc);border-radius:99px;background:#fff;font-weight:600;color:var(--acc);text-decoration:none;box-shadow:0 8px 24px rgba(168,90,105,.18)}
+.ej i{width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font:italic 24px var(--serif)}
+.ej:hover{background:var(--rose)}
+.ej:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .ej[hidden]{display:none}
-.faq{max-width:720px}
-.faq details{border-top:1px solid var(--line);padding:16px 0}
-.faq summary{cursor:pointer;font-weight:600}
-.faq p{margin:8px 0 0;color:var(--mut)}
+.faq{max-width:760px}
+.faq h2{margin-bottom:24px}
+.faq details{background:#fff;border-radius:22px;padding:0 24px;margin-bottom:12px}
+.faq summary{cursor:pointer;font-weight:600;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1;transition:transform .3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0;padding-bottom:20px;color:var(--mut)}
+.faq details[open] p{animation:abre .35s ease-out}
+@keyframes abre{from{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.faq details p{animation:none!important}}
+.deseo{margin:10px 0 0;background:var(--sand);border-radius:14px;padding:10px 14px;font-size:14px;font-style:italic}
 
 /* cierre */
 .cta{background:var(--rose);border-radius:36px;text-align:center;padding:70px 24px;margin-bottom:60px}
@@ -152,7 +163,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
         <input type="text" placeholder="Nombre de la quinceañera" aria-label="Nombre de la quinceañera">
         <button class="btn" type="button">Crea tu web gratis</button>
       </div>
-      <a class="ej" id="ejemplo" hidden>Ver una invitación de ejemplo</a>
+      <a class="ej" id="ejemplo" hidden><i aria-hidden="true">B</i>Ver una invitación de ejemplo</a>
     </div>
 
     <div class="vis" aria-hidden="true">
@@ -188,7 +199,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
       <article class="c m tint">
         <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></div>
         <h3>Confirmaciones sin complicaciones</h3><p>Tus invitados confirman desde su enlace y te dejan un mensaje de buenos deseos.</p>
-        <div class="rsvp"><b>¿Nos acompañas?</b><span class="on">Sí, ahí estaré</span><span>5 pases <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></div>
+        <div class="rsvp"><b>¿Nos acompañas?</b><span class="on">Sí, ahí estaré</span><span>5 pases <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><p class="deseo">“¡Que disfrutes muchísimo tu gran día!”</p></div>
       </article>
       <article class="c m">
         <div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg></div>
@@ -196,7 +207,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
       </article>
       <article class="c m sage">
         <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
-        <h3>Ubicación e itinerario</h3><p>Ceremonia y recepción con su dirección, y la lista de actividades con su hora.</p>
+        <h3>Ubicación e itinerario</h3><p>Ceremonia y recepción con su dirección, un botón para ver la ubicación en el mapa y las actividades con su hora.</p>
       </article>
       <article class="c m sand">
         <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M12 8C9.5 8 8 7 8 5.5S10 3 12 8zm0 0c2.5 0 4-1 4-2.5S14 3 12 8z"/></svg></div>
@@ -220,10 +231,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <section class="sec" style="padding-top:0">
   <div class="wrap faq">
     <h2>Preguntas frecuentes</h2>
-    <details><summary>¿Cuánto cuesta?</summary><p>Brindi es gratis.</p></details>
-    <details><summary>¿Puedo cambiar los datos después?</summary><p>Sí. Entra a tu cuenta y edita tu invitación.</p></details>
-    <details><summary>¿Mis invitados necesitan una cuenta?</summary><p>No. Abren su enlace y confirman desde ahí.</p></details>
-    <details><summary>¿Quién ve las confirmaciones?</summary><p>Solo tú, desde tu panel. La invitación la puede ver quien tenga el enlace.</p></details>
+    <details name="faq"><summary>¿Cuánto cuesta?</summary><p>Hoy Brindi es gratis: puedes crear tu invitación, compartirla y recibir confirmaciones sin pagar nada y sin poner tarjeta.</p></details>
+    <details name="faq"><summary>¿Cuánto tiempo estará activo mi enlace?</summary><p>Guardamos tu invitación mientras conserves tu cuenta. Si quieres que la borremos, solo escríbenos.</p></details>
+    <details name="faq"><summary>¿Puedo cambiar los datos después?</summary><p>Sí. Entra a tu cuenta, edita lo que necesites y guarda. Es útil si cambia la hora, el salón o algún nombre.</p></details>
+    <details name="faq"><summary>¿Mis invitados necesitan una cuenta?</summary><p>No. Solo abren el enlace que les mandes, ven tu invitación y confirman ahí mismo, con un mensaje de buenos deseos si quieren.</p></details>
+    <details name="faq"><summary>¿Quién ve las confirmaciones?</summary><p>Solo tú, desde tu panel. La invitación en sí la puede ver cualquier persona que tenga el enlace, así que compártelo solo con tus invitados.</p></details>
     <p>¿Otra duda? Escríbenos a <a href="mailto:hola@luzinvitaciones.com">hola@luzinvitaciones.com</a></p>
   </div>
 </section>
