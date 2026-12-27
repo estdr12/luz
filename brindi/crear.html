@@ -181,6 +181,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
 <script src="guardia.js?v=2"></script>
+<script src="lugares.js"></script>
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
@@ -190,7 +191,7 @@ var D = {
   recepcion: { hora: '', lugar: '', direccion: '', mapa: '' },
   itin: [], padres: '', padrinos: [{ a: '', b: '' }], vestimenta: 'Formal', notaVestimenta: '',
   color: '#b76e79', portada: 'clasica', marco: 'arco', fuente: 'caligrafica',
-  regalos: { texto: '', banco: '', titular: '', cuenta: '' }
+  regalos: { texto: 'Tu presencia es mi mejor regalo. Si deseas darme un detalle, lo recibiré con mucho cariño.', banco: '', titular: '', cuenta: '' }
 };
 var COLORES = ['#b76e79', '#8a63b8', '#4a78b0', '#4a8567', '#9b3d55', '#a8812f'];
 
@@ -217,7 +218,7 @@ var STEPS = [
     { c: 1 },
     { p: 1 },
     { g: 'Sugerencia de regalo (opcional, puedes dejarlo en blanco)' },
-    { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo.' },
+    { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo. Si deseas darme un detalle, lo recibiré con mucho cariño.' },
     { g: 'Datos bancarios (opcional)' },
     { k: 'regalos.banco', l: 'Banco', half: 1 }, { k: 'regalos.titular', l: 'Titular', half: 1 },
     { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' } ] }
