@@ -39,7 +39,8 @@ h1 em{color:var(--acc)}
 .pill{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:8px 8px 8px 26px;max-width:520px;box-shadow:0 8px 30px rgba(60,40,30,.09)}
 .pill input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 17px var(--sans);color:var(--ink)}
 .pill input::placeholder{color:#a79da0}
-@media(max-width:560px){.pill{flex-direction:column;align-items:stretch;border-radius:32px;padding:10px}.pill input{background:var(--sand);border-radius:99px;padding:15px 24px}}
+.nota-gratis{margin:12px 0 0 8px;font-size:14px;color:var(--mut)}
+@media(max-width:560px){.pill{flex-direction:column;align-items:stretch;border-radius:32px;padding:10px}.pill input{background:var(--sand);border-radius:99px;padding:15px 24px}.nota-gratis{margin-left:0;text-align:center}}
 
 /* celular */
 .vis{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:520px}
@@ -60,7 +61,7 @@ h1 em{color:var(--acc)}
 .float{position:absolute;z-index:3;left:0;top:70px;display:flex;gap:8px;background:#fff;border-radius:24px;padding:10px;box-shadow:0 12px 34px rgba(60,40,30,.13)}
 .float .fa{display:flex;flex-direction:column;align-items:center;gap:6px;width:70px;padding:12px 4px 9px;background:#fff;border:1px solid var(--line);border-radius:16px;font:600 12px var(--sans);color:var(--ink)}
 .float .fa svg{width:22px;height:22px;stroke:var(--acc);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;padding-top:36px}.vis{min-height:500px}.float{left:4%}}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr;padding-top:36px}.vis{min-height:500px}.float{left:4%}}
 
 /* secciones */
 .sec{padding:70px 0}
@@ -162,6 +163,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
         <input type="text" placeholder="Nombre de la quinceañera" aria-label="Nombre de la quinceañera">
         <button class="btn" type="button">Crea tu web gratis</button>
       </div>
+      <p class="nota-gratis">Sin tarjeta ni costo oculto · Lista en minutos</p>
       <a class="ej" id="ejemplo" hidden>Ver una invitación de ejemplo</a>
     </div>
 
@@ -190,7 +192,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
     <div class="bento">
       <article class="c wide">
         <div class="txt"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg></div>
-          <h3>Una invitación que no parece plantilla</h3><p>Elige el color de tu XV y tus datos se acomodan solos en un diseño elegante, pensado para verse perfecto en el celular.</p></div>
+          <h3>Una invitación que no parece plantilla</h3><p>Elige color, portada, marco y tipo de letra; sube hasta 4 fotos y acomoda tus secciones como prefieras, pensada para verse perfecta en el celular.</p></div>
         <div class="minis" aria-hidden="true">
           <div class="mini a">Mis XV<i>Ana</i></div><div class="mini b">Mis XV<i>Valentina</i></div><div class="mini c3">Mis XV<i>Sofía</i></div>
         </div>
@@ -202,7 +204,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
       </article>
       <article class="c m">
         <div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg></div>
-        <h3>Pases por familia</h3><p>Un enlace por familia, con su nombre y los pases asignados. Cada una elige cuántos usará.</p>
+        <h3>Pases por familia</h3><p>Un enlace por familia, con su nombre y los pases asignados, listo para enviar por WhatsApp. Cada una elige cuántos usará.</p>
       </article>
       <article class="c m sage">
         <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></div>
@@ -221,8 +223,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
     <div class="head"><div><h2>Así de simple</h2><p class="sub">Tres pasos y tu invitación está lista.</p></div></div>
     <div class="steps">
       <div class="step"><em>1</em><h3>Llena los datos</h3><p>Nombre, fecha, lugar, padres, padrinos e itinerario.</p></div>
-      <div class="step"><em>2</em><h3>Elige tu color</h3><p>Un solo color y toda la invitación se adapta a tu estilo.</p></div>
-      <div class="step"><em>3</em><h3>Comparte el enlace</h3><p>Envía un enlace a cada familia y recibe sus confirmaciones.</p></div>
+      <div class="step"><em>2</em><h3>Personaliza el estilo</h3><p>Elige color, portada, marco, tipo de letra y sube hasta 4 fotos.</p></div>
+      <div class="step"><em>3</em><h3>Comparte por WhatsApp</h3><p>Envía un enlace a cada familia por WhatsApp y recibe sus confirmaciones.</p></div>
     </div>
   </div>
 </section>
@@ -230,12 +232,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <section class="sec" style="padding-top:0">
   <div class="wrap faq">
     <h2>Preguntas frecuentes</h2>
-    <details name="faq"><summary>¿Cuánto cuesta?</summary><p>Hoy Brindi es gratis: puedes crear tu invitación, compartirla y recibir confirmaciones sin pagar nada y sin poner tarjeta.</p></details>
+    <details name="faq"><summary>¿Cuánto cuesta?</summary><p>Hoy puedes crear tu invitación, compartirla y recibir confirmaciones gratis, sin pagar nada y sin poner tarjeta.</p></details>
+    <details name="faq"><summary>¿Puedo subir fotos y personalizar el diseño?</summary><p>Sí. Puedes agregar hasta 4 fotos, elegir color, portada, marco y tipo de letra, y ocultar o cambiar el orden de las secciones cuando quieras.</p></details>
+    <details name="faq"><summary>¿Cómo la comparto con mis invitados?</summary><p>Desde tu panel puedes enviarla directo por WhatsApp o copiar el enlace, tanto uno general como uno personalizado para cada familia con sus pases.</p></details>
     <details name="faq"><summary>¿Cuánto tiempo estará activo mi enlace?</summary><p>Guardamos tu invitación mientras conserves tu cuenta. Si quieres que la borremos, solo escríbenos.</p></details>
     <details name="faq"><summary>¿Puedo cambiar los datos después?</summary><p>Sí. Entra a tu cuenta, edita lo que necesites y guarda. Es útil si cambia la hora, el salón o algún nombre.</p></details>
     <details name="faq"><summary>¿Mis invitados necesitan una cuenta?</summary><p>No. Solo abren el enlace que les mandes, ven tu invitación y confirman ahí mismo, con un mensaje de buenos deseos si quieren.</p></details>
     <details name="faq"><summary>¿Quién ve las confirmaciones?</summary><p>Solo tú, desde tu panel. La invitación en sí la puede ver cualquier persona que tenga el enlace, así que compártelo solo con tus invitados.</p></details>
-    <p>¿Otra duda? Escríbenos a <a href="mailto:hola@luzinvitaciones.com">hola@luzinvitaciones.com</a></p>
+    <p>¿Otra duda? Escríbenos por <a href="https://wa.me/526621144950?text=Hola%2C%20tengo%20una%20duda%20sobre%20Brindi" target="_blank" rel="noopener">WhatsApp</a> o a <a href="mailto:hola@luzinvitaciones.com">hola@luzinvitaciones.com</a></p>
   </div>
 </section>
 
@@ -247,7 +251,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
   </div>
 </div>
 
-<footer>Brindi · Invitaciones digitales<br><a href="privacidad.html">Aviso de privacidad</a> · <a href="terminos.html">Términos y condiciones</a></footer>
+<footer>Brindi · Invitaciones digitales<br><a href="https://wa.me/526621144950?text=Hola%2C%20tengo%20una%20duda%20sobre%20Brindi" target="_blank" rel="noopener">WhatsApp</a> · <a href="privacidad.html">Aviso de privacidad</a> · <a href="terminos.html">Términos y condiciones</a></footer>
 
 <div class="velo" id="veloSes" hidden>
   <div class="aviso-card" role="dialog" aria-modal="true" aria-labelledby="sesTit">
