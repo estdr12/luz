@@ -154,6 +154,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 @keyframes pdOut{from{opacity:1;max-height:180px}to{opacity:0;transform:translateX(24px);max-height:0;margin-bottom:-10px;padding-top:0;padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){.pd-nueva,.pd-sale{animation:none}}
 @media(max-width:380px){.it-fila{grid-template-columns:112px minmax(0,1fr) 40px;gap:6px}.it-x{width:40px;height:40px}}
+.fg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.fg div{position:relative}
+.fg img{width:96px;height:96px;object-fit:contain;background:var(--bg);border-radius:14px;display:block}
+.fg button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border:0;border-radius:50%;background:var(--acc);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.fbtn{display:block;text-align:center;border:2px dashed var(--acc);border-radius:18px;padding:16px;color:var(--acc);font-weight:600;cursor:pointer}
+.fbtn input{position:absolute;opacity:0;width:1px;height:1px}
+.fbtn:focus-within{outline:2px solid var(--acc);outline-offset:3px}
+.fmsg{margin:8px 0 0;font-size:14px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -184,7 +192,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
-  nombre: '', fecha: '', orden: '',
+  nombre: '', fecha: '', orden: '', fotos: '',
   mensaje: 'Hay momentos que se quedan para siempre en el corazón. Quiero compartir contigo el inicio de mi nueva etapa.',
   ceremonia: { hora: '', lugar: '', direccion: '', mapa: '' },
   recepcion: { hora: '', lugar: '', direccion: '', mapa: '' },
@@ -199,6 +207,7 @@ var STEPS = [
   { t: 'Tus datos', h: 'Cuéntanos de tu fiesta', p: 'Con tu nombre y la fecha empezamos a armar tu invitación.', f: [
     { k: 'nombre', l: 'Nombre de la quinceañera', ph: 'Valentina' },
     { k: 'fecha', l: '¿Qué día es?', t: 'date' },
+    { k: 'fotos', l: 'Tus fotos (máximo 4, opcional)', t: 'hidden' },
     { k: 'mensaje', l: 'Mensaje para tus invitados', t: 'area', rows: 4 } ] },
   { t: 'El evento', h: '¿Dónde y a qué hora?', p: 'Llena la ceremonia, la recepción o ambas. Si solo hay una, deja la otra vacía.', f: [
     { g: 'Ceremonia' },
@@ -299,7 +308,7 @@ function validar(i){
 }
 function crear(){
   var itin = itLimpio().slice(0, 30);
-  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', orden: D.orden ? D.orden.split(' ') : null, ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
+  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', orden: D.orden ? D.orden.split(' ') : null, pendientes: (window.FOTOS || []).length, ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
     padres: D.padres.trim(), padrinos: pdTexto(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color, portada: portadaValida(D.portada), marco: marcoValido(D.marco), fuente: fuenteValida(D.fuente) };
   /* El panel lee este borrador, lo guarda en la base de datos y arma los links.
      Si no hay sesión, el panel manda a crear cuenta y vuelve a guardarlo. */
@@ -554,7 +563,7 @@ if(typeof sb !== 'undefined'){
 (function(){
   var N = { mensaje:'Mensaje', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Vestimenta', regalo:'Regalo', confirmar:'Confirmación' };
   function orden(campo){
-    var f = document.querySelector('[data-k="foto"]'), n = f ? f.value.split(' ').filter(Boolean).length : 0;
+    var n = (window.FOTOS || []).length;
     var base = Object.keys(N), l = campo.value.split(' ').filter(Boolean);
     if(!l.length){ l = base.slice(); for(var i = n - 1; i >= 0; i--) l.splice(Math.floor(i * base.length / n), 0, 'foto' + (i + 1)); }
     l = l.filter(function(k){ return N[k] || +k.slice(4) <= n; });
@@ -586,6 +595,64 @@ if(typeof sb !== 'undefined'){
     if(ms.some(function(m){ return [].some.call(m.addedNodes, function(n){ return n.querySelector && n.querySelector('[data-k="orden"]'); }); })) pintar();
   }).observe(document.body, { childList: true, subtree: true });
   document.addEventListener('input', function(e){ if(e.target.dataset.k === 'foto') pintar(); });
+  pintar();
+})();
+</script>
+<script>
+/* Las fotos esperan en este navegador hasta que exista la cuenta */
+function cajaFotos(valor){
+  return new Promise(function(ok, mal){
+    var a = indexedDB.open('brindi', 1);
+    a.onupgradeneeded = function(){ a.result.createObjectStore('fotos'); };
+    a.onerror = function(){ mal(a.error); };
+    a.onsuccess = function(){
+      var t = a.result.transaction('fotos', 'readwrite'), s = t.objectStore('fotos');
+      var r = valor === undefined ? s.get('p') : s.put(valor, 'p');
+      t.oncomplete = function(){ a.result.close(); ok(r.result); };
+      t.onerror = function(){ mal(t.error); };
+    };
+  });
+}
+(function(){
+  window.FOTOS = [];
+  async function reducir(a){
+    var img = await createImageBitmap(a), f = Math.min(1, 1600 / Math.max(img.width, img.height));
+    var c = document.createElement('canvas'); c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    return new Promise(function(ok, mal){ c.toBlob(function(b){ b ? ok(b) : mal(); }, 'image/jpeg', .82); });
+  }
+  function pintar(){
+    var campo = document.querySelector('[data-k="fotos"]'); if(!campo) return;
+    var caja = campo.nextElementSibling;
+    if(!caja){
+      caja = document.createElement('div');
+      caja.innerHTML = '<div class="fg"></div><label class="fbtn">Agregar fotos<input type="file" accept="image/*" multiple></label><p class="fmsg" role="status"></p>';
+      campo.after(caja);
+      caja.querySelector('input').addEventListener('change', async function(ev){
+        ev.stopPropagation();
+        var file = ev.target, msg = caja.querySelector('p');
+        try {
+          for(var a of [].slice.call(file.files, 0, 4 - FOTOS.length)) FOTOS.push(await reducir(a));
+          await cajaFotos(FOTOS); pintar();
+        } catch(e){ msg.textContent = 'No se pudo agregar esa foto. Podrás subirla en Editar.'; }
+        file.value = '';
+      });
+    }
+    var g = caja.querySelector('.fg'); g.textContent = '';
+    FOTOS.forEach(function(b, i){
+      var d = document.createElement('div'), img = document.createElement('img'), x = document.createElement('button');
+      img.src = URL.createObjectURL(b); img.alt = 'Foto ' + (i + 1);
+      x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Quitar foto ' + (i + 1));
+      x.addEventListener('click', function(){ FOTOS.splice(i, 1); cajaFotos(FOTOS).catch(function(){}); pintar(); });
+      d.append(img, x); g.appendChild(d);
+    });
+    caja.querySelector('.fbtn').hidden = FOTOS.length >= 4;
+    caja.querySelector('p').textContent = FOTOS.length + ' de 4 fotos. Se suben al crear tu cuenta.';
+  }
+  new MutationObserver(function(ms){
+    if(ms.some(function(m){ return [].some.call(m.addedNodes, function(n){ return n.querySelector && n.querySelector('[data-k="fotos"]'); }); })) pintar();
+  }).observe(document.body, { childList: true, subtree: true });
+  cajaFotos().then(function(l){ if(l && l.length){ FOTOS = l; pintar(); } }).catch(function(){});
   pintar();
 })();
 </script>

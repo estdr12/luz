@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Tu invitación · Brindi</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Cinzel:wght@400&family=Cormorant+Garamond:wght@400;600&display=swap">
 <style>
@@ -345,6 +349,41 @@ async function crearInvitacion(datos){
   throw new Error('No se pudo generar un enlace único');
 }
 
+/* Las fotos esperan en este navegador hasta que exista la cuenta */
+function cajaFotos(valor){
+  return new Promise(function(ok, mal){
+    var a = indexedDB.open('brindi', 1);
+    a.onupgradeneeded = function(){ a.result.createObjectStore('fotos'); };
+    a.onerror = function(){ mal(a.error); };
+    a.onsuccess = function(){
+      var t = a.result.transaction('fotos', 'readwrite'), s = t.objectStore('fotos');
+      var r = valor === undefined ? s.get('p') : s.put(valor, 'p');
+      t.oncomplete = function(){ a.result.close(); ok(r.result); };
+      t.onerror = function(){ mal(t.error); };
+    };
+  });
+}
+async function subirFotos(inv){
+  if(!inv.datos.pendientes) return inv;
+  try {
+    var lista = (await cajaFotos()) || [];
+    if(!lista.length) return inv;
+    var id = (await sb.auth.getSession()).data.session.user.id, urls = [];
+    for(var i = 0; i < lista.length; i++){
+      var ruta = id + '/' + Date.now() + '-' + i + '.jpg';
+      var r = await sb.storage.from('fotos').upload(ruta, lista[i], { contentType: 'image/jpeg' });
+      if(r.error) throw r.error;
+      urls.push(sb.storage.from('fotos').getPublicUrl(ruta).data.publicUrl);
+    }
+    var datos = Object.assign({}, inv.datos, { fotos: urls });
+    delete datos.pendientes;
+    var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
+    if(u.error) throw u.error;
+    await cajaFotos([]);
+    return u.data;
+  } catch(e){ console.error('No se subieron las fotos', e); return inv; }
+}
+
 /* ---------- Pantalla ---------- */
 function linkInvitacion(inv){ return 'inv?i=' + encodeURIComponent(inv.slug); }
 var ACTUAL = null, RESUMEN = null;
@@ -414,6 +453,7 @@ async function iniciar(){
       borrarBorrador(user);
     }
     if(!inv){ location.replace('crear.html'); return; }
+    inv = await subirFotos(inv);
 
     var resumen = { invitados: 0, confirmados: 0, pases: 0 };
     var g = await sb.from('invitados').select('estado,pases_confirmados').eq('invitacion_id', inv.id);
