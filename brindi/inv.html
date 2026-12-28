@@ -127,7 +127,7 @@ var MAX_LIBRE = 6;          // pases a elegir en el link libre
 var CONFIG = null;          // datos de la invitación (vienen de la base)
 var INV = null;             // invitado del link personalizado: { nombre, pases, estado }
 
-var BASE = { nombre: '', foto: '', fotos: null, mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco', fuente: 'caligrafica' };
+var BASE = { nombre: '', foto: '', fotos: null, orden: null, mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco', fuente: 'caligrafica' };
 function normalizar(d){
   var c = {};
   for(var k in BASE) c[k] = (d && d[k] != null) ? d[k] : BASE[k];
@@ -259,11 +259,18 @@ function ponerFotos(){
   var s = document.querySelectorAll('#app > section');
   document.querySelectorAll('#app > .foto-full').forEach(function(f){ f.remove(); });
   l.forEach(function(u, i){
-    var img = document.createElement('img'); img.className = 'foto-full'; img.src = u; img.alt = ''; img.loading = 'lazy';
+    var img = document.createElement('img'); img.className = 'foto-full'; img.dataset.s = 'foto' + (i + 1); img.src = u; img.alt = ''; img.loading = 'lazy';
     var k = Math.min(s.length - 1, Math.floor(i * (s.length - 1) / l.length));   // la primera va después de la portada
     if(s[k]) s[k].after(img);
   });
+  if(!Array.isArray(c.orden)) return;
+  var app = document.getElementById('app'), pie = app.querySelector(':scope > footer'), todo = {};
+  app.querySelectorAll(':scope > [data-s]').forEach(function(e){ todo[e.dataset.s] = e; });
+  var o = c.orden.filter(function(k){ return todo[k]; });
+  Object.keys(todo).forEach(function(k){ if(o.indexOf(k) < 0) o.splice(o.indexOf('confirmar') < 0 ? o.length : o.indexOf('confirmar'), 0, k); });
+  o.forEach(function(k){ app.insertBefore(todo[k], pie); });
 }
+function marcar(k, h){ return h.replace('<section', '<section data-s="' + k + '"'); }
 
 /* Los fondos se intercalan claro / más oscuro según las secciones que tenga esta invitación,
    así nunca quedan dos seguidas del mismo color aunque falte alguna (mensaje, itinerario, regalo...) */
@@ -278,17 +285,17 @@ function plantilla(c){
   '<section class="hero p-' + c.portada + ' m-' + c.marco + '">' + '' +
     '<div class="small">Mis</div><div class="xv">XV AÑOS</div><div class="name">' + esc(c.nombre) + '</div>' +
     '<div class="xv">' + esc(fechaCorta(c.fecha)) + '</div><div class="scroll">Desliza ↓</div></section>' +
-  (c.mensaje ? '<section class="rv"><h2>Con mucho cariño</h2><div class="div"></div><p>' + esc(c.mensaje) + '</p></section>' : '') +
-  '<section class="rv"><h2>Falta poco</h2><div class="cd" id="cd"></div></section>' +
-  '<section class="rv"><h2>Mi familia</h2><p><b>Mis padres</b></p><p>' + esc(c.padres) + '</p>' +
+  (c.mensaje ? '<section data-s="mensaje" class="rv"><h2>Con mucho cariño</h2><div class="div"></div><p>' + esc(c.mensaje) + '</p></section>' : '') +
+  '<section data-s="cuenta" class="rv"><h2>Falta poco</h2><div class="cd" id="cd"></div></section>' +
+  '<section data-s="familia" class="rv"><h2>Mi familia</h2><p><b>Mis padres</b></p><p>' + esc(c.padres) + '</p>' +
     (c.padrinos ? '<div class="div"></div><p><b>Mis padrinos</b></p><p>' + String(c.padrinos).split('\n').map(function(l){ return esc(l); }).join('<br>') + '</p>' : '') + '</section>' +
-  '<section><h2 class="rv">Cuándo y dónde</h2><p class="date rv">' + esc(fechaLarga(c.fecha)) + '</p>' +
+  '<section data-s="lugar"><h2 class="rv">Cuándo y dónde</h2><p class="date rv">' + esc(fechaLarga(c.fecha)) + '</p>' +
     lugarCard('Ceremonia', c.ceremonia) + lugarCard('Recepción', c.recepcion) + '</section>' +
-  itinerarioSec(c) +
-  '<section class="rv"><h2>Vestimenta</h2><p><b>' + esc(c.vestimenta) + '</b></p>' +
+  marcar('itinerario', itinerarioSec(c)) +
+  '<section data-s="vestimenta" class="rv"><h2>Vestimenta</h2><p><b>' + esc(c.vestimenta) + '</b></p>' +
     (c.notaVestimenta ? '<p>' + esc(c.notaVestimenta) + '</p>' : '') + '</section>' +
-  regalosSec(c) +
-  rsvpSec() +
+  marcar('regalo', regalosSec(c)) +
+  marcar('confirmar', rsvpSec()) +
   '<footer><div class="small">Mis XV</div><div class="fname">' + esc(c.nombre) + '</div></footer>';
 }
 

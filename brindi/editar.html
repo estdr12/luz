@@ -215,6 +215,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 /* ---------- Datos: los mismos campos que pide crear.html ---------- */
 var D = null, INV = null, sucio = false;
 var COLORES = ['#b76e79', '#8a63b8', '#4a78b0', '#4a8567', '#9b3d55', '#a8812f'];
+var SECCIONES_BASE = 0;
 var SECCIONES = [
   { t: 'Tu fiesta', f: [
     { k: 'nombre', l: 'Nombre de la quinceañera', ph: 'Valentina' },
@@ -241,7 +242,8 @@ var SECCIONES = [
     { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo. Si deseas darme un detalle, lo recibiré con mucho cariño.' },
     { g: 'Datos bancarios (opcional)' },
     { k: 'regalos.banco', l: 'Banco', half: 1 }, { k: 'regalos.titular', l: 'Titular', half: 1 },
-    { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' } ] }
+    { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' } ] },
+  { t: 'Orden de tu invitación', f: [ { k: 'orden', l: 'Ordena las partes. Portada y cierre no se mueven.', t: 'hidden' } ] }
 ];
 
 /* ---------- Utilidades ---------- */
@@ -260,6 +262,7 @@ function aFormulario(d){
     itin: (d.itinerario || []).map(function(i){ return { hora: String(i.hora || ''), evento: String(i.evento || '') }; }),
     padres: d.padres || '', padrinos: pdDesde(d.padrinos), vestimenta: d.vestimenta || '', notaVestimenta: d.notaVestimenta || '',
     color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0], portada: portadaValida(d.portada), marco: d.marco ? marcoValido(d.marco) : (d.portada === 'minimal' ? 'lineas' : 'arco'), fuente: fuenteValida(d.fuente),
+    orden: Array.isArray(d.orden) ? d.orden.join(' ') : '',
     foto: (Array.isArray(d.fotos) ? d.fotos : [d.foto]).filter(Boolean).join(' '),
     regalos: { texto: r.texto || '', banco: r.banco || '', titular: r.titular || '', cuenta: r.cuenta || '' }
   };
@@ -270,7 +273,7 @@ function aDatos(){
   function s(x, n){ return String(x == null ? '' : x).trim().slice(0, n); }
   function ev(e){ return { hora: s(e.hora, 5), lugar: s(e.lugar, 120), direccion: s(e.direccion, 200), mapa: /^https?:\/\//i.test(e.mapa || '') ? s(e.mapa, 500) : '' }; }
   return {
-    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '', fotos: D.foto.split(' ').filter(Boolean),
+    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '', orden: D.orden ? D.orden.split(' ') : null, fotos: D.foto.split(' ').filter(Boolean),
     ceremonia: ev(D.ceremonia), recepcion: ev(D.recepcion),
     itinerario: itin.slice(0, 30).map(function(i){ return { hora: i.hora, evento: s(i.evento, 120) }; }),
     padres: s(D.padres, 120), padrinos: s(pdTexto(), 500), vestimenta: s(D.vestimenta, 60), notaVestimenta: s(D.notaVestimenta, 200),
@@ -571,6 +574,45 @@ async function cargar(){
   } catch(e){ console.error(e); q('cargando').hidden = true; q('error').hidden = false; }
 }
 cargar();
+</script>
+<script>
+(function(){
+  var N = { mensaje:'Mensaje', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Vestimenta', regalo:'Regalo', confirmar:'Confirmación' };
+  function orden(campo){
+    var f = document.querySelector('[data-k="foto"]'), n = f ? f.value.split(' ').filter(Boolean).length : 0;
+    var base = Object.keys(N), l = campo.value.split(' ').filter(Boolean);
+    if(!l.length){ l = base.slice(); for(var i = n - 1; i >= 0; i--) l.splice(Math.floor(i * base.length / n), 0, 'foto' + (i + 1)); }
+    l = l.filter(function(k){ return N[k] || +k.slice(4) <= n; });
+    base.concat([1,2,3,4].slice(0, n).map(function(i){ return 'foto' + i; })).forEach(function(k){ if(l.indexOf(k) < 0) l.splice(l.indexOf('confirmar'), 0, k); });
+    return l;
+  }
+  function pintar(){
+    var c = document.querySelector('[data-k="orden"]'); if(!c) return;
+    var caja = c.nextElementSibling;
+    if(!caja){ caja = document.createElement('div'); c.after(caja); }
+    var l = orden(c); caja.textContent = '';
+    l.forEach(function(k, i){
+      var fila = document.createElement('div'); fila.style.cssText = 'display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:8px';
+      var t = document.createElement('span'); t.style.flex = '1'; t.textContent = N[k] || 'Foto ' + k.slice(4); fila.appendChild(t);
+      [-1, 1].forEach(function(d){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = d < 0 ? '↑' : '↓';
+        b.setAttribute('aria-label', (d < 0 ? 'Subir ' : 'Bajar ') + t.textContent); b.disabled = !l[i + d];
+        b.style.cssText = 'width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);color:var(--acc);font-size:18px;cursor:pointer;opacity:' + (b.disabled ? .3 : 1);
+        b.addEventListener('click', function(){
+          var m = l.slice(); m[i] = l[i + d]; m[i + d] = k;
+          c.value = m.join(' '); c.dispatchEvent(new Event('input', { bubbles: true })); pintar();
+        });
+        fila.appendChild(b);
+      });
+      caja.appendChild(fila);
+    });
+  }
+  new MutationObserver(function(ms){
+    if(ms.some(function(m){ return [].some.call(m.addedNodes, function(n){ return n.querySelector && n.querySelector('[data-k="orden"]'); }); })) pintar();
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('input', function(e){ if(e.target.dataset.k === 'foto') pintar(); });
+  pintar();
+})();
 </script>
 </body>
 </html>

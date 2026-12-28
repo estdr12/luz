@@ -184,7 +184,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
-  nombre: '', fecha: '',
+  nombre: '', fecha: '', orden: '',
   mensaje: 'Hay momentos que se quedan para siempre en el corazón. Quiero compartir contigo el inicio de mi nueva etapa.',
   ceremonia: { hora: '', lugar: '', direccion: '', mapa: '' },
   recepcion: { hora: '', lugar: '', direccion: '', mapa: '' },
@@ -220,7 +220,8 @@ var STEPS = [
     { k: 'regalos.texto', l: 'Mensaje', t: 'area', rows: 3, ph: 'Tu presencia es mi mejor regalo. Si deseas darme un detalle, lo recibiré con mucho cariño.' },
     { g: 'Datos bancarios (opcional)' },
     { k: 'regalos.banco', l: 'Banco', half: 1 }, { k: 'regalos.titular', l: 'Titular', half: 1 },
-    { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' } ] }
+    { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' },
+    { k: 'orden', l: 'Ordena las partes. Portada y cierre no se mueven.', t: 'hidden' } ] }
 ];
 var paso = 0, sucio = false;      // «sucio»: la persona ya escribió algo que todavía no se ha guardado
 
@@ -298,7 +299,7 @@ function validar(i){
 }
 function crear(){
   var itin = itLimpio().slice(0, 30);
-  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
+  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', orden: D.orden ? D.orden.split(' ') : null, ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
     padres: D.padres.trim(), padrinos: pdTexto(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color, portada: portadaValida(D.portada), marco: marcoValido(D.marco), fuente: fuenteValida(D.fuente) };
   /* El panel lee este borrador, lo guarda en la base de datos y arma los links.
      Si no hay sesión, el panel manda a crear cuenta y vuelve a guardarlo. */
@@ -548,6 +549,45 @@ if(typeof sb !== 'undefined'){
   }
   q('salir').addEventListener('click', function(){ if(sucio) Guardia.preguntar(cerrarSesion); else cerrarSesion(); });
 }
+</script>
+<script>
+(function(){
+  var N = { mensaje:'Mensaje', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Vestimenta', regalo:'Regalo', confirmar:'Confirmación' };
+  function orden(campo){
+    var f = document.querySelector('[data-k="foto"]'), n = f ? f.value.split(' ').filter(Boolean).length : 0;
+    var base = Object.keys(N), l = campo.value.split(' ').filter(Boolean);
+    if(!l.length){ l = base.slice(); for(var i = n - 1; i >= 0; i--) l.splice(Math.floor(i * base.length / n), 0, 'foto' + (i + 1)); }
+    l = l.filter(function(k){ return N[k] || +k.slice(4) <= n; });
+    base.concat([1,2,3,4].slice(0, n).map(function(i){ return 'foto' + i; })).forEach(function(k){ if(l.indexOf(k) < 0) l.splice(l.indexOf('confirmar'), 0, k); });
+    return l;
+  }
+  function pintar(){
+    var c = document.querySelector('[data-k="orden"]'); if(!c) return;
+    var caja = c.nextElementSibling;
+    if(!caja){ caja = document.createElement('div'); c.after(caja); }
+    var l = orden(c); caja.textContent = '';
+    l.forEach(function(k, i){
+      var fila = document.createElement('div'); fila.style.cssText = 'display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:8px';
+      var t = document.createElement('span'); t.style.flex = '1'; t.textContent = N[k] || 'Foto ' + k.slice(4); fila.appendChild(t);
+      [-1, 1].forEach(function(d){
+        var b = document.createElement('button'); b.type = 'button'; b.textContent = d < 0 ? '↑' : '↓';
+        b.setAttribute('aria-label', (d < 0 ? 'Subir ' : 'Bajar ') + t.textContent); b.disabled = !l[i + d];
+        b.style.cssText = 'width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);color:var(--acc);font-size:18px;cursor:pointer;opacity:' + (b.disabled ? .3 : 1);
+        b.addEventListener('click', function(){
+          var m = l.slice(); m[i] = l[i + d]; m[i + d] = k;
+          c.value = m.join(' '); c.dispatchEvent(new Event('input', { bubbles: true })); pintar();
+        });
+        fila.appendChild(b);
+      });
+      caja.appendChild(fila);
+    });
+  }
+  new MutationObserver(function(ms){
+    if(ms.some(function(m){ return [].some.call(m.addedNodes, function(n){ return n.querySelector && n.querySelector('[data-k="orden"]'); }); })) pintar();
+  }).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('input', function(e){ if(e.target.dataset.k === 'foto') pintar(); });
+  pintar();
+})();
 </script>
 </body>
 </html>
