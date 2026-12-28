@@ -405,7 +405,7 @@ function pintar(inv, resumen, nuevo){
   q('cover').className = 'cover p-' + po + ' m-' + ma + ' f-' + fu;
   q('nm').textContent = d.nombre;
   q('fe').textContent = fechaCorta(d.fecha);
-  q('ver').href = linkInvitacion(inv);
+  q('ver').href = linkInvitacion(inv) + '&vista=1';      // solo este botón muestra el aviso para cambiar el orden
   q('sInv').textContent = resumen.invitados; q('sConf').textContent = resumen.confirmados; q('sPases').textContent = resumen.pases;
   var aviso = null;
   try { aviso = sessionStorage.getItem('brindi_aviso'); sessionStorage.removeItem('brindi_aviso'); } catch(e){}

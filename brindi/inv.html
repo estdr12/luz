@@ -388,6 +388,25 @@ function activarMusica(){
   document.addEventListener('visibilitychange', function(){ if(document.hidden) audio.pause(); });
 }
 
+/* ============ AVISO PARA EL DUEÑO: solo al abrir desde el panel, los invitados no lo ven ============ */
+async function avisoOrden(){
+  if(params.get('vista') !== '1') return;
+  try {
+    var ses = (await sb.auth.getSession()).data.session; if(!ses) return;
+    var r = await sb.from('invitaciones').select('id').eq('slug', SLUG).eq('owner_id', ses.user.id);
+    if(r.error || !r.data.length) return;
+    var caja = document.createElement('div');
+    caja.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);padding:6px 6px 6px 18px;background:#fff;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.22);font:500 14px/1.35 system-ui,sans-serif;color:#2a2125;text-align:left';
+    caja.innerHTML = '<span>¿No te gusta el orden de las secciones?</span>' +
+      '<a href="editar.html#orden" style="flex:none;padding:11px 16px;border-radius:99px;background:#a85a69;color:#fff;font-weight:600;text-decoration:none">Cambiar</a>' +
+      '<button type="button" aria-label="Cerrar aviso" style="flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#6e6468;font-size:22px;cursor:pointer">&times;</button>';
+    caja.querySelector('button').addEventListener('click', function(){ caja.remove(); });
+    document.body.appendChild(caja);
+    if(caja.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      caja.animate([{ opacity: 0, translate: '0 30px' }, { opacity: 1, translate: '0 0' }], { duration: 450, delay: 600, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
+  } catch(e){ console.error(e); }
+}
+
 /* ============ CARGA DESDE SUPABASE ============ */
 async function cargar(){
   try {
@@ -403,6 +422,7 @@ async function cargar(){
       INV = g.data || null;                              // null = el link personalizado no existe
     }
     render();
+    avisoOrden();
   } catch(e){ console.error(e); errorCarga(); }
 }
 cargar();

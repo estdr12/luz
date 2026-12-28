@@ -579,6 +579,11 @@ async function cargar(){
     dibujar();
     Guardia.restaurar();
     q('cargando').hidden = true; q('error').hidden = true; q('app').hidden = false;
+    if(location.hash === '#orden'){                       // viene de la invitación: baja hasta el orden
+      var sec = document.querySelector('[data-k="orden"]');
+      sec = sec && sec.closest('section');
+      if(sec){ sec.style.scrollMarginTop = '84px'; setTimeout(function(){ sec.scrollIntoView({ behavior: 'smooth' }); }, 150); }
+    }
   } catch(e){ console.error(e); q('cargando').hidden = true; q('error').hidden = false; }
 }
 cargar();
