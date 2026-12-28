@@ -120,6 +120,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       <button class="chip" type="button" data-f="todos" aria-pressed="true">Todos</button>
       <button class="chip" type="button" data-f="confirmada" aria-pressed="false">Confirmados</button>
       <button class="chip" type="button" data-f="pendiente" aria-pressed="false">Pendientes</button>
+      <button class="chip" type="button" data-f="declinada" aria-pressed="false">No asisten</button>
     </div>
     <div class="chips" id="chipsOrigen" role="group" aria-label="Tipo de link">
       <button class="chip" type="button" data-o="todos" aria-pressed="true">Todos los links</button>
@@ -229,9 +230,9 @@ function tarjeta(g){
   return li;
 }
 /* ---------- Descargar en Excel ---------- */
-var bExcel = document.createElement('button'); bExcel.type = 'button'; bExcel.textContent = 'Descargar lista en Excel'; bExcel.hidden = true;
-bExcel.style.cssText = 'display:block;margin:20px auto;padding:13px 24px;border:1px solid #a85a69;border-radius:99px;background:#fff;color:#a85a69;font:600 15px inherit;cursor:pointer';
-q('lista').after(bExcel);
+var bExcel = document.createElement('button'); bExcel.type = 'button'; bExcel.textContent = '↓ Excel'; bExcel.hidden = true; bExcel.setAttribute('aria-label', 'Descargar lista en Excel');
+bExcel.style.cssText = 'flex:none;position:sticky;right:0;margin-left:auto;padding:9px 14px;box-shadow:-10px 0 12px var(--bg);border:1px solid #a85a69;border-radius:99px;background:#fff;color:#a85a69;font-family:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer';
+q('chips').appendChild(bExcel);
 function cargarXlsx(){
   if(window.XLSX) return Promise.resolve();
   return new Promise(function(ok, mal){
@@ -250,8 +251,8 @@ bExcel.addEventListener('click', async function(){
     hoja['!cols'] = [28, 15, 12, 16, 18, 16, 50].map(function(w){ return { wch: w }; });
     XLSX.utils.book_append_sheet(libro, hoja, 'Invitados');
     XLSX.writeFile(libro, 'invitados.xlsx');
-    bExcel.textContent = 'Descargar lista en Excel';
-  } catch(e){ console.error(e); bExcel.textContent = 'No se pudo. Toca para reintentar'; }
+    bExcel.textContent = '↓ Excel';
+  } catch(e){ console.error(e); bExcel.textContent = 'Reintentar'; }
   bExcel.disabled = false;
 });
 

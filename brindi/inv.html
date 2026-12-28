@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="Invitación digital a XV años · Brindi">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://luzinvitaciones.com/brindi/pre.png?v=2">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@1,400&family=Cinzel:wght@400&family=Cormorant+Garamond:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=DM+Sans:wght@400;600&family=Playfair+Display:ital,wght@0,500;1,400&family=Cinzel:wght@400&family=Cormorant+Garamond:wght@400;600&display=swap">
 <style>
 :root{--acc:#b76e79;--dark:#2d1f24;--cream:#fffaf5;--sand:#f6ebe3;--tx:#3b2f2f;
 --fd:'Great Vibes',cursive;--fn:78px;--fh:42px;--fw:40px;--ff:46px;--fi:normal;--ftt:none;--fls:0}
@@ -119,6 +119,18 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outline-offset:3px}
 .foto-full{display:block;width:100%;height:auto}
 #app > [hidden]{display:none!important}
+#noVoy{display:block;margin:12px auto 0;padding:13px 28px;background:transparent;border:2px solid var(--acc);border-radius:99px;color:var(--acc);font-weight:600;cursor:pointer}
+.nv-velo{position:fixed;inset:0;z-index:1000;background:rgba(42,33,37,.5);display:flex;align-items:flex-end;justify-content:center;animation:nvFade .2s ease-out}
+.nv-hoja{box-sizing:border-box;width:100%;max-width:440px;background:#fff;border-radius:28px 28px 0 0;padding:30px 24px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;animation:nvSube .3s cubic-bezier(.2,.8,.2,1)}
+.nv-hoja h2{margin:0 0 8px;font:500 24px/1.25 'Playfair Display',Georgia,serif;color:#2a2125;text-transform:none;letter-spacing:0}
+.nv-hoja p{margin:0 0 22px;font:400 16px/1.55 'DM Sans',system-ui,sans-serif;color:#6e6468}
+.nv-hoja button{display:block;width:100%;border-radius:99px;padding:15px;font:600 16px 'DM Sans',system-ui,sans-serif;cursor:pointer}
+.nv-si{border:0;background:#a85a69;color:#fff;box-shadow:0 10px 24px rgba(168,90,105,.3)}
+.nv-no{margin-top:10px;border:1px solid #e2d9d0;background:#fff;color:#a85a69}
+@media(min-width:640px){.nv-velo{align-items:center}.nv-hoja{border-radius:28px}}
+@keyframes nvFade{from{opacity:0}}
+@keyframes nvSube{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.nv-velo,.nv-hoja{animation:none}}
 </style>
 </head>
 <body>
@@ -266,9 +278,24 @@ async function enviarRsvp(ev){
   b.disabled = false; b.textContent = 'Enviar';
 }
 
+function preguntarNoVoy(){
+  return new Promise(function(resolve){
+    var previo = document.activeElement, v = document.createElement('div'); v.className = 'nv-velo';
+    v.innerHTML = '<div class="nv-hoja" role="alertdialog" aria-modal="true" aria-labelledby="nvT" aria-describedby="nvP">' +
+      '<h2 id="nvT">¿No podrás asistir?</h2><p id="nvP">Le avisaremos a quien organiza la fiesta. Si escribiste un mensaje, también lo recibirá.</p>' +
+      '<button type="button" class="nv-si">Sí, avisar</button><button type="button" class="nv-no">Volver</button></div>';
+    function fin(r){ v.remove(); document.body.style.overflow = ''; if(previo) previo.focus(); resolve(r); }
+    v.addEventListener('click', function(e){ if(e.target === v || e.target.className === 'nv-no') fin(false); else if(e.target.className === 'nv-si') fin(true); });
+    v.addEventListener('keydown', function(e){
+      if(e.key === 'Escape') return fin(false);
+      if(e.key === 'Tab'){ e.preventDefault(); var b = v.querySelectorAll('button'); (document.activeElement === b[0] ? b[1] : b[0]).focus(); }
+    });
+    document.body.appendChild(v); document.body.style.overflow = 'hidden'; v.querySelector('.nv-no').focus();
+  });
+}
 async function declinar(){
   var f = $('rsvp'), msg = $('rsvpmsg'), b = $('noVoy');
-  if(!confirm('¿Avisar que no podrás asistir?')) return;
+  if(!(await preguntarNoVoy())) return;
   b.disabled = true; msg.className = 'fb'; msg.textContent = 'Enviando…';
   try {
     var r = await sb.rpc('declinar_asistencia', { p_slug: SLUG, p_codigo: CODIGO, p_mensaje: f.elements.mensaje.value.trim() || null });
@@ -409,6 +436,8 @@ function activarMusica(){
 /* ============ AVISO PARA EL DUEÑO: solo al abrir desde el panel, los invitados no lo ven ============ */
 async function avisoOrden(){
   if(params.get('vista') !== '1') return;
+  var NO_VER = 'brindi_sin_aviso_orden';
+  try { if(localStorage.getItem(NO_VER)) return; } catch(e){}
   try {
     var ses = (await sb.auth.getSession()).data.session; if(!ses) return;
     var r = await sb.from('invitaciones').select('id').eq('slug', SLUG).eq('owner_id', ses.user.id);
@@ -418,7 +447,16 @@ async function avisoOrden(){
     caja.innerHTML = '<span>¿No te gusta el orden de las secciones?</span>' +
       '<a href="editar.html#orden" style="flex:none;padding:11px 16px;border-radius:99px;background:#a85a69;color:#fff;font-weight:600;text-decoration:none">Cambiar</a>' +
       '<button type="button" aria-label="Cerrar aviso" style="flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#6e6468;font-size:22px;cursor:pointer">&times;</button>';
-    caja.querySelector('button').addEventListener('click', function(){ caja.remove(); });
+    caja.querySelector('button').addEventListener('click', function(){       // la X pregunta antes de quitarlo
+      var est = 'flex:none;padding:11px 16px;border-radius:99px;font:600 14px system-ui,sans-serif;cursor:pointer;';
+      caja.style.flexWrap = 'wrap'; caja.style.justifyContent = 'center'; caja.style.borderRadius = '24px'; caja.style.padding = '14px';
+      caja.innerHTML = '<span style="width:100%;text-align:center;margin-bottom:6px">¿Cómo quieres cerrar este aviso?</span>' +
+        '<button type="button" style="' + est + 'border:1px solid #e2d9d0;background:#fff;color:#2a2125">Solo cerrar</button>' +
+        '<button type="button" style="' + est + 'border:0;background:#a85a69;color:#fff">No volver a mostrar</button>';
+      var b = caja.querySelectorAll('button');
+      b[0].addEventListener('click', function(){ caja.remove(); });
+      b[1].addEventListener('click', function(){ try { localStorage.setItem(NO_VER, '1'); } catch(e){} caja.remove(); });
+    });
     document.body.appendChild(caja);
     if(caja.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
       caja.animate([{ opacity: 0, translate: '0 30px' }, { opacity: 1, translate: '0 0' }], { duration: 450, delay: 600, fill: 'backwards', easing: 'cubic-bezier(.2,.8,.2,1)' });
