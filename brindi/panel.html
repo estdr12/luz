@@ -242,7 +242,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
-<script src="fotos.js?v=1"></script>
+<script src="fotos.js?v=2"></script>
+<script src="musica.js?v=2"></script>
 <script>
 var KEY = 'brindi_borrador';
 /* Cierra la sesión de este navegador. Es local a propósito: no depende de que el servidor responda,
@@ -283,6 +284,7 @@ function limpiar(b){
     fuente: ['caligrafica', 'elegante', 'moderna'].indexOf(b.fuente) > -1 ? b.fuente : 'caligrafica',
     orden: Array.isArray(b.orden) ? b.orden.slice(0, 20).map(function(k){ return s(k, 20); }) : null,
     ocultas: (Array.isArray(b.ocultas) ? b.ocultas : []).slice(0, 20).map(function(k){ return s(k, 20); }),
+    musica: /^(cancion-[123]\.mp3|propia)$/.test(b.musica) ? b.musica : '',
     pendientes: Math.min(4, Math.max(0, parseInt(b.pendientes, 10) || 0))
   };
 }
@@ -459,6 +461,7 @@ async function iniciar(){
     }
     if(!inv){ await limpiarFotos(); location.replace('crear.html'); return; }
     inv = await subirFotos(inv);
+    inv = await subirMusica(inv);
     limpiarFotos();
 
     var resumen = { invitados: 0, confirmados: 0, pases: 0 };

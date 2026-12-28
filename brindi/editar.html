@@ -157,7 +157,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
-<script src="fotos.js?v=1"></script>
+<script src="fotos.js?v=2"></script>
 <script src="guardia.js?v=2"></script>
 <script>
 /* Hasta 4 fotos. Se guardan en D.foto como enlaces separados por espacio. */
@@ -222,6 +222,7 @@ var SECCIONES = [
     { k: 'nombre', l: 'Nombre de la quinceañera', ph: 'Valentina' },
     { k: 'fecha', l: '¿Qué día es?', t: 'date' },
     { k: 'foto', l: 'Tus fotos (máximo 4)', t: 'hidden' },
+    { k: 'musica', l: 'Música (opcional)', t: 'hidden' },
     { k: 'mensaje', l: 'Mensaje para tus invitados', t: 'area', rows: 4 } ] },
   { t: 'El evento', f: [
     { g: 'Ceremonia' },
@@ -265,6 +266,7 @@ function aFormulario(d){
     color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0], portada: portadaValida(d.portada), marco: d.marco ? marcoValido(d.marco) : (d.portada === 'minimal' ? 'lineas' : 'arco'), fuente: fuenteValida(d.fuente),
     ocultas: Array.isArray(d.ocultas) ? d.ocultas.join(' ') : '',
     orden: Array.isArray(d.orden) ? d.orden.join(' ') : '',
+    musica: d.musica && d.musica !== 'propia' ? d.musica : '',
     foto: (Array.isArray(d.fotos) ? d.fotos : [d.foto]).filter(Boolean).join(' '),
     regalos: { texto: r.texto || '', banco: r.banco || '', titular: r.titular || '', cuenta: r.cuenta || '' }
   };
@@ -275,7 +277,7 @@ function aDatos(){
   function s(x, n){ return String(x == null ? '' : x).trim().slice(0, n); }
   function ev(e){ return { hora: s(e.hora, 5), lugar: s(e.lugar, 120), direccion: s(e.direccion, 200), mapa: /^https?:\/\//i.test(e.mapa || '') ? s(e.mapa, 500) : '' }; }
   return {
-    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '', orden: D.orden ? D.orden.split(' ') : null, ocultas: (D.ocultas || '').split(' ').filter(Boolean), fotos: D.foto.split(' ').filter(Boolean),
+    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, musica: s(D.musica, 500), foto: '', orden: D.orden ? D.orden.split(' ') : null, ocultas: (D.ocultas || '').split(' ').filter(Boolean), fotos: D.foto.split(' ').filter(Boolean),
     ceremonia: ev(D.ceremonia), recepcion: ev(D.recepcion),
     itinerario: itin.slice(0, 30).map(function(i){ return { hora: i.hora, evento: s(i.evento, 120) }; }),
     padres: s(D.padres, 120), padrinos: s(pdTexto(), 500), vestimenta: s(D.vestimenta, 60), notaVestimenta: s(D.notaVestimenta, 200),
@@ -728,5 +730,6 @@ cargar();
   pintar();
 })();
 </script>
+<script src="musica.js?v=2"></script>
 </body>
 </html>

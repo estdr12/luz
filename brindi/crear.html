@@ -192,7 +192,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
-  nombre: '', fecha: '', orden: '', ocultas: '', fotos: '',
+  nombre: '', fecha: '', orden: '', ocultas: '', fotos: '', musica: '',
   mensaje: 'Hay momentos que se quedan para siempre en el corazón. Quiero compartir contigo el inicio de mi nueva etapa.',
   ceremonia: { hora: '', lugar: '', direccion: '', mapa: '' },
   recepcion: { hora: '', lugar: '', direccion: '', mapa: '' },
@@ -208,6 +208,7 @@ var STEPS = [
     { k: 'nombre', l: 'Nombre de la quinceañera', ph: 'Valentina' },
     { k: 'fecha', l: '¿Qué día es?', t: 'date' },
     { k: 'fotos', l: 'Tus fotos (máximo 4, opcional)', t: 'hidden' },
+    { k: 'musica', l: 'Música (opcional)', t: 'hidden' },
     { k: 'mensaje', l: 'Mensaje para tus invitados', t: 'area', rows: 4 } ] },
   { t: 'El evento', h: '¿Dónde y a qué hora?', p: 'Llena la ceremonia, la recepción o ambas. Si solo hay una, deja la otra vacía.', f: [
     { g: 'Ceremonia' },
@@ -308,7 +309,7 @@ function validar(i){
 }
 function crear(){
   var itin = itLimpio().slice(0, 30);
-  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, foto: '', orden: D.orden ? D.orden.split(' ') : null, ocultas: (D.ocultas || '').split(' ').filter(Boolean), pendientes: (window.FOTOS || []).length, ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
+  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, musica: D.musica, foto: '', orden: D.orden ? D.orden.split(' ') : null, ocultas: (D.ocultas || '').split(' ').filter(Boolean), pendientes: (window.FOTOS || []).length, ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
     padres: D.padres.trim(), padrinos: pdTexto(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color, portada: portadaValida(D.portada), marco: marcoValido(D.marco), fuente: fuenteValida(D.fuente) };
   /* El panel lee este borrador, lo guarda en la base de datos y arma los links.
      Si no hay sesión, el panel manda a crear cuenta y vuelve a guardarlo. */
@@ -767,5 +768,6 @@ function cajaFotos(valor){
   pintar();
 })();
 </script>
+<script src="musica.js?v=2"></script>
 </body>
 </html>
