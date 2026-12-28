@@ -52,7 +52,9 @@ async function subirMusica(inv){
     '.mu-caja{margin-top:4px}' +
     '.mu-sel{display:flex;align-items:center;gap:12px;width:100%;padding:14px 18px;border:1px solid var(--line,#e2d9d0);border-radius:18px;background:#fff;color:var(--ink,#2a2125);font:600 16px var(--sans);text-align:left;cursor:pointer}' +
     '.mu-sel span{flex:1}.mu-sel i{font-style:normal;color:var(--acc);transition:transform .2s}.mu-sel[aria-expanded="true"] i{transform:rotate(180deg)}' +
-    '.mu-lista{margin-top:8px;padding:6px;border:1px solid var(--line,#e2d9d0);border-radius:22px;background:#fff;box-shadow:0 10px 30px rgba(60,40,30,.08)}' +
+    '.mu-lista{max-height:0;overflow:hidden;visibility:hidden;opacity:0;transform:translateY(-8px) scale(.98);margin:0;padding:0 6px;border:1px solid transparent;border-radius:22px;background:#fff;transition:max-height .35s ease,opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1),margin .35s,padding .35s,visibility 0s .35s}' +
+    '.mu-lista.abierta{max-height:420px;visibility:visible;opacity:1;transform:none;margin-top:8px;padding:6px;border-color:var(--line,#e2d9d0);box-shadow:0 10px 30px rgba(60,40,30,.08);transition-delay:0s}' +
+    '@media(prefers-reduced-motion:reduce){.mu-lista,.mu-lista.abierta{transition:none}}' +
     '.mu-fila{display:flex;align-items:center;gap:8px;padding:4px;border-radius:16px}.mu-fila.on{background:var(--rose,#f1d6dc)}' +
     '.mu-op{flex:1;padding:12px;border:0;background:transparent;color:var(--ink,#2a2125);font:500 16px var(--sans);text-align:left;cursor:pointer}' +
     '.mu-fila.on .mu-op{font-weight:600}.mu-fila.on .mu-op::after{content:" ✓";color:var(--acc)}' +
@@ -71,7 +73,7 @@ async function subirMusica(inv){
     }
     caja.className = 'mu-caja';
     caja.innerHTML = '<button type="button" class="mu-sel" aria-expanded="false">♪ <span></span><i>▾</i></button>' +
-      '<div class="mu-lista" hidden>' + opcion('', 'Sin música') +
+      '<div class="mu-lista">' + opcion('', 'Sin música') +
         CANCIONES.map(function(c){ return opcion(c.archivo, c.nombre); }).join('') + '</div>' +
       '<div class="mia" hidden style="margin-top:10px"><audio controls preload="none" style="width:100%"></audio></div>' +
       '<button type="button" class="abrir" style="' + BOTON + ';margin-top:12px">¿Tienes tu canción? Subir archivo</button>' +
@@ -98,8 +100,8 @@ async function subirMusica(inv){
       else if(v === 'propia') cajaMusica().then(function(a){ if(a) audioMio.src = URL.createObjectURL(a); }).catch(function(){});
     }
     function poner(v){ campo.value = v; campo.dispatchEvent(new Event('input', { bubbles: true })); pintar(); }
-    function abrirLista(si){ lista.hidden = !si; sel.setAttribute('aria-expanded', si); if(!si) parar(); }
-    sel.addEventListener('click', function(){ abrirLista(lista.hidden); });
+    function abrirLista(si){ lista.classList.toggle('abierta', si); sel.setAttribute('aria-expanded', si); if(!si) parar(); }
+    sel.addEventListener('click', function(){ abrirLista(!lista.classList.contains('abierta')); });
     caja.addEventListener('click', function(ev){
       var b = ev.target.closest('.mu-op'); if(!b) return;
       audioMio.pause(); msg.textContent = ''; poner(b.dataset.valor); abrirLista(false);
