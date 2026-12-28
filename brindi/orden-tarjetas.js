@@ -27,31 +27,53 @@
     cont.dispatchEvent(new Event('input', { bubbles: true }));   // actualiza el borrador
     if(typeof vista === 'function') vista();
   }
+  var quieto = matchMedia('(prefers-reduced-motion: reduce)');
+  /* La tarjeta se desliza desde donde estaba hasta su lugar nuevo */
+  function animar(el, dy){
+    if(!dy || quieto.matches || !el.animate) return;
+    el.animate([{ transform: 'translateY(' + dy + 'px)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  }
   function mover(fila, paso){
     var lista = fila.parentNode, f = filas(lista), i = f.indexOf(fila), j = i + paso;
     if(j < 0 || j >= f.length) return;
-    var cont = lista.parentNode;
+    var cont = lista.parentNode, mia = fila.getBoundingClientRect().top, otra = f[j].getBoundingClientRect().top;
     lista.insertBefore(fila, paso < 0 ? f[j] : f[j].nextSibling);
-    guardar(lista);
-    var b = cont.querySelectorAll('.it-lista > *')[j].querySelector('[data-mv="' + paso + '"]');
-    if(b && !b.disabled) b.focus();
+    guardar(lista);                                        // vuelve a dibujar las tarjetas
+    var nuevas = cont.querySelectorAll('.it-lista > *');
+    animar(nuevas[j], mia - nuevas[j].getBoundingClientRect().top);
+    animar(nuevas[i], otra - nuevas[i].getBoundingClientRect().top);
+    var b = nuevas[j].querySelector('[data-mv="' + paso + '"]');
+    if(b && !b.disabled) b.focus({ preventScroll: true });
   }
   function arrastrar(ev, fila){
     if(ev.button) return;
     ev.preventDefault();
-    var lista = fila.parentNode; fila.classList.add('ot-mueve');
+    var lista = fila.parentNode, inicio = ev.clientY, base = fila.offsetTop, dy = 0;
+    fila.classList.add('ot-mueve'); fila.style.position = 'relative'; fila.style.zIndex = 3;
+    function colocar(y){ dy = y - inicio - (fila.offsetTop - base); fila.style.transform = 'translateY(' + dy + 'px) scale(1.02)'; }
+    function cambiar(vecina, antesDe){
+      var antes = vecina.offsetTop;
+      lista.insertBefore(vecina, antesDe);
+      animar(vecina, antes - vecina.offsetTop);
+    }
     function seguir(e){
-      var antes = fila.previousElementSibling, despues = fila.nextElementSibling, r;
-      if(antes){ r = antes.getBoundingClientRect(); if(e.clientY < r.top + r.height / 2){ lista.insertBefore(antes, fila.nextSibling); return; } }
-      if(despues){ r = despues.getBoundingClientRect(); if(e.clientY > r.top + r.height / 2) lista.insertBefore(despues, fila); }
+      var v = fila.previousElementSibling, r;
+      if(v){ r = v.getBoundingClientRect(); if(e.clientY < r.top + r.height / 2) cambiar(v, fila.nextSibling); }
+      v = fila.nextElementSibling;
+      if(v){ r = v.getBoundingClientRect(); if(e.clientY > r.top + r.height / 2) cambiar(v, fila); }
+      colocar(e.clientY);
     }
     function soltar(){
       document.removeEventListener('pointermove', seguir);
       document.removeEventListener('pointerup', soltar);
       document.removeEventListener('pointercancel', soltar);
-      fila.classList.remove('ot-mueve');
-      guardar(lista);
+      fila.style.transform = ''; animar(fila, dy);
+      setTimeout(function(){
+        fila.classList.remove('ot-mueve'); fila.style.position = fila.style.zIndex = '';
+        if(lista.isConnected) guardar(lista);
+      }, quieto.matches ? 0 : 290);
     }
+    colocar(ev.clientY);
     document.addEventListener('pointermove', seguir);
     document.addEventListener('pointerup', soltar);
     document.addEventListener('pointercancel', soltar);
