@@ -88,6 +88,10 @@ padding:28px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:sube .3
 button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulation}
 button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* El botón de regreso (y «Agregar») se quedan siempre a la vista, en forma de cápsula */
+.top{position:sticky;top:0;z-index:6;margin:0 -16px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px;background:linear-gradient(var(--bg,#f8f4ef) 65%,transparent)}
+.top .atras{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:#fff;border:1px solid var(--line,#e2d9d0);border-radius:99px;box-shadow:0 6px 18px rgba(60,40,30,.08);color:var(--ink,#2a2125);text-decoration:none;font:500 16px var(--sans)}
+.top .agregar{box-shadow:0 6px 18px rgba(60,40,30,.08)}
 </style>
 </head>
 <body>

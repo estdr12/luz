@@ -132,6 +132,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .fbtn input{position:absolute;opacity:0;width:1px;height:1px}
 .fbtn:focus-within{outline:2px solid var(--acc);outline-offset:3px}
 .fmsg{margin:8px 0 0;font-size:14px;color:var(--mut)}
+/* El botón de regreso (y «Agregar») se quedan siempre a la vista, en forma de cápsula */
+.top{position:sticky;top:0;z-index:6;margin:0 -16px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px;background:linear-gradient(var(--bg,#f8f4ef) 65%,transparent)}
+.top .atras{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:#fff;border:1px solid var(--line,#e2d9d0);border-radius:99px;box-shadow:0 6px 18px rgba(60,40,30,.08);color:var(--ink,#2a2125);text-decoration:none;font:500 16px var(--sans)}
 </style>
 </head>
 <body>
@@ -732,5 +735,6 @@ cargar();
 })();
 </script>
 <script src="musica.js?v=4"></script>
+<script src="orden-tarjetas.js?v=1"></script>
 </body>
 </html>
