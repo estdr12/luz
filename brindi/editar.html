@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Editar invitación · Brindi</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Great+Vibes&family=Cinzel:wght@400&display=swap">
 <style>
@@ -120,6 +124,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 @keyframes pdOut{from{opacity:1;max-height:180px}to{opacity:0;transform:translateX(24px);max-height:0;margin-bottom:-10px;padding-top:0;padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){.pd-nueva,.pd-sale{animation:none}}
 @media(max-width:380px){.it-fila{grid-template-columns:112px minmax(0,1fr) 40px;gap:6px}.it-x{width:40px;height:40px}}
+.fg{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.fg div{position:relative}
+.fg img{width:96px;height:96px;object-fit:contain;background:var(--bg);border-radius:14px;display:block}
+.fg button{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border:0;border-radius:50%;background:var(--acc);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.fbtn{display:block;text-align:center;border:2px dashed var(--acc);border-radius:18px;padding:16px;color:var(--acc);font-weight:600;cursor:pointer}
+.fbtn input{position:absolute;opacity:0;width:1px;height:1px}
+.fbtn:focus-within{outline:2px solid var(--acc);outline-offset:3px}
+.fmsg{margin:8px 0 0;font-size:14px;color:var(--mut)}
 </style>
 </head>
 <body>
@@ -147,38 +159,50 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 <script src="supabase-config.js?v=2"></script>
 <script src="guardia.js?v=2"></script>
 <script>
-/* Subir la foto de la quinceañera a Supabase Storage (bucket «fotos»). */
+/* Hasta 4 fotos. Se guardan en D.foto como enlaces separados por espacio. */
 (function(){
-  async function reducir(archivo){
-    var img = await createImageBitmap(archivo);
-    var f = Math.min(1, 1200 / Math.max(img.width, img.height));
-    var c = document.createElement('canvas');
-    c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
+  var MAX = 4;
+  async function reducir(a){
+    var img = await createImageBitmap(a), f = Math.min(1, 1600 / Math.max(img.width, img.height));
+    var c = document.createElement('canvas'); c.width = Math.round(img.width * f); c.height = Math.round(img.height * f);
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
     return new Promise(function(ok, mal){ c.toBlob(function(b){ b ? ok(b) : mal(); }, 'image/jpeg', .82); });
   }
   function montar(campo){
     if(campo.dataset.listo) return; campo.dataset.listo = 1;
     var caja = document.createElement('div');
-    caja.innerHTML = '<img alt="Vista previa" style="max-width:160px;border-radius:18px;display:block;margin-bottom:10px">' +
-      '<input type="file" accept="image/*" aria-label="Elegir foto"><button type="button" style="margin-top:8px">Quitar foto</button><p role="status"></p>';
+    caja.innerHTML = '<div class="fg"></div><label class="fbtn">Agregar fotos<input type="file" accept="image/*" multiple></label><p class="fmsg" role="status"></p>';
     campo.after(caja);
-    var img = caja.querySelector('img'), file = caja.querySelector('input'), quitar = caja.querySelector('button'), msg = caja.querySelector('p');
-    function pintar(){ img.hidden = quitar.hidden = !campo.value; img.style.display = campo.value ? 'block' : 'none'; if(campo.value) img.src = campo.value; }
-    function poner(url){ campo.value = url; campo.dispatchEvent(new Event('input', { bubbles: true })); pintar(); }
-    quitar.addEventListener('click', function(){ file.value = ''; poner(''); msg.textContent = 'Guarda los cambios para quitarla.'; });
-    file.addEventListener('change', async function(ev){
-      ev.stopPropagation();
-      var a = file.files[0]; if(!a) return;
-      msg.textContent = 'Subiendo…';
+    var g = caja.querySelector('.fg'), file = caja.querySelector('input'), btn = caja.querySelector('.fbtn'), msg = caja.querySelector('p');
+    function lista(){ return campo.value.split(' ').filter(Boolean); }
+    function poner(l){ campo.value = l.join(' '); campo.dispatchEvent(new Event('input', { bubbles: true })); pintar(); }
+    function pintar(){
+      g.innerHTML = '';
+      lista().forEach(function(u, i){
+        var d = document.createElement('div'), img = document.createElement('img'), x = document.createElement('button');
+        img.src = u; img.alt = 'Foto ' + (i + 1);
+        x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', 'Quitar foto ' + (i + 1));
+        x.addEventListener('click', function(){ var l = lista(); l.splice(i, 1); poner(l); msg.textContent = 'Guarda los cambios.'; });
+        d.append(img, x); g.appendChild(d);
+      });
+      btn.hidden = lista().length >= MAX;
+      msg.textContent = lista().length + ' de ' + MAX + ' fotos';
+    }
+    file.addEventListener('change', async function(){
+      var nuevas = [].slice.call(file.files, 0, MAX - lista().length); if(!nuevas.length) return;
+      file.disabled = true;
       try {
-        var u = (await sb.auth.getSession()).data.session.user.id;
-        var ruta = u + '/' + Date.now() + '.jpg';
-        var r = await sb.storage.from('fotos').upload(ruta, await reducir(a), { contentType: 'image/jpeg' });
-        if(r.error) throw r.error;
-        poner(sb.storage.from('fotos').getPublicUrl(ruta).data.publicUrl);
-        msg.textContent = 'Foto lista. Guarda los cambios.';
-      } catch(e){ msg.textContent = 'No se pudo subir la foto. Intenta con otra.'; }
+        var id = (await sb.auth.getSession()).data.session.user.id;
+        for(var n = 0; n < nuevas.length; n++){
+          msg.textContent = 'Subiendo ' + (n + 1) + ' de ' + nuevas.length + '…';
+          var ruta = id + '/' + Date.now() + '.jpg';
+          var r = await sb.storage.from('fotos').upload(ruta, await reducir(nuevas[n]), { contentType: 'image/jpeg' });
+          if(r.error) throw r.error;
+          poner(lista().concat(sb.storage.from('fotos').getPublicUrl(ruta).data.publicUrl));
+        }
+        msg.textContent = 'Listo. Guarda los cambios.';
+      } catch(e){ msg.textContent = 'No se pudo subir. Intenta con otra foto.'; }
+      file.disabled = false; file.value = '';
     });
     pintar();
   }
@@ -195,7 +219,7 @@ var SECCIONES = [
   { t: 'Tu fiesta', f: [
     { k: 'nombre', l: 'Nombre de la quinceañera', ph: 'Valentina' },
     { k: 'fecha', l: '¿Qué día es?', t: 'date' },
-    { k: 'foto', l: 'Foto de la quinceañera', t: 'hidden' },
+    { k: 'foto', l: 'Tus fotos (máximo 4)', t: 'hidden' },
     { k: 'mensaje', l: 'Mensaje para tus invitados', t: 'area', rows: 4 } ] },
   { t: 'El evento', f: [
     { g: 'Ceremonia' },
@@ -236,7 +260,7 @@ function aFormulario(d){
     itin: (d.itinerario || []).map(function(i){ return { hora: String(i.hora || ''), evento: String(i.evento || '') }; }),
     padres: d.padres || '', padrinos: pdDesde(d.padrinos), vestimenta: d.vestimenta || '', notaVestimenta: d.notaVestimenta || '',
     color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0], portada: portadaValida(d.portada), marco: d.marco ? marcoValido(d.marco) : (d.portada === 'minimal' ? 'lineas' : 'arco'), fuente: fuenteValida(d.fuente),
-    foto: d.foto || '',
+    foto: (Array.isArray(d.fotos) ? d.fotos : [d.foto]).filter(Boolean).join(' '),
     regalos: { texto: r.texto || '', banco: r.banco || '', titular: r.titular || '', cuenta: r.cuenta || '' }
   };
 }
@@ -246,7 +270,7 @@ function aDatos(){
   function s(x, n){ return String(x == null ? '' : x).trim().slice(0, n); }
   function ev(e){ return { hora: s(e.hora, 5), lugar: s(e.lugar, 120), direccion: s(e.direccion, 200), mapa: /^https?:\/\//i.test(e.mapa || '') ? s(e.mapa, 500) : '' }; }
   return {
-    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: D.foto,
+    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '', fotos: D.foto.split(' ').filter(Boolean),
     ceremonia: ev(D.ceremonia), recepcion: ev(D.recepcion),
     itinerario: itin.slice(0, 30).map(function(i){ return { hora: i.hora, evento: s(i.evento, 120) }; }),
     padres: s(D.padres, 120), padrinos: s(pdTexto(), 500), vestimenta: s(D.vestimenta, 60), notaVestimenta: s(D.notaVestimenta, 200),
