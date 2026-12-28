@@ -860,6 +860,51 @@ html, body {
   background-color: transparent;
   color: #c4a03e;
 }
+
+/* ======================= */
+/* BOTÓN FLOTANTE AUTO-SCROLL */
+/* ======================= */
+#btn-autoscroll {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #c4a03e; /* Dorado a juego con tu barra de música */
+  color: #ffffff;
+  border: none;
+
+  cursor: pointer;
+  z-index: 9000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#btn-autoscroll.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+#btn-autoscroll:active {
+  transform: scale(0.92);
+}
+
+#btn-autoscroll svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 </style>
 </head>
 
@@ -884,11 +929,18 @@ html, body {
 <!-- HERO -->
 <!-- ======================= -->
 <div class="hero">
-  <img style="width: 100%; height: auto; display: block;" src="../img/pp.webp" alt="Fondo">
+  
+  <img style="width: 100%; height: auto; display: block;" src="../img/pbien.webp" alt="Fondo">
 
 <video style="width: 100%; height: auto; display: block;" autoplay muted loop playsinline>
-  <source src="../img/p2.mp4" type="video/mp4">
+  <source src="../img/p2bien.mp4" type="video/mp4">
 </video>
+
+<button id="btn-autoscroll" onclick="reanudarAutoScroll()" aria-label="Continuar desplazamiento">
+  <svg viewBox="0 0 24 24">
+    <polyline points="6 9 12 15 18 9"></polyline>
+  </svg>
+</button>
 
 </div>
 
@@ -928,7 +980,7 @@ html, body {
 </div>
 
 <div class="imagen-abajo">
-  <img src="../img/fechabienbien.webp" alt="Imagen inferior">
+  <img src="../img/fecha.webp" alt="Imagen inferior">
 </div>
 
 <!--
@@ -1298,9 +1350,76 @@ document.querySelectorAll(".seccion").forEach(el => observer.observe(el));
 <script>
 document.body.style.overflow = "hidden";
 
+let autoScrollActivo = false;
+let animacionScroll;
+
+function iniciarAutoScroll() {
+  const btnScroll = document.getElementById("btn-autoscroll");
+  if (btnScroll) btnScroll.classList.remove("visible"); // Oculta el botón mientras baja
+
+  autoScrollActivo = true;
+  const velocidad = 0.7;
+
+  function pasoScroll() {
+    if (!autoScrollActivo) return;
+
+    window.scrollBy(0, velocidad);
+
+    // Si llega al final de la invitación, se detiene y no muestra el botón
+    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 2) {
+      autoScrollActivo = false;
+      return;
+    }
+
+    animacionScroll = requestAnimationFrame(pasoScroll);
+  }
+
+  animacionScroll = requestAnimationFrame(pasoScroll);
+}
+
+function detenerAutoScroll(e) {
+  // Ignorar si el toque fue directamente en el botón de reanudar
+  if (e && e.target && e.target.closest("#btn-autoscroll")) return;
+
+  if (autoScrollActivo) {
+    autoScrollActivo = false;
+    cancelAnimationFrame(animacionScroll);
+
+    // Mostrar el botón circular solo si aún no llegan al final de la página
+    const btnScroll = document.getElementById("btn-autoscroll");
+    const llegoAlFinal = (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10;
+    if (btnScroll && !llegoAlFinal) {
+      btnScroll.classList.add("visible");
+    }
+  }
+}
+
+function reanudarAutoScroll() {
+  iniciarAutoScroll();
+}
+
+window.addEventListener("touchstart", detenerAutoScroll, { passive: true });
+window.addEventListener("wheel", detenerAutoScroll, { passive: true });
+
+// Ocultar el botón si el usuario baja manualmente hasta el fondo
+window.addEventListener("scroll", () => {
+  const btnScroll = document.getElementById("btn-autoscroll");
+  if (!btnScroll) return;
+  if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10) {
+    btnScroll.classList.remove("visible");
+  }
+}, { passive: true });
+
 function abrirInvitacion() {
   const portada = document.getElementById("portada-sobre");
   const contenido = document.getElementById("contenido-invitacion");
+  const audio = document.getElementById("audio");
+
+  if (audio) {
+    audio.play().catch(error => {
+      console.log("El navegador bloqueó la reproducción automática:", error);
+    });
+  }
 
   portada.classList.add("abierto");
 
@@ -1308,6 +1427,10 @@ function abrirInvitacion() {
     portada.classList.add("oculto");
     contenido.style.display = "block";
     document.body.style.overflow = "auto";
+
+    setTimeout(() => {
+      iniciarAutoScroll();
+    }, 1500);
   }, 1000);
 }
 </script>
