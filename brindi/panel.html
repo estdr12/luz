@@ -242,6 +242,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
+<script src="fotos.js?v=1"></script>
 <script>
 var KEY = 'brindi_borrador';
 /* Cierra la sesión de este navegador. Es local a propósito: no depende de que el servidor responda,
@@ -450,13 +451,15 @@ async function iniciar(){
           if(bg.error) throw bg.error;
           var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
           if(u.error) throw u.error;
+          await limpiarFotos(fotosDe(inv.datos));
           inv = u.data; nuevo = true;
         }
       }
       borrarBorrador(user);
     }
-    if(!inv){ location.replace('crear.html'); return; }
+    if(!inv){ await limpiarFotos(); location.replace('crear.html'); return; }
     inv = await subirFotos(inv);
+    limpiarFotos();
 
     var resumen = { invitados: 0, confirmados: 0, pases: 0 };
     var g = await sb.from('invitados').select('estado,pases_confirmados').eq('invitacion_id', inv.id);
@@ -587,6 +590,7 @@ q('dSi').addEventListener('click', async function(){
     if(r.error) throw r.error;
     if(!r.data || !r.data.length) throw new Error('No se borró ninguna fila (revisa la política de borrado en Supabase)');
     try { localStorage.removeItem(KEY); } catch(e){}
+    await limpiarFotos(fotosDe(ACTUAL.datos));
     avisoQuitar(function(){ location.replace('crear.html'); });
   } catch(e){
     console.error(e);
