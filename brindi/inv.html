@@ -283,6 +283,7 @@ function ponerFotos(){
   var app = document.getElementById('app'), pie = app.querySelector(':scope > footer'), todo = {};
   app.querySelectorAll(':scope > [data-s]').forEach(function(e){ todo[e.dataset.s] = e; });
   var o = c.orden.filter(function(k){ return todo[k]; });
+  if(todo.musica && o.indexOf('musica') < 0) o.unshift('musica');
   Object.keys(todo).forEach(function(k){ if(o.indexOf(k) < 0) o.splice(o.indexOf('confirmar') < 0 ? o.length : o.indexOf('confirmar'), 0, k); });
   o.forEach(function(k){ app.insertBefore(todo[k], pie); });
 }
@@ -360,7 +361,7 @@ function musicaValida(u){
 }
 function musicaSec(c){
   if(!musicaValida(c.musica)) return '';
-  return '<section class="rv"><h2>Nuestra canción</h2><div class="player" id="player">' +
+  return '<section data-s="musica" class="rv"><h2>Nuestra canción</h2><div class="player" id="player">' +
     '<button type="button" id="pl" aria-label="Reproducir canción">▶</button>' +
     '<div class="pm"><div class="eq" aria-hidden="true">' + new Array(17).join('<i></i>') + '</div>' +
     '<input type="range" id="pr" min="0" max="1000" value="0" aria-label="Avance de la canción">' +

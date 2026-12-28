@@ -582,12 +582,13 @@ cargar();
 </script>
 <script>
 (function(){
-  var N = { mensaje:'Mensaje para tus invitados', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Código de vestimenta', regalo:'Sugerencia de regalo', confirmar:'Confirmación de asistencia' };
+  var N = { musica:'Nuestra canción', mensaje:'Mensaje para tus invitados', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Código de vestimenta', regalo:'Sugerencia de regalo', confirmar:'Confirmación de asistencia' };
   function orden(campo){
     var f = document.querySelector('[data-k="foto"]'), n = f ? f.value.split(' ').filter(Boolean).length : 0;
     var base = Object.keys(N), l = campo.value.split(' ').filter(Boolean);
     if(!l.length){ l = base.slice(); for(var i = n - 1; i >= 0; i--) l.splice(Math.floor(i * base.length / n), 0, 'foto' + (i + 1)); }
     l = l.filter(function(k){ return N[k] || +k.slice(4) <= n; });
+    if(l.indexOf('musica') < 0) l.unshift('musica');     // invitaciones anteriores: va después de la portada
     base.concat([1,2,3,4].slice(0, n).map(function(i){ return 'foto' + i; })).forEach(function(k){ if(l.indexOf(k) < 0) l.splice(l.indexOf('confirmar'), 0, k); });
     return l;
   }
