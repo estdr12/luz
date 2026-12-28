@@ -109,15 +109,15 @@ h3{font-size:21px;font-weight:600;margin:0 0 4px;line-height:1.25}
 .ej[hidden]{display:none}
 .faq{max-width:760px}
 .faq h2{margin-bottom:24px}
-.faq details{background:#fff;border-radius:22px;padding:0 24px;margin-bottom:12px}
-.faq summary{cursor:pointer;font-weight:600;padding:18px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
-.faq summary::-webkit-details-marker{display:none}
-.faq summary::after{content:"+";color:var(--acc);font-size:24px;line-height:1;transition:transform .3s}
-.faq details[open] summary::after{transform:rotate(45deg)}
-.faq details p{margin:0;padding-bottom:20px;color:var(--mut)}
-.faq details[open] p{animation:abre .35s ease-out}
+.faq .q{margin-bottom:12px}
+.faq .q button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:18px 24px;border:1px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);font:600 17px var(--sans);text-align:left;cursor:pointer}
+.faq .q i{font-style:normal;color:var(--acc);transition:transform .2s}
+.faq .q button[aria-expanded="true"] i{transform:rotate(180deg)}
+.faq .a{max-height:0;overflow:hidden;visibility:hidden;opacity:0;transform:translateY(-8px) scale(.98);margin:0;padding:0 24px;border:1px solid transparent;border-radius:22px;background:#fff;transition:max-height .35s ease,opacity .25s,transform .35s cubic-bezier(.2,.8,.2,1),margin .35s,padding .35s,visibility 0s .35s}
+.faq .a.abierta{max-height:420px;visibility:visible;opacity:1;transform:none;margin-top:8px;padding:16px 24px;border-color:var(--line);box-shadow:0 10px 30px rgba(60,40,30,.08);transition-delay:0s}
+.faq .a p{margin:0;color:var(--mut)}
 @keyframes abre{from{opacity:0;transform:translateY(-8px)}}
-@media(prefers-reduced-motion:reduce){.faq details p{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.faq .a,.faq .a.abierta,.faq .q i{transition:none}}
 .deseo{margin:10px 0 0;background:var(--sand);border-radius:14px;padding:10px 14px;font-size:14px;font-style:italic}
 
 /* cierre */
@@ -214,6 +214,18 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
         <div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M12 8C9.5 8 8 7 8 5.5S10 3 12 8zm0 0c2.5 0 4-1 4-2.5S14 3 12 8z"/></svg></div>
         <h3>Cuenta regresiva y regalo</h3><p>Un contador para el gran día, tu código de vestimenta y un espacio para tu sugerencia de regalo.</p>
       </article>
+      <article class="c m tint">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg></div>
+        <h3>Tu canción</h3><p>Elige una canción incluida o sube tu propio MP3 para acompañar tu invitación.</p>
+      </article>
+      <article class="c m">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></div>
+        <h3>A tu manera</h3><p>Cambia el orden de las secciones, oculta las que no uses y acomoda tu itinerario y padrinos.</p>
+      </article>
+      <article class="c m sage">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg></div>
+        <h3>Tu lista, bajo control</h3><p>Busca y filtra a tus invitados, lee sus mensajes y descarga la lista en Excel.</p>
+      </article>
     </div>
   </div>
 </section>
@@ -232,13 +244,15 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <section class="sec" style="padding-top:0">
   <div class="wrap faq">
     <h2>Preguntas frecuentes</h2>
-    <details name="faq"><summary>¿Cuánto cuesta?</summary><p>Hoy puedes crear tu invitación, compartirla y recibir confirmaciones gratis, sin pagar nada y sin poner tarjeta.</p></details>
-    <details name="faq"><summary>¿Puedo subir fotos y personalizar el diseño?</summary><p>Sí. Puedes agregar hasta 4 fotos, elegir color, portada, marco y tipo de letra, y ocultar o cambiar el orden de las secciones cuando quieras.</p></details>
-    <details name="faq"><summary>¿Cómo la comparto con mis invitados?</summary><p>Desde tu panel puedes enviarla directo por WhatsApp o copiar el enlace, tanto uno general como uno personalizado para cada familia con sus pases.</p></details>
-    <details name="faq"><summary>¿Cuánto tiempo estará activo mi enlace?</summary><p>Guardamos tu invitación mientras conserves tu cuenta. Si quieres que la borremos, solo escríbenos.</p></details>
-    <details name="faq"><summary>¿Puedo cambiar los datos después?</summary><p>Sí. Entra a tu cuenta, edita lo que necesites y guarda. Es útil si cambia la hora, el salón o algún nombre.</p></details>
-    <details name="faq"><summary>¿Mis invitados necesitan una cuenta?</summary><p>No. Solo abren el enlace que les mandes, ven tu invitación y confirman ahí mismo, con un mensaje de buenos deseos si quieren.</p></details>
-    <details name="faq"><summary>¿Quién ve las confirmaciones?</summary><p>Solo tú, desde tu panel. La invitación en sí la puede ver cualquier persona que tenga el enlace, así que compártelo solo con tus invitados.</p></details>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r1">¿Cuánto cuesta?<i aria-hidden="true">▾</i></button><div class="a" id="r1"><p>Hoy puedes crear tu invitación, compartirla y recibir confirmaciones gratis, sin pagar nada y sin poner tarjeta.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r2">¿Puedo subir fotos y personalizar el diseño?<i aria-hidden="true">▾</i></button><div class="a" id="r2"><p>Sí. Puedes agregar hasta 4 fotos, elegir color, portada, marco y tipo de letra, y ocultar o cambiar el orden de las secciones cuando quieras.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r3">¿Cómo la comparto con mis invitados?<i aria-hidden="true">▾</i></button><div class="a" id="r3"><p>Desde tu panel puedes enviarla directo por WhatsApp o copiar el enlace, tanto uno general como uno personalizado para cada familia con sus pases.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r4">¿Puedo ponerle música?<i aria-hidden="true">▾</i></button><div class="a" id="r4"><p>Sí. Elige una de las canciones incluidas o sube tu propio MP3 (máximo 4 MB) si tienes permiso para usarlo. Tus invitados la reproducen cuando quieran.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r5">¿Puedo cambiar el orden de las secciones?<i aria-hidden="true">▾</i></button><div class="a" id="r5"><p>Sí. Al crear o editar puedes acomodarlas arrastrando o con las flechas, y ocultar las que no quieras. La portada y el cierre se quedan en su lugar.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r6">¿Cuánto tiempo estará activo mi enlace?<i aria-hidden="true">▾</i></button><div class="a" id="r6"><p>Guardamos tu invitación mientras conserves tu cuenta. Si quieres que la borremos, solo escríbenos.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r7">¿Puedo cambiar los datos después?<i aria-hidden="true">▾</i></button><div class="a" id="r7"><p>Sí. Entra a tu cuenta, edita lo que necesites y guarda. Es útil si cambia la hora, el salón o algún nombre.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r8">¿Mis invitados necesitan una cuenta?<i aria-hidden="true">▾</i></button><div class="a" id="r8"><p>No. Solo abren el enlace que les mandes, ven tu invitación y confirman ahí mismo, con un mensaje de buenos deseos si quieren.</p></div></div>
+    <div class="q"><button type="button" aria-expanded="false" aria-controls="r9">¿Quién ve las confirmaciones?<i aria-hidden="true">▾</i></button><div class="a" id="r9"><p>Solo tú, desde tu panel. La invitación en sí la puede ver cualquier persona que tenga el enlace, así que compártelo solo con tus invitados.</p></div></div>
     <p>¿Otra duda? Escríbenos por <a href="https://wa.me/526621144950?text=Hola%2C%20tengo%20una%20duda%20sobre%20Brindi" target="_blank" rel="noopener">WhatsApp</a> o a <a href="mailto:hola@luzinvitaciones.com">hola@luzinvitaciones.com</a></p>
   </div>
 </section>
@@ -351,6 +365,17 @@ var correo = '', yaTiene = false, nombreGuardado = '';
   document.getElementById('hh').textContent = ('0' + Math.floor(t / 60) % 24).slice(-2);
   document.getElementById('mm').textContent = ('0' + t % 60).slice(-2);
 })();
+</script>
+<script>
+/* Preguntas frecuentes: se abre una a la vez */
+document.querySelector('.faq').addEventListener('click', function(ev){
+  var b = ev.target.closest('.q button'); if(!b) return;
+  var abrir = b.getAttribute('aria-expanded') !== 'true';
+  this.querySelectorAll('.q button').forEach(function(x){
+    var on = x === b && abrir;
+    x.setAttribute('aria-expanded', on); x.nextElementSibling.classList.toggle('abierta', on);
+  });
+});
 </script>
 </body>
 </html>
