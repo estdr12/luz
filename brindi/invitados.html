@@ -92,6 +92,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 .top{position:sticky;top:0;z-index:6;margin:0 -16px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 14px;background:linear-gradient(var(--bg,#f8f4ef) 65%,transparent)}
 .top .atras{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:#fff;border:1px solid var(--line,#e2d9d0);border-radius:99px;box-shadow:0 6px 18px rgba(60,40,30,.08);color:var(--ink,#2a2125);text-decoration:none;font:500 16px var(--sans)}
 .top .agregar{box-shadow:0 6px 18px rgba(60,40,30,.08)}
+.chips{--izq:0px;--der:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--izq),#000 calc(100% - var(--der)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--izq),#000 calc(100% - var(--der)),transparent)}
 </style>
 </head>
 <body>
@@ -399,6 +400,19 @@ q('chipsOrigen').addEventListener('click', function(ev){
 q('buscar').addEventListener('input', function(ev){ texto = ev.target.value; pintar(); });
 q('reintentar').addEventListener('click', function(){ q('error').hidden = true; q('cargando').hidden = false; cargar(); });
 document.addEventListener('visibilitychange', function(){ if(!document.hidden && !q('app').hidden) cargar(); });   // al volver a la pestaña, actualiza
+/* Desvanecimiento en la orilla donde quedan filtros por ver */
+document.querySelectorAll('.chips').forEach(function(c){
+  function orillas(){
+    c.style.setProperty('--izq', c.scrollLeft > 2 ? '44px' : '0px');
+    c.style.setProperty('--der', c.scrollLeft + c.clientWidth < c.scrollWidth - 2 ? '44px' : '0px');
+  }
+  c.addEventListener('scroll', orillas, { passive: true });
+  if(window.ResizeObserver){
+    var ro = new ResizeObserver(orillas);
+    ro.observe(c); [].forEach.call(c.children, function(b){ ro.observe(b); });
+  }
+});
+
 cargar();
 </script>
 </body>
