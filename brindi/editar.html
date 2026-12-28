@@ -262,6 +262,7 @@ function aFormulario(d){
     itin: (d.itinerario || []).map(function(i){ return { hora: String(i.hora || ''), evento: String(i.evento || '') }; }),
     padres: d.padres || '', padrinos: pdDesde(d.padrinos), vestimenta: d.vestimenta || '', notaVestimenta: d.notaVestimenta || '',
     color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : COLORES[0], portada: portadaValida(d.portada), marco: d.marco ? marcoValido(d.marco) : (d.portada === 'minimal' ? 'lineas' : 'arco'), fuente: fuenteValida(d.fuente),
+    ocultas: Array.isArray(d.ocultas) ? d.ocultas.join(' ') : '',
     orden: Array.isArray(d.orden) ? d.orden.join(' ') : '',
     foto: (Array.isArray(d.fotos) ? d.fotos : [d.foto]).filter(Boolean).join(' '),
     regalos: { texto: r.texto || '', banco: r.banco || '', titular: r.titular || '', cuenta: r.cuenta || '' }
@@ -273,7 +274,7 @@ function aDatos(){
   function s(x, n){ return String(x == null ? '' : x).trim().slice(0, n); }
   function ev(e){ return { hora: s(e.hora, 5), lugar: s(e.lugar, 120), direccion: s(e.direccion, 200), mapa: /^https?:\/\//i.test(e.mapa || '') ? s(e.mapa, 500) : '' }; }
   return {
-    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '', orden: D.orden ? D.orden.split(' ') : null, fotos: D.foto.split(' ').filter(Boolean),
+    nombre: s(D.nombre, 40), mensaje: s(D.mensaje, 600), fecha: D.fecha, foto: '', orden: D.orden ? D.orden.split(' ') : null, ocultas: (D.ocultas || '').split(' ').filter(Boolean), fotos: D.foto.split(' ').filter(Boolean),
     ceremonia: ev(D.ceremonia), recepcion: ev(D.recepcion),
     itinerario: itin.slice(0, 30).map(function(i){ return { hora: i.hora, evento: s(i.evento, 120) }; }),
     padres: s(D.padres, 120), padrinos: s(pdTexto(), 500), vestimenta: s(D.vestimenta, 60), notaVestimenta: s(D.notaVestimenta, 200),
@@ -577,7 +578,7 @@ cargar();
 </script>
 <script>
 (function(){
-  var N = { mensaje:'Mensaje', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Vestimenta', regalo:'Regalo', confirmar:'Confirmación' };
+  var N = { mensaje:'Mensaje para tus invitados', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Código de vestimenta', regalo:'Sugerencia de regalo', confirmar:'Confirmación de asistencia' };
   function orden(campo){
     var f = document.querySelector('[data-k="foto"]'), n = f ? f.value.split(' ').filter(Boolean).length : 0;
     var base = Object.keys(N), l = campo.value.split(' ').filter(Boolean);
@@ -586,26 +587,137 @@ cargar();
     base.concat([1,2,3,4].slice(0, n).map(function(i){ return 'foto' + i; })).forEach(function(k){ if(l.indexOf(k) < 0) l.splice(l.indexOf('confirmar'), 0, k); });
     return l;
   }
+  function filas(caja){ return [].slice.call(caja.children); }
+  /* Mueve las tarjetas y anima el recorrido de cada una */
+  function animar(caja, cambiar, menos){
+    var antes = filas(caja).map(function(e){ return [e, e.getBoundingClientRect().top]; });
+    cambiar();
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    antes.forEach(function(p){
+      var d = p[1] - p[0].getBoundingClientRect().top;
+      if(d && p[0] !== menos && p[0].animate) p[0].animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    });
+  }
+  function guardar(c, caja){
+    c.value = filas(caja).map(function(e){ return e.dataset.o; }).join(' ');
+    c.dispatchEvent(new Event('input', { bubbles: true }));
+    topes(caja);
+  }
+  function topes(caja){
+    filas(caja).forEach(function(e, i, l){
+      var b = e.querySelectorAll('button:not(.ojo)');
+      b[0].disabled = !i; b[1].disabled = i === l.length - 1;
+      b[0].style.opacity = b[0].disabled ? .3 : 1; b[1].style.opacity = b[1].disabled ? .3 : 1;
+    });
+  }
+  function arrastrar(ev, c, caja, fila){
+    if(ev.button || ev.target.closest('button')) return;
+    if(ev.pointerType !== 'mouse' && !ev.target.closest('.asa')) return;   // en celular se arrastra del asa, para poder deslizar la página
+    ev.preventDefault();
+    var agarre = ev.clientY - fila.getBoundingClientRect().top, y = ev.clientY;
+    fila.style.position = 'relative'; fila.style.zIndex = 5; fila.style.boxShadow = '0 12px 28px rgba(60,30,40,.2)';
+    function colocar(){
+      fila.style.transform = '';
+      var h = fila.offsetHeight, centro = y - agarre + h / 2;
+      var ant = fila.previousElementSibling, sig = fila.nextElementSibling;
+      /* posición real de la tarjeta, sin contar la animación en curso */
+      function medio(e){ return e.getBoundingClientRect().top - (new DOMMatrix(getComputedStyle(e).transform).m42) + e.offsetHeight / 2; }
+      if(ant && centro < medio(ant)) animar(caja, function(){ fila.after(ant); }, fila);
+      else if(sig && centro > medio(sig)) animar(caja, function(){ fila.before(sig); }, fila);
+      fila.style.transform = 'translateY(' + (y - agarre - fila.getBoundingClientRect().top) + 'px) scale(1.02)';
+    }
+    function mover(e){ y = e.clientY; if(y < 60) scrollBy(0, -12); else if(y > innerHeight - 60) scrollBy(0, 12); colocar(); }
+    function soltar(){
+      removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
+      fila.style.transform = fila.style.boxShadow = fila.style.zIndex = '';
+      guardar(c, caja);
+    }
+    addEventListener('pointermove', mover); addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+  }
+  /* ---------- Ojito: mostrar u ocultar cada sección ---------- */
+  var SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+  var FALTA = { mensaje:['un mensaje para tus invitados', '[data-k="mensaje"]', 0], familia:['el nombre de tus padres', '[data-k="padres"]', 2],
+    lugar:['el lugar de la ceremonia o recepción', '[data-k="ceremonia.lugar"]', 1], itinerario:['al menos una actividad', '#itin input, [data-k="itin"]', 1],
+    vestimenta:['el código de vestimenta', '[data-k="vestimenta"]', 2], regalo:['un mensaje de regalo o una cuenta', '[data-k="regalos.texto"]', 3] };
+  function t(v){ return String(v || '').trim(); }
+  function llena(k){
+    if(!FALTA[k]) return true;
+    return !!{ mensaje: t(D.mensaje), familia: t(D.padres), lugar: t(D.ceremonia.lugar) || t(D.recepcion.lugar),
+      itinerario: (D.itin || []).some(function(i){ return t(i.evento); }), vestimenta: t(D.vestimenta), regalo: t(D.regalos.texto) || t(D.regalos.cuenta) }[k];
+  }
+  function ocultas(){ return (D.ocultas || '').split(' ').filter(Boolean); }
+  function ojos(){
+    if(!D) return;
+    [].forEach.call(document.querySelectorAll('[data-o]'), function(fila){
+      var k = fila.dataset.o, b = fila.querySelector('.ojo'), vacia = !llena(k), oculta = ocultas().indexOf(k) > -1, ve = !vacia && !oculta;
+      b.innerHTML = SVG + (ve ? '' : '<path d="M4 4l16 16"/>') + '</svg>';
+      b.style.color = ve ? 'var(--acc)' : '#a9a2a4';
+      b.setAttribute('aria-label', vacia ? 'Falta información: ' + FALTA[k][0] : ve ? 'Ocultar sección' : 'Mostrar sección');
+      b.setAttribute('aria-pressed', ve);
+    });
+  }
+  function tocarOjo(c, k){
+    if(!llena(k)){
+      var f = FALTA[k];
+      if(typeof STEPS !== 'undefined' && typeof mostrar === 'function'){ paso = f[2]; mostrar(); }   // en crear, ir al paso
+      var el = document.querySelector(f[1]) || document.getElementById('itin');
+      var av = document.createElement('p'); av.setAttribute('role', 'alert'); av.textContent = 'Para mostrar esta sección, escribe ' + f[0] + '.';
+      av.style.cssText = 'color:var(--acc);font-weight:600;margin:8px 0';
+      if(el){ el.before(av); av.scrollIntoView({ behavior: 'smooth', block: 'center' }); if(el.focus) el.focus({ preventScroll: true }); setTimeout(function(){ av.remove(); }, 6000); }
+      return;
+    }
+    var l = ocultas(), i = l.indexOf(k);
+    if(i < 0) l.push(k); else l.splice(i, 1);
+    D.ocultas = l.join(' ');
+    c.dispatchEvent(new Event('input', { bubbles: true })); ojos();
+  }
+  document.addEventListener('input', function(){ setTimeout(ojos, 0); });
+  document.addEventListener('click', function(){ setTimeout(ojos, 0); });
   function pintar(){
     var c = document.querySelector('[data-k="orden"]'); if(!c) return;
     var caja = c.nextElementSibling;
     if(!caja){ caja = document.createElement('div'); c.after(caja); }
     var l = orden(c); caja.textContent = '';
-    l.forEach(function(k, i){
-      var fila = document.createElement('div'); fila.style.cssText = 'display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;margin-bottom:8px';
-      var t = document.createElement('span'); t.style.flex = '1'; t.textContent = N[k] || 'Foto ' + k.slice(4); fila.appendChild(t);
+    l.forEach(function(k){
+      var fila = document.createElement('div'); fila.dataset.o = k;
+      fila.style.cssText = 'display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;cursor:grab;user-select:none;-webkit-user-select:none';
+      var asa = document.createElement('span'); asa.className = 'asa'; asa.textContent = '≡'; asa.setAttribute('aria-hidden', 'true');
+      asa.style.cssText = 'touch-action:none;padding:6px 12px;font-size:22px;color:var(--mut)';
+      var t = document.createElement('span'); t.style.flex = '1'; t.textContent = N[k] || 'Foto ' + k.slice(4);
+      fila.append(asa, t);
       [-1, 1].forEach(function(d){
         var b = document.createElement('button'); b.type = 'button'; b.textContent = d < 0 ? '↑' : '↓';
-        b.setAttribute('aria-label', (d < 0 ? 'Subir ' : 'Bajar ') + t.textContent); b.disabled = !l[i + d];
-        b.style.cssText = 'width:40px;height:40px;border:0;border-radius:50%;background:var(--bg);color:var(--acc);font-size:18px;cursor:pointer;opacity:' + (b.disabled ? .3 : 1);
+        b.setAttribute('aria-label', (d < 0 ? 'Subir ' : 'Bajar ') + t.textContent);
+        b.style.cssText = 'width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--bg);color:var(--acc);font-size:18px;cursor:pointer';
         b.addEventListener('click', function(){
-          var m = l.slice(); m[i] = l[i + d]; m[i + d] = k;
-          c.value = m.join(' '); c.dispatchEvent(new Event('input', { bubbles: true })); pintar();
+          var otra = d < 0 ? fila.previousElementSibling : fila.nextElementSibling; if(!otra) return;
+          animar(caja, function(){ if(d < 0) otra.before(fila); else otra.after(fila); });
+          guardar(c, caja);
         });
         fila.appendChild(b);
       });
+      var o = document.createElement('button'); o.type = 'button'; o.className = 'ojo';
+      o.style.cssText = 'width:40px;height:40px;flex:none;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center';
+      o.addEventListener('click', function(){ tocarOjo(c, k); });
+      t.after(o);
+      fila.addEventListener('pointerdown', function(ev){ arrastrar(ev, c, caja, fila); });
       caja.appendChild(fila);
     });
+    topes(caja); ojos();
+    if(!caja.nextElementSibling || !caja.nextElementSibling.matches('.reset')){
+      var r = document.createElement('button'); r.type = 'button'; r.className = 'reset'; r.textContent = 'Restablecer orden';
+      r.style.cssText = 'display:block;margin:8px auto 0;padding:11px 22px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--acc);font:600 15px var(--sans);cursor:pointer';
+      r.addEventListener('click', function(){
+        var antes = {}; filas(caja).forEach(function(e){ antes[e.dataset.o] = e.getBoundingClientRect().top; });
+        c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); pintar();
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        filas(caja).forEach(function(e){
+          var d = antes[e.dataset.o] - e.getBoundingClientRect().top;
+          if(d && e.animate) e.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        });
+      });
+      caja.after(r);
+    }
   }
   new MutationObserver(function(ms){
     if(ms.some(function(m){ return [].some.call(m.addedNodes, function(n){ return n.querySelector && n.querySelector('[data-k="orden"]'); }); })) pintar();

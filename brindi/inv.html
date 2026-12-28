@@ -107,6 +107,7 @@ button,a,.btn{-webkit-user-select:none;user-select:none;touch-action:manipulatio
 button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
 button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outline-offset:3px}
 .foto-full{display:block;width:100%;height:auto}
+#app > [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -127,7 +128,7 @@ var MAX_LIBRE = 6;          // pases a elegir en el link libre
 var CONFIG = null;          // datos de la invitación (vienen de la base)
 var INV = null;             // invitado del link personalizado: { nombre, pases, estado }
 
-var BASE = { nombre: '', foto: '', fotos: null, orden: null, mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco', fuente: 'caligrafica' };
+var BASE = { nombre: '', foto: '', fotos: null, orden: null, ocultas: null, mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco', fuente: 'caligrafica' };
 function normalizar(d){
   var c = {};
   for(var k in BASE) c[k] = (d && d[k] != null) ? d[k] : BASE[k];
@@ -263,6 +264,10 @@ function ponerFotos(){
     var k = Math.min(s.length - 1, Math.floor(i * (s.length - 1) / l.length));   // la primera va después de la portada
     if(s[k]) s[k].after(img);
   });
+  [].forEach.call(document.querySelectorAll('#app > [data-s]'), function(e){
+    var k = e.dataset.s;
+    e.hidden = (c.ocultas || []).indexOf(k) > -1 || (k === 'vestimenta' && !c.vestimenta);
+  });
   if(!Array.isArray(c.orden)) return;
   var app = document.getElementById('app'), pie = app.querySelector(':scope > footer'), todo = {};
   app.querySelectorAll(':scope > [data-s]').forEach(function(e){ todo[e.dataset.s] = e; });
@@ -277,7 +282,7 @@ function marcar(k, h){ return h.replace('<section', '<section data-s="' + k + '"
 function alternarFondos(){
   ponerFotos();
   var n = CONFIG.portada === 'crema' ? 1 : 0;      // si la portada ya es crema, la primera sección va en beige para que se note el corte
-  document.querySelectorAll('#app > section:not(.hero)').forEach(function(sec){ sec.classList.toggle('alt', n++ % 2 === 1); });
+  document.querySelectorAll('#app > section:not(.hero):not([hidden])').forEach(function(sec){ sec.classList.toggle('alt', n++ % 2 === 1); });
 }
 
 function plantilla(c){
