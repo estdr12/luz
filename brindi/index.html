@@ -102,9 +102,8 @@ h3{font-size:21px;font-weight:600;margin:0 0 4px;line-height:1.25}
 .step p{color:var(--mut);margin:0;font-size:16px}
 @media(max-width:860px){.steps{grid-template-columns:1fr}.step + .step{border-left:0;border-top:1px solid var(--line);padding-left:0}.step{padding-right:0}}
 
-.ej{display:inline-flex;align-items:center;gap:12px;margin-top:18px;padding:8px 24px 8px 8px;border:1px solid var(--acc);border-radius:99px;background:#fff;font-weight:600;color:var(--acc);text-decoration:none;box-shadow:0 8px 24px rgba(168,90,105,.18)}
-.ej i{width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font:italic 24px var(--serif)}
-.ej:hover{background:var(--rose)}
+.ej{display:inline-flex;align-items:center;margin-top:18px;padding:13px 26px;border:1px solid var(--acc);border-radius:99px;background:transparent;font-weight:600;color:var(--acc);text-decoration:none}
+@media(hover:hover){.ej:hover{background:var(--rose)}}
 .ej:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .ej[hidden]{display:none}
 .faq{max-width:760px}
@@ -163,7 +162,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
         <input type="text" placeholder="Nombre de la quinceañera" aria-label="Nombre de la quinceañera">
         <button class="btn" type="button">Crea tu web gratis</button>
       </div>
-      <a class="ej" id="ejemplo" hidden><i aria-hidden="true">B</i>Ver una invitación de ejemplo</a>
+      <a class="ej" id="ejemplo" hidden>Ver una invitación de ejemplo</a>
     </div>
 
     <div class="vis" aria-hidden="true">
