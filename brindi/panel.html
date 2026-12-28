@@ -411,6 +411,8 @@ function pintar(inv, resumen, nuevo){
   try { aviso = sessionStorage.getItem('brindi_aviso'); sessionStorage.removeItem('brindi_aviso'); } catch(e){}
   if(aviso) q('toast').textContent = aviso; else if(nuevo) q('toast').textContent = 'Tu invitación quedó guardada.';
   q('toast').hidden = !(aviso || nuevo);
+  var falta = [d.pendientes ? 'tus fotos' : '', d.musica === 'propia' ? 'tu canción' : ''].filter(Boolean).join(' y ');
+  if(falta){ q('toast').textContent = 'No pudimos subir ' + falta + '. Agrégalas de nuevo en Editar.'; q('toast').hidden = false; }
   document.title = 'XV de ' + d.nombre + ' · Brindi';
   q('cargando').hidden = true; q('error').hidden = true; q('panel').hidden = false;
   if(location.hash === '#compartir' && !window.__abierto){ window.__abierto = true; abrirHoja(); pestana(true); }   // viene de «Agregar» en Invitados
@@ -449,10 +451,15 @@ async function iniciar(){
           return;
         }
         if(dec === 'reemplazar'){
-          var bg = await sb.from('invitados').delete().eq('invitacion_id', inv.id);     // la nueva invitación empieza sin los invitados de la anterior
-          if(bg.error) throw bg.error;
-          var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
+          /* Primero cambia la invitación y su enlace; los invitados se borran solo si eso funcionó */
+          var u;
+          for(var i = 0; i < 6; i++){
+            u = await sb.from('invitaciones').update({ slug: (slug(datos.nombre).slice(0, 40) || 'xv') + '-' + azar(5), datos: datos }).eq('id', inv.id).select('id,slug,datos').single();
+            if(!u.error || u.error.code !== '23505') break;
+          }
           if(u.error) throw u.error;
+          var bg = await sb.from('invitados').delete().eq('invitacion_id', inv.id);
+          if(bg.error) throw bg.error;
           await limpiarFotos(fotosDe(inv.datos));
           inv = u.data; nuevo = true;
         }

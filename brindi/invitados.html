@@ -228,7 +228,35 @@ function tarjeta(g){
   li.appendChild(acc);
   return li;
 }
+/* ---------- Descargar en Excel ---------- */
+var bExcel = document.createElement('button'); bExcel.type = 'button'; bExcel.textContent = 'Descargar lista en Excel'; bExcel.hidden = true;
+bExcel.style.cssText = 'display:block;margin:20px auto;padding:13px 24px;border:1px solid #a85a69;border-radius:99px;background:#fff;color:#a85a69;font:600 15px inherit;cursor:pointer';
+q('lista').after(bExcel);
+function cargarXlsx(){
+  if(window.XLSX) return Promise.resolve();
+  return new Promise(function(ok, mal){
+    var s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = ok; s.onerror = function(){ s.remove(); mal(); }; document.head.appendChild(s);
+  });
+}
+bExcel.addEventListener('click', async function(){
+  bExcel.disabled = true; bExcel.textContent = 'Preparando…';
+  try {
+    await cargarXlsx();
+    var filas = [['Nombre', 'Tipo de link', 'Estado', 'Pases asignados', 'Pases confirmados', 'Celular', 'Mensaje']].concat(GUESTS.map(function(g){
+      return [g.nombre, esPers(g) ? 'Personalizado' : 'Libre', ETIQUETA[g.estado] || g.estado, g.pases_asignados || '', g.pases_confirmados || 0, g.celular || '', g.mensaje || ''];
+    }));
+    var hoja = XLSX.utils.aoa_to_sheet(filas), libro = XLSX.utils.book_new();
+    hoja['!cols'] = [28, 15, 12, 16, 18, 16, 50].map(function(w){ return { wch: w }; });
+    XLSX.utils.book_append_sheet(libro, hoja, 'Invitados');
+    XLSX.writeFile(libro, 'invitados.xlsx');
+    bExcel.textContent = 'Descargar lista en Excel';
+  } catch(e){ console.error(e); bExcel.textContent = 'No se pudo. Toca para reintentar'; }
+  bExcel.disabled = false;
+});
+
 function pintar(){
+  bExcel.hidden = !GUESTS.length;
   var conf = GUESTS.filter(function(g){ return g.estado === 'confirmada'; });
   q('sConf').textContent = conf.length;
   q('sPend').textContent = GUESTS.filter(function(g){ return g.estado === 'pendiente'; }).length;

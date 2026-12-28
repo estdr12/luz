@@ -278,7 +278,7 @@ function vista(){
   var n = D.nombre.trim();
   q('pn').textContent = n || 'Valentina'; q('pn').classList.toggle('g', !n);
   q('pd').textContent = D.fecha ? D.fecha.split('-').reverse().join(' / ') : '20 / 03 / 2027'; q('pd').classList.toggle('g', !D.fecha);
-  q('url').textContent = 'luzinvitaciones.com/brindi/' + (slug(n) || 'valentina');
+  q('url').textContent = 'luzinvitaciones.com/brindi/inv?i=' + (slug(n) || 'valentina') + '-•••••';
   q('pcard').style.setProperty('--pc', D.color);
   q('ph').className = 'ph p-' + portadaValida(D.portada) + ' m-' + marcoValido(D.marco) + ' f-' + fuenteValida(D.fuente);
 }

@@ -12,13 +12,13 @@
 <meta property="og:site_name" content="Brindi">
 <meta property="og:locale" content="es_MX">
 <meta property="og:title" content="Invitación digital a XV años · Brindi">
-<meta property="og:image" content="https://luzinvitaciones.com/brindi/pre.png">
+<meta property="og:image" content="https://luzinvitaciones.com/brindi/pre.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Invitación digital a XV años · Brindi">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://luzinvitaciones.com/brindi/pre.png">
+<meta name="twitter:image" content="https://luzinvitaciones.com/brindi/pre.png?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@1,400&family=Cinzel:wght@400&family=Cormorant+Garamond:wght@400;600&display=swap">
 <style>
 :root{--acc:#b76e79;--dark:#2d1f24;--cream:#fffaf5;--sand:#f6ebe3;--tx:#3b2f2f;
@@ -225,7 +225,8 @@ function rsvpSec(){
       '<input name="celular" type="tel" inputmode="tel" maxlength="30" placeholder="Tu celular" autocomplete="tel" required>') +
     opcionesPases(n, personal ? n : 1) +
     '<textarea name="mensaje" rows="4" maxlength="1000" placeholder="Mensaje de buenos deseos"></textarea>' +
-    '<button class="btn" type="submit">Enviar</button><p class="fb" id="rsvpmsg" role="status"></p></form>' +
+    '<button class="btn" type="submit">Enviar</button>' +
+    (personal ? '<button class="btn o" type="button" id="noVoy">No podré asistir</button>' : '') + '<p class="fb" id="rsvpmsg" role="status"></p></form>' +
     '<p class="priv">' + (personal ? 'Tu mensaje y tu confirmación se enviarán' : 'Tu nombre, tu celular y tu mensaje se enviarán') + ' a quien organiza esta fiesta. <a href="privacidad.html" target="_blank" rel="noopener">Aviso de privacidad</a></p></section>';
 }
 function textoError(e){
@@ -263,6 +264,18 @@ async function enviarRsvp(ev){
     msg.textContent = textoError(e); msg.className = 'fb err';
   }
   b.disabled = false; b.textContent = 'Enviar';
+}
+
+async function declinar(){
+  var f = $('rsvp'), msg = $('rsvpmsg'), b = $('noVoy');
+  if(!confirm('¿Avisar que no podrás asistir?')) return;
+  b.disabled = true; msg.className = 'fb'; msg.textContent = 'Enviando…';
+  try {
+    var r = await sb.rpc('declinar_asistencia', { p_slug: SLUG, p_codigo: CODIGO, p_mensaje: f.elements.mensaje.value.trim() || null });
+    if(r.error) throw r.error;
+    msg.textContent = 'Gracias por avisar, ' + INV.nombre + '.'; msg.className = 'fb ok';
+  } catch(e){ console.error(e); msg.textContent = textoError(e); msg.className = 'fb err'; }
+  b.disabled = false;
 }
 
 /* Reparte las fotos entre las secciones, completas y sin marco */
@@ -323,7 +336,11 @@ function tick(){
   if(!CONFIG.fecha){ box.innerHTML = ''; return; }
   var p = CONFIG.fecha.split('-'), t = ((CONFIG.ceremonia && CONFIG.ceremonia.hora) || (CONFIG.recepcion && CONFIG.recepcion.hora) || '00:00').split(':');
   var diff = new Date(p[0], p[1]-1, p[2], t[0], t[1]) - new Date();
-  if(diff < 0){ box.innerHTML = '<p>¡Hoy es el gran día!</p>'; return; }
+  if(diff < 0){
+    var esHoy = new Date(p[0], p[1]-1, p[2]).toDateString() === new Date().toDateString();
+    box.innerHTML = esHoy ? '<p>¡Hoy es el gran día!</p>' : '<p>¡Gracias por acompañarme!</p>';
+    return;
+  }
   box.innerHTML = [['Días',864e5],['Horas',36e5],['Min',6e4],['Seg',1e3]].map(function(u){
     var n = Math.floor(diff / u[1]); diff -= n * u[1];
     return '<div><b>' + n + '</b><span>' + u[0] + '</span></div>';
@@ -349,6 +366,7 @@ function render(){
   var bc = $('copiar');
   if(bc) bc.addEventListener('click', function(){ copiar(CONFIG.regalos.cuenta, bc); });
   var f = $('rsvp'); if(f) f.addEventListener('submit', enviarRsvp);
+  if($('noVoy')) $('noVoy').addEventListener('click', declinar);
   activarMusica();
   tick(); setInterval(tick, 1000);
   var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .15 });
