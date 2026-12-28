@@ -279,7 +279,10 @@ function limpiar(b){
     color: /^#[0-9a-f]{6}$/i.test(b.color) ? b.color : '#b76e79',
     portada: ['clasica', 'noche', 'color', 'crema'].indexOf(b.portada === 'minimal' ? 'crema' : b.portada) > -1 ? (b.portada === 'minimal' ? 'crema' : b.portada) : 'clasica',
     marco: ['arco', 'recto', 'doble', 'lineas'].indexOf(b.marco) > -1 ? b.marco : 'arco',
-    fuente: ['caligrafica', 'elegante', 'moderna'].indexOf(b.fuente) > -1 ? b.fuente : 'caligrafica'
+    fuente: ['caligrafica', 'elegante', 'moderna'].indexOf(b.fuente) > -1 ? b.fuente : 'caligrafica',
+    orden: Array.isArray(b.orden) ? b.orden.slice(0, 20).map(function(k){ return s(k, 20); }) : null,
+    ocultas: (Array.isArray(b.ocultas) ? b.ocultas : []).slice(0, 20).map(function(k){ return s(k, 20); }),
+    pendientes: Math.min(4, Math.max(0, parseInt(b.pendientes, 10) || 0))
   };
 }
 function borrarBorrador(user){
