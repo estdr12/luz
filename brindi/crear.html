@@ -162,6 +162,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 .fbtn input{position:absolute;opacity:0;width:1px;height:1px}
 .fbtn:focus-within{outline:2px solid var(--acc);outline-offset:3px}
 .fmsg{margin:8px 0 0;font-size:14px;color:var(--mut)}
+@keyframes entra{from{opacity:0;translate:0 36px}}
+@media(prefers-reduced-motion:no-preference){.main{animation:entra .45s cubic-bezier(.2,.8,.2,1)}}
 </style>
 </head>
 <body>
