@@ -220,6 +220,8 @@ q('form').addEventListener('submit', async function(ev){
 });
 
 /* Google */
+/* Al regresar con «atrás», el navegador muestra la página como quedó: hay que reactivar el botón */
+window.addEventListener('pageshow', function(){ q('google').disabled = false; });
 q('google').addEventListener('click', async function(){
   var b = q('google'); b.disabled = true; decir(q('msg'), '');
   marcarAuth();
