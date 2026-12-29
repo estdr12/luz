@@ -447,7 +447,7 @@ function pintar(inv, resumen, nuevo){
   var falta = [d.pendientes ? 'tus fotos' : '', d.musica === 'propia' ? 'tu canción' : ''].filter(Boolean).join(' y ');
   if(falta){ q('toast').textContent = 'No pudimos subir ' + falta + '. Agrégalas de nuevo en Editar.'; q('toast').hidden = false; }
   clearTimeout(ocultarAviso.t);
-  if(!falta && !q('toast').hidden) ocultarAviso.t = setTimeout(ocultarAviso, 3500);   // el aviso de que falló una subida sí se queda
+  if(!falta && !q('toast').hidden) ocultarAviso.t = setTimeout(ocultarAviso, 1000);   // el aviso de que falló una subida sí se queda
   document.title = 'XV de ' + d.nombre + ' · Brindi';
   q('cargando').hidden = true; q('error').hidden = true; q('panel').hidden = false;
   if(location.hash === '#compartir' && !window.__abierto){ window.__abierto = true; abrirHoja(); pestana(true, true); deslizar(q('vPers'), 0, 36); }   // viene de «Agregar» en Invitados
