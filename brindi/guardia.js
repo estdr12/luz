@@ -63,6 +63,7 @@ var Guardia = (function(){
     velo.querySelector('#gd-p').textContent = (cfg && cfg.texto) || 'Tienes cambios sin guardar. Si sales ahora, se perderán.';
     velo.querySelector('.gd-seguir').textContent = (cfg && cfg.seguir) || 'Seguir aquí';
     velo.querySelector('.gd-salir').textContent = (cfg && cfg.salir) || 'Salir sin guardar';
+    velo.toggleAttribute('data-sin-salida', !!(cfg && cfg.sinSalida));
     velo.hidden = false; document.body.style.overflow = 'hidden';
     velo.querySelector('.gd-seguir').focus();                                           // el botón seguro es el que queda enfocado
   }

@@ -450,7 +450,7 @@ function pintar(inv, resumen, nuevo){
   if(!falta && !q('toast').hidden) ocultarAviso.t = setTimeout(ocultarAviso, 3500);   // el aviso de que falló una subida sí se queda
   document.title = 'XV de ' + d.nombre + ' · Brindi';
   q('cargando').hidden = true; q('error').hidden = true; q('panel').hidden = false;
-  if(location.hash === '#compartir' && !window.__abierto){ window.__abierto = true; abrirHoja(); pestana(true); }   // viene de «Agregar» en Invitados
+  if(location.hash === '#compartir' && !window.__abierto){ window.__abierto = true; abrirHoja(); pestana(true, true); deslizar(q('vPers'), 0, 36); }   // viene de «Agregar» en Invitados
 }
 function fallo(e){
   console.error(e);
@@ -547,12 +547,21 @@ function copiar(txt, btn){
   }
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, viejo); else viejo();
 }
-function pestana(pers){
-  var hoja = q('hoja'), antes = hoja.offsetHeight;
+/* Desliza un bloque desde (x, y) hasta su lugar, sin desvanecerlo */
+function deslizar(el, x, y){
+  if(!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var hoja = q('hoja'); hoja.style.overflow = 'hidden';
+  el.animate([{ translate: x + 'px ' + y + 'px' }, { translate: '0 0' }], { duration: 350, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    .onfinish = function(){ hoja.style.overflow = ''; };
+}
+function pestana(pers, sinDeslizar){
+  var hoja = q('hoja'), antes = hoja.offsetHeight, cambia = q('vPers').hidden === pers;
   q('tabsC').classList.toggle('pers', pers);
   q('tLibre').classList.toggle('on', !pers); q('tPers').classList.toggle('on', pers);
   q('vLibre').hidden = pers; q('vPers').hidden = !pers;
   q('mPers').textContent = '';
+  /* A personalizado entra de izquierda a derecha; a libre, de derecha a izquierda */
+  if(antes && cambia && !sinDeslizar) deslizar(q(pers ? 'vPers' : 'vLibre'), pers ? -36 : 36, 0);
   /* La hoja cambia de alto suavemente; el contenido no se desvanece, para que no destelle */
   var ahora = hoja.offsetHeight;
   if(antes && antes !== ahora && hoja.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -573,6 +582,7 @@ function abrirHoja(){
   q('urlLibre').textContent = l; q('wLibre').href = waHref(textoWa(l));
   pestana(false); reiniciarPers();
   q('velo').hidden = false; document.body.style.overflow = 'hidden'; q('hoja').focus();
+  deslizar(q('vLibre'), 0, 36);                       // al abrir, el texto sube
   avisoAbrir(ocultarHoja);
 }
 function ocultarHoja(){
@@ -707,6 +717,6 @@ q('salir').addEventListener('click', async function(){
 q('reintentar').addEventListener('click', iniciar);
 iniciar();
 </script>
-<script src="suave.js?v=4"></script>
+<script src="suave.js?v=5"></script>
 </body>
 </html>

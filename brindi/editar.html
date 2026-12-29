@@ -161,7 +161,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
 <script src="fotos.js?v=2"></script>
-<script src="guardia.js?v=3"></script>
+<script src="guardia.js?v=4"></script>
 <script>
 /* Hasta 4 fotos. Se guardan en D.foto como enlaces separados por espacio. */
 (function(){
@@ -568,6 +568,7 @@ Guardia.iniciar({
   texto: 'Hiciste cambios en tu invitación que todavía no has guardado. Si sales ahora, se perderán.',
   seguir: 'Seguir editando',
   salir: 'Salir sin guardar',
+  sinSalida: true,                                   // la ventana se cierra sin animación
   /* Borrador automático: al recargar se recuperan los cambios que no habías guardado */
   clave: function(){ return INV ? 'brindi_editar_' + INV.id : null; },
   guardar: function(){ return { D: D }; },
@@ -751,6 +752,6 @@ cargar();
 </script>
 <script src="musica.js?v=6"></script>
 <script src="orden-tarjetas.js?v=2"></script>
-<script src="suave.js?v=4"></script>
+<script src="suave.js?v=5"></script>
 </body>
 </html>

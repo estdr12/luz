@@ -112,7 +112,7 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transpa
   </div>
 </main>
 
-<script src="suave.js?v=4"></script>
+<script src="suave.js?v=5"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
 /* Se captura aquí, ANTES de cargar Supabase, porque este lo limpia al procesar el regreso de Google o del correo */
@@ -281,8 +281,17 @@ sb.auth.onAuthStateChange(function(evento){
 });
 /* Si ya hay sesión: al volver de Google o del correo de confirmación entra directo;
    si solo abriste esta página, pregunta con qué cuenta quieres seguir. */
+/* Con una sesión guardada, el recuadro espera la respuesta para entrar completo, sin mostrar antes el formulario */
+var recuadro = document.querySelector('main.card');
+function mostrarRecuadro(){ recuadro.style.visibility = ''; }
+try {
+  if(Object.keys(localStorage).some(function(k){ return /^sb-.+-auth-token/.test(k); })){
+    recuadro.style.visibility = 'hidden'; setTimeout(mostrarRecuadro, 4000);   // si tarda demasiado, se muestra igual
+  }
+} catch(e){}
 sb.auth.getSession().then(function(r){
   var s = r.data.session;
+  mostrarRecuadro();
   if(!s) return;
   if(ERROR_ENLACE) return;                 // enlace vencido: se queda en el formulario con su aviso
   if(ES_RECUPERACION || window.__recuperando){ mostrarNueva(); return; }
@@ -295,7 +304,7 @@ sb.auth.getSession().then(function(r){
     q('vistaSesion').classList.add('hide'); q('vistaAuth').classList.remove('hide');
     if(params.get('aviso') === 'guardar') q('aviso').style.display = 'block';
   });
-});
+}).catch(mostrarRecuadro);
 q('continuar').addEventListener('click', function(){ avisoQuitar(irSiguiente); });
 q('otraCuenta').addEventListener('click', async function(){
   var b = q('otraCuenta'); b.disabled = true; b.textContent = 'Cerrando sesión…';

@@ -21,16 +21,17 @@
       .onfinish = function(){ el.style.overflow = antes; };
   }
   function aparecer(el){
+    if(el.matches('#vLibre,#vPers')) return;        // las pestañas de compartir se animan en panel.html
     if(el.matches('.velo,.gd-velo')){                // las ventanas que ya tienen su entrada se dejan igual
       var h = el.firstElementChild;
       if(h && getComputedStyle(h).animationName === 'none')
         mover(h, getComputedStyle(el).alignItems === 'center' ? { opacity: 0, scale: '.9' } : { opacity: 0, translate: '0 40px' }, 300);
     }
     else if(el.matches('main')) escalonar(el.children, 24, 60);
-    else if(el.id === 'vistaSesion') mover(el, { opacity: 0, scale: '.9' }, 300);   // igual que el aviso de sesión del inicio
+    else if(el.id === 'vistaSesion') mover(el.closest('main') || el, { opacity: 0, scale: '.9' }, 300);   // igual que el aviso de sesión del inicio
     else if(el.id === 'vistaAuth') subir(el, 36);
     else if(el.matches('#vLibre,#vPers,#vMsg,#rPers,#fPers,[id^="vista"]')) mover(el, { opacity: .3, translate: '36px 0' });
-    else if(el.matches('.estado,#vLibre,#vPers')) return;   // las pestañas de compartir se animan en panel.html
+    else if(el.matches('.estado')) return;
     else desplegar(el);
   }
   function esVentana(n){ return n.matches('.velo,.gd-velo,.nv-velo'); }
@@ -97,7 +98,7 @@
         ['h', 'p'].forEach(function(i){ mover(document.getElementById(i), { opacity: .3, translate: '36px 0' }); });
       }
       else if(el.id === 'lista' && Date.now() - tocado < 1500) escalonar(el.children, 20, 45);
-      else if(el.matches('.fb,.msg,.fmsg,#titulo,#sub') && !vistos.has(el)){  // textos e iconos: un pequeño rebote
+      else if(el.matches('.fb,.msg,.fmsg,#titulo,#sub') && !el.matches('#vistaAuth #titulo,#vistaAuth #sub') && !vistos.has(el)){  // textos e iconos: un pequeño rebote
         vistos.add(el); el.animate([{ scale: '.92' }, { scale: '1.04' }, { scale: '1' }], { duration: 300, easing: CURVA });
       }
     });
