@@ -127,7 +127,7 @@ async function subirMusica(inv){
         if(enCrear){ await cajaMusica(a); poner('propia'); msg.textContent = 'Se subirá al crear tu cuenta.'; }
         else { poner(await subirArchivoMusica(a)); msg.textContent = 'Listo. Guarda los cambios.'; }
         subir.hidden = true;
-      } catch(e){ console.error(e); msg.textContent = 'No se pudo agregar. Intenta otra vez.'; }
+      } catch(e){ console.error(e); msg.textContent = 'No se pudo agregar. Intenta otra vez. (' + ((e && e.message) || 'error desconocido') + ')'; }
       file.disabled = !ok.checked; file.value = '';
     });
     pintar();
