@@ -62,8 +62,8 @@ h1 em{color:var(--acc)}
 .p-name{font-family:var(--serif);font-style:italic;font-size:44px;line-height:1.1;color:var(--acc);margin:6px 0}
 .p-body{text-align:center;padding:22px 18px;font-size:13px;color:var(--mut)}
 .p-body b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink);margin-bottom:6px}
-.p-cd{display:flex;justify-content:center;gap:6px;margin-top:16px}
-.p-cd i{font-style:normal;background:#fff;border:1px solid var(--line);border-radius:10px;width:50px;padding:5px 0;font-size:10px}
+.p-cd{display:flex;justify-content:center;gap:4px;margin-top:16px}
+.p-cd i{font-style:normal;background:#fff;border:1px solid var(--line);border-radius:10px;width:46px;padding:5px 0;font-size:10px;font-variant-numeric:tabular-nums}
 .p-cd i b{display:block;font-size:17px;margin:0;color:var(--acc);font-family:var(--sans);font-weight:600}
 .p-fam{flex:1;background:var(--sand);text-align:center;padding:20px 16px;font-size:12px;color:var(--mut)}
 .p-fam b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink);margin-bottom:6px}
@@ -187,7 +187,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
       <div class="phone">
         <div class="p-top"><small>Mis</small><small style="font-size:12px">XV años</small><div class="p-name">Valentina</div><small>20 / 03 / 2027</small></div>
         <div class="p-body"><b>Con mucho cariño</b>Hay momentos que se quedan para siempre en el corazón.
-          <div class="p-cd"><i><b id="dd">112</b>días</i><i><b id="hh">08</b>horas</i><i><b id="mm">45</b>min</i></div></div>
+          <div class="p-cd"><i><b id="dd">112</b>días</i><i><b id="hh">08</b>horas</i><i><b id="mm">45</b>min</i><i><b id="ss">00</b>seg</i></div></div>
         <div class="p-fam"><b>Mi familia</b><span>Mis padres</span>Laura y Carlos Méndez<span>Mis padrinos</span>Ana y Jorge Ruiz</div>
       </div>
     </div>
@@ -370,10 +370,16 @@ var correo = '', yaTiene = false, nombreGuardado = '';
   var EJEMPLO = 'https://luzinvitaciones.com/brindi/inv?i=valentina-m6s8z'; // pega aquí el enlace de tu invitación de ejemplo
   var a = document.getElementById('ejemplo');
   if(EJEMPLO){ a.href = EJEMPLO; a.hidden = false; }
-  var t = Math.max(0, Math.floor((new Date(2027, 2, 20, 17) - new Date()) / 60000));
-  document.getElementById('dd').textContent = Math.floor(t / 1440);
-  document.getElementById('hh').textContent = ('0' + Math.floor(t / 60) % 24).slice(-2);
-  document.getElementById('mm').textContent = ('0' + t % 60).slice(-2);
+  /* Cuenta regresiva del celular de ejemplo: avanza cada segundo, como en la invitación */
+  function dos(n){ return ('0' + n).slice(-2); }
+  function contar(){
+    var t = Math.max(0, Math.floor((new Date(2027, 2, 20, 17) - new Date()) / 1000));
+    document.getElementById('dd').textContent = Math.floor(t / 86400);
+    document.getElementById('hh').textContent = dos(Math.floor(t / 3600) % 24);
+    document.getElementById('mm').textContent = dos(Math.floor(t / 60) % 60);
+    document.getElementById('ss').textContent = dos(t % 60);
+  }
+  contar(); setInterval(contar, 1000);
 })();
 </script>
 <script>

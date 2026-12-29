@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>/* Al recargar se empieza arriba, para que la entrada desde abajo no deje la página recorrida */ if('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -58,6 +59,7 @@ input:focus{outline:2px solid var(--acc);outline-offset:1px;border-color:transpa
 .legal{font-size:13px;color:var(--mut);text-align:center;margin:10px 0 0;line-height:1.5}
 .legal a{color:var(--acc);text-underline-offset:3px}
 .hide{display:none!important}
+html,body{overflow-anchor:none}
 @keyframes entra{from{opacity:0;translate:0 36px}}
 @media(prefers-reduced-motion:no-preference){.card.entra{animation:entra .45s cubic-bezier(.2,.8,.2,1)}}
 </style>

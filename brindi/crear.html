@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>/* Al recargar se empieza arriba, para que la entrada desde abajo no deje la página recorrida */ if('scrollRestoration' in history) history.scrollRestoration = 'manual';</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -162,6 +163,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 .fbtn input{position:absolute;opacity:0;width:1px;height:1px}
 .fbtn:focus-within{outline:2px solid var(--acc);outline-offset:3px}
 .fmsg{margin:8px 0 0;font-size:14px;color:var(--mut)}
+:where(button.s){border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}
+:where(button.s):disabled{cursor:default;opacity:1}
+html,body{overflow-anchor:none}
 @keyframes entra{from{opacity:0;translate:0 36px}}
 @media(prefers-reduced-motion:no-preference){.main{animation:entra .45s cubic-bezier(.2,.8,.2,1)}}
 </style>
@@ -190,7 +194,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
-<script src="guardia.js?v=4"></script>
+<script src="guardia.js?v=5"></script>
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
@@ -267,7 +271,8 @@ function marcarColor(){
 function mostrar(){
   var s = STEPS[paso];
   q('steps').innerHTML = STEPS.map(function(x, i){
-    return (i ? '<span class="ln"></span>' : '') + '<span class="s' + (i === paso ? ' on' : i < paso ? ' done' : '') + '"><b>' + (i + 1) + '</b><em>' + x.t + '</em></span>';
+    return (i ? '<span class="ln"></span>' : '') + '<button type="button" class="s' + (i === paso ? ' on' : i < paso ? ' done' : '') + '" data-paso="' + i + '"' +
+      (i < paso ? ' aria-label="Regresar a ' + x.t + '"' : ' disabled') + (i === paso ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b><em>' + x.t + '</em></button>';
   }).join('');
   q('h').textContent = s.h; q('p').textContent = s.p;
   q('form').innerHTML = s.f.map(campo).join('');
@@ -325,7 +330,7 @@ function crear(){
 function siguiente(){
   var e = validar(paso);
   if(e){ q('err').textContent = e; q('err').className = 'err'; return; }
-  if(paso < STEPS.length - 1){ paso++; mostrar(); window.scrollTo(0, 0); } else crear();
+  if(paso < STEPS.length - 1){ paso++; mostrar(); sincronizar(); window.scrollTo(0, 0); } else crear();
 }
 
 /* ---------- Portadas: color, forma del marco y tipo de letra ---------- */
@@ -505,6 +510,22 @@ function pdEnlazar(cont){
   });
 }
 
+/* ---------- «Atrás» del navegador: cada paso tiene su entrada en el historial ---------- */
+function pasoHistorial(){ return (history.state && history.state.brindiPaso) || 0; }
+function sincronizar(){
+  var d = pasoHistorial();
+  if(paso > d){
+    Guardia.asegurar();                               // primero la entrada que protege la salida
+    for(var i = d + 1; i <= paso; i++) history.pushState({ brindiGuardia: 1, brindiPaso: i }, '', location.href);
+  } else if(paso < d) history.go(paso - d);
+}
+window.addEventListener('popstate', function(){
+  var n = pasoHistorial();
+  if(!history.state || !history.state.brindiGuardia || n === paso) return;   // salir de la página lo atiende la guardia
+  for(var i = paso; i < n; i++) if(validar(i)){ n = i; break; }              // «adelante» no se salta las validaciones
+  paso = n; mostrar(); window.scrollTo(0, 0);
+});
+
 /* ---------- Eventos ---------- */
 q('form').addEventListener('input', function(ev){
   var k = ev.target.dataset.k; if(!k) return;
@@ -519,8 +540,13 @@ q('form').addEventListener('click', function(ev){
 q('form').addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && ev.target.tagName === 'INPUT' && !ev.target.dataset.it && !ev.target.dataset.pd){ ev.preventDefault(); siguiente(); } });
 itEnlazar(q('form')); pdEnlazar(q('form')); portadaEnlazar(q('form'));
 q('next').addEventListener('click', siguiente);
+/* Los números de los pasos ya completados regresan a ese paso */
+q('steps').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-paso]'); if(!b || +b.dataset.paso >= paso) return;
+  paso = +b.dataset.paso; mostrar(); sincronizar(); window.scrollTo(0, 0);
+});
 q('back').addEventListener('click', function(){
-  if(paso){ paso--; mostrar(); window.scrollTo(0, 0); }
+  if(paso){ paso--; mostrar(); sincronizar(); window.scrollTo(0, 0); }
   else Guardia.salirA('index.html');             // en el primer paso, regresa al inicio (avisa si hay algo escrito)
 });
 
@@ -538,10 +564,12 @@ Guardia.iniciar({
   haySinGuardar: function(){ return sucio; },
   descartar: function(){ sucio = false; return borrarArchivos(); },
   destino: 'index.html',
+  porPasos: true,
   titulo: '¿Salir sin terminar?',
   texto: 'Todo lo que llevas escrito de tu invitación se perderá y tendrás que empezar de nuevo.',
   seguir: 'Seguir creando',
   salir: 'Salir sin guardar',
+  sinSalida: true,                                   // la ventana se cierra sin animación
   /* Borrador automático: al recargar la página se recupera lo escrito y el paso en el que ibas */
   clave: 'brindi_crear_borrador',
   guardar: function(){ return { D: D, paso: paso }; },
@@ -555,6 +583,8 @@ if(!Guardia.restaurar()){                                  // sin borrador: se u
   var pre = new URLSearchParams(location.search).get('nombre');
   if(pre){ D.nombre = pre.slice(0, 40); mostrar(); vista(); }
 }
+
+sincronizar();                                             // si se recuperó un borrador en otro paso
 
 /* Sesión: si hay una cuenta iniciada, muestra su correo y el botón para cerrarla */
 if(typeof sb !== 'undefined'){
@@ -659,7 +689,7 @@ if(typeof sb !== 'undefined'){
   function tocarOjo(c, k){
     if(!llena(k)){
       var f = FALTA[k];
-      if(typeof STEPS !== 'undefined' && typeof mostrar === 'function'){ paso = f[2]; mostrar(); }   // en crear, ir al paso
+      if(typeof STEPS !== 'undefined' && typeof mostrar === 'function'){ paso = f[2]; mostrar(); sincronizar(); }   // en crear, ir al paso
       var el = document.querySelector(f[1]) || document.getElementById('itin');
       var av = document.createElement('p'); av.setAttribute('role', 'alert'); av.textContent = 'Para mostrar esta sección, ' + (k === 'musica' ? 'elige ' : 'escribe ') + f[0] + '.';
       av.style.cssText = 'color:var(--acc);font-weight:600;margin:8px 0';
@@ -787,6 +817,6 @@ function cajaFotos(valor){
 <script src="musica.js?v=6"></script>
 <script src="orden-tarjetas.js?v=2"></script>
 <script src="navegador.js?v=1"></script>
-<script src="suave.js?v=5"></script>
+<script src="suave.js?v=6"></script>
 </body>
 </html>

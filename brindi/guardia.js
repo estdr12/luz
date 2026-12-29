@@ -84,6 +84,8 @@ var Guardia = (function(){
   }
   function alPopstate(){
     if(saliendo || !empujado) return;
+    /* Con pasos: si «atrás» cayó en otra entrada de esta misma página, no está saliendo */
+    if(cfg.porPasos && history.state && history.state.brindiGuardia){ cerrar(); return; }
     if(cfg.haySinGuardar()){
       history.pushState({ brindiGuardia: 1 }, '', location.href);                       // nos quedamos aquí mientras la persona decide
       preguntar(function(){
@@ -166,5 +168,5 @@ var Guardia = (function(){
     });
   }
 
-  return { iniciar: iniciar, preguntar: preguntar, salirA: salirA, restaurar: restaurar, limpiar: limpiar, fusionar: fusionar };
+  return { asegurar: revisar, iniciar: iniciar, preguntar: preguntar, salirA: salirA, restaurar: restaurar, limpiar: limpiar, fusionar: fusionar };
 })();

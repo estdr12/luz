@@ -67,6 +67,9 @@
       .onfinish = function(){ f.remove(); };
   }
 
+  function pasoActual(){ var b = document.querySelector('#steps [data-paso].on'); return b ? +b.dataset.paso : 0; }
+  var pasoAntes = pasoActual();                    // para saber si en Crear se avanza o se regresa
+
   var tocado = 0;                                  // para animar listas solo cuando la persona hizo algo
   ['pointerdown', 'keydown', 'input'].forEach(function(t){ document.addEventListener(t, function(){ tocado = Date.now(); }, true); });
 
@@ -94,8 +97,10 @@
         if(carga){ desvanecer(carga); escalonar(el.querySelector(':scope > .hero').children, 40, 130); }
       }
       else if(el.id === 'form' && document.getElementById('steps')){                 // pasos de Crear
-        mover(el, { opacity: .3, translate: '36px 0' });
-        ['h', 'p'].forEach(function(i){ mover(document.getElementById(i), { opacity: .3, translate: '36px 0' }); });
+        var paso = pasoActual(), desde = { opacity: .3, translate: (paso < pasoAntes ? '36px' : '-36px') + ' 0' };   // avanzar: desde la izquierda; regresar: desde la derecha
+        pasoAntes = paso;
+        mover(el, desde);
+        ['h', 'p'].forEach(function(i){ mover(document.getElementById(i), desde); });
       }
       else if(el.id === 'lista' && Date.now() - tocado < 1500) escalonar(el.children, 20, 45);
       else if(el.matches('.fb,.msg,.fmsg,#titulo,#sub') && !el.matches('#vistaAuth #titulo,#vistaAuth #sub') && !vistos.has(el)){  // textos e iconos: un pequeño rebote
