@@ -242,6 +242,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
       </div>
       <p class="msg" id="mPers" role="alert"></p>
     </div>
+
+    <button class="link" type="button" id="cfgWa">⚙ Cambiar mensaje de WhatsApp</button>
+
+    <div id="vMsg" hidden>
+      <p class="ayuda">El saludo, los pases y el enlace se agregan solos.</p>
+      <label for="waTxt">Tu mensaje</label>
+      <textarea id="waTxt" rows="7" maxlength="600" style="display:block;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:12px;font:400 16px/1.5 var(--sans);color:var(--ink);resize:vertical"></textarea>
+      <p class="ayuda">Así lo verá una familia con 2 pases:</p>
+      <div id="waPrev" style="white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;background:#e7f6dd;border-radius:16px;padding:12px 14px;margin-bottom:12px;font-size:14px;line-height:1.45;max-height:180px;overflow:auto"></div>
+      <div class="fila">
+        <button class="btn" type="button" id="waGuardar">Guardar</button>
+        <button class="btn sec" type="button" id="waVolver">Volver</button>
+      </div>
+      <button class="link" type="button" id="waOriginal">Usar el mensaje original</button>
+      <p class="msg" id="mWa" role="alert"></p>
+    </div>
   </div>
 </div>
 
@@ -502,21 +518,23 @@ async function iniciar(){
 }
 
 /* ---------- Compartir ---------- */
-var pasesN = 2, focoPrevio = null;
+var pasesN = 2, focoPrevio = null, ULTIMO = null;
 function urlInv(codigo){
   var u = new URL('inv', location.href);
   u.searchParams.set('i', ACTUAL.slug);
   if(codigo) u.searchParams.set('g', codigo);
   return u.href;
 }
-function textoWa(url, nombre, pases){
-  var xv = ACTUAL.datos.nombre, fecha = ACTUAL.datos.fecha ? fechaLarga(ACTUAL.datos.fecha) : '';
+function cuerpoOriginal(){
+  var d = ACTUAL.datos, fecha = d.fecha ? fechaLarga(d.fecha) : '';
+  return 'Con mucho cariño te invitamos a los XV años de ' + d.nombre + ' ✨' + (fecha ? '\n📅 ' + fecha : '') +
+    '\n\nEntra a la invitación, conoce todos los detalles y confirma tu asistencia 👇';
+}
+function textoWa(url, nombre, pases, cuerpo){
   var cab = nombre ? 'Hola ' + nombre + ' 💕' : 'Hola 💕';
-  var cuerpo = 'Con mucho cariño te invitamos a los XV años de ' + xv + ' ✨' + (fecha ? '\n📅 ' + fecha : '');
-  var pide = nombre
-    ? 'Tienes ' + pases + (pases === 1 ? ' pase reservado' : ' pases reservados') + '. Entra a tu invitación, conoce todos los detalles y confirma tu asistencia 👇'
-    : 'Entra a la invitación, conoce todos los detalles y confirma tu asistencia 👇';
-  return cab + '\n\n' + cuerpo + '\n\n' + pide + '\n' + url;
+  var txt = cuerpo || ACTUAL.datos.mensajeWa || cuerpoOriginal();
+  var reserva = nombre ? '\n\nTienes ' + pases + (pases === 1 ? ' pase reservado.' : ' pases reservados.') : '';
+  return cab + reserva + '\n\n' + txt + '\n' + url;
 }
 function waHref(texto){ return 'https://wa.me/?text=' + encodeURIComponent(texto); }
 function copiar(txt, btn){
@@ -543,6 +561,7 @@ function reiniciarPers(){
 function abrirHoja(){
   focoPrevio = document.activeElement;
   var l = urlInv();
+  ULTIMO = null; verMensaje(false);
   q('urlLibre').textContent = l; q('wLibre').href = waHref(textoWa(l));
   pestana(false); reiniciarPers();
   q('velo').hidden = false; document.body.style.overflow = 'hidden'; q('hoja').focus();
@@ -560,7 +579,7 @@ document.addEventListener('keydown', function(ev){
   if(q('velo').hidden) return;
   if(ev.key === 'Escape') return cerrarHoja();
   if(ev.key !== 'Tab') return;                                   // el foco no se escapa de la hoja
-  var f = [].filter.call(q('hoja').querySelectorAll('button,a[href],input'), function(x){ return x.offsetParent !== null; });
+  var f = [].filter.call(q('hoja').querySelectorAll('button,a[href],input,textarea'), function(x){ return x.offsetParent !== null; });
   if(!f.length) return;
   var a = f[0], z = f[f.length - 1];
   if(ev.shiftKey && (document.activeElement === a || document.activeElement === q('hoja'))){ ev.preventDefault(); z.focus(); }
@@ -590,6 +609,7 @@ q('fPers').addEventListener('submit', async function(ev){
     var r = await sb.from('invitados').insert({ invitacion_id: ACTUAL.id, tipo: 'personalizado', nombre: nombre, pases_asignados: pasesN }).select('codigo').single();
     if(r.error || !r.data) throw (r.error || new Error('sin respuesta'));
     var url = urlInv(r.data.codigo);
+    ULTIMO = { url: url, nombre: nombre, pases: pasesN };
     q('rQuien').textContent = nombre;
     var sm = document.createElement('small'); sm.textContent = pasesN + (pasesN === 1 ? ' pase' : ' pases'); q('rQuien').appendChild(sm);
     q('rUrl').textContent = url; q('wPers').href = waHref(textoWa(url, nombre, pasesN));
@@ -598,6 +618,40 @@ q('fPers').addEventListener('submit', async function(ev){
     RESUMEN.invitados++; q('sInv').textContent = RESUMEN.invitados;
   } catch(e){ console.error(e); msg.textContent = 'No pudimos crear el link. Revisa tu conexión e inténtalo de nuevo.'; }
   b.disabled = false; b.textContent = 'Crear link';
+});
+
+/* ---------- Mensaje de WhatsApp ---------- */
+function verMensaje(si){
+  var pers = q('tabsC').classList.contains('pers');
+  q('vMsg').hidden = !si; q('tabsC').hidden = si; q('cfgWa').hidden = si;
+  q('vLibre').hidden = si || pers; q('vPers').hidden = si || !pers;
+  q('hTit').textContent = si ? 'Mensaje de WhatsApp' : 'Compartir invitación';
+  q('mWa').textContent = '';
+}
+function vistaMensaje(){ q('waPrev').textContent = textoWa(urlInv(), 'Familia López', 2, q('waTxt').value.trim() || cuerpoOriginal()); }
+function refrescarWa(){
+  var l = urlInv(); q('wLibre').href = waHref(textoWa(l));
+  if(ULTIMO) q('wPers').href = waHref(textoWa(ULTIMO.url, ULTIMO.nombre, ULTIMO.pases));
+}
+q('cfgWa').addEventListener('click', function(){
+  q('waTxt').value = ACTUAL.datos.mensajeWa || cuerpoOriginal(); vistaMensaje(); verMensaje(true);
+});
+q('waTxt').addEventListener('input', vistaMensaje);
+q('waVolver').addEventListener('click', function(){ verMensaje(false); });
+q('waOriginal').addEventListener('click', function(){ q('waTxt').value = cuerpoOriginal(); vistaMensaje(); q('mWa').textContent = 'Toca Guardar para usarlo.'; });
+q('waGuardar').addEventListener('click', async function(){
+  var b = q('waGuardar'), t = q('waTxt').value.trim();
+  if(t === cuerpoOriginal()) t = '';                 // el original se arma solo, así sigue los cambios de nombre o fecha
+  b.disabled = true; b.textContent = 'Guardando…'; q('mWa').textContent = '';
+  try {
+    var a = await sb.from('invitaciones').select('datos').eq('id', ACTUAL.id).single();
+    if(a.error) throw a.error;
+    var datos = Object.assign({}, a.data.datos, { mensajeWa: t });
+    var u = await sb.from('invitaciones').update({ datos: datos }).eq('id', ACTUAL.id).select('datos').single();
+    if(u.error) throw u.error;
+    ACTUAL.datos = u.data.datos; refrescarWa(); verMensaje(false);
+  } catch(e){ console.error(e); q('mWa').textContent = 'No se pudo guardar. Inténtalo de nuevo.'; }
+  b.disabled = false; b.textContent = 'Guardar';
 });
 
 /* ---------- Eliminar invitación ---------- */
