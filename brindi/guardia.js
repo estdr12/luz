@@ -91,6 +91,7 @@ var Guardia = (function(){
       preguntar(function(){
         saliendo = true;
         Promise.resolve(cfg.descartar()).then(function(){
+          if(cfg.porPasos){ location.replace(cfg.destino || 'index.html'); return; }   // con pasos se va directo, sin depender del historial
           history.go(-2);
           setTimeout(function(){ location.href = cfg.destino || 'index.html'; }, 400);  // si no había página anterior
         });

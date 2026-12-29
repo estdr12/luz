@@ -194,7 +194,7 @@ html,body{overflow-anchor:none}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
-<script src="guardia.js?v=5"></script>
+<script src="guardia.js?v=6"></script>
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
@@ -239,7 +239,7 @@ var STEPS = [
     { k: 'regalos.cuenta', l: 'CLABE o número de cuenta' },
     { k: 'orden', l: 'Ordena las partes. Portada y cierre no se mueven.', t: 'hidden' } ] }
 ];
-var paso = 0, sucio = false;      // «sucio»: la persona ya escribió algo que todavía no se ha guardado
+var paso = 0, maxPaso = 0, sucio = false;      // «maxPaso»: hasta dónde ha llegado      // «sucio»: la persona ya escribió algo que todavía no se ha guardado
 
 /* ---------- Utilidades ---------- */
 function q(id){ return document.getElementById(id); }
@@ -270,9 +270,10 @@ function marcarColor(){
 }
 function mostrar(){
   var s = STEPS[paso];
+  maxPaso = Math.max(maxPaso, paso);
   q('steps').innerHTML = STEPS.map(function(x, i){
-    return (i ? '<span class="ln"></span>' : '') + '<button type="button" class="s' + (i === paso ? ' on' : i < paso ? ' done' : '') + '" data-paso="' + i + '"' +
-      (i < paso ? ' aria-label="Regresar a ' + x.t + '"' : ' disabled') + (i === paso ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b><em>' + x.t + '</em></button>';
+    return (i ? '<span class="ln"></span>' : '') + '<button type="button" class="s' + (i === paso ? ' on' : i <= maxPaso ? ' done' : '') + '" data-paso="' + i + '"' +
+      (i !== paso && i <= maxPaso ? ' aria-label="Ir a ' + x.t + '"' : ' disabled') + (i === paso ? ' aria-current="step"' : '') + '><b>' + (i + 1) + '</b><em>' + x.t + '</em></button>';
   }).join('');
   q('h').textContent = s.h; q('p').textContent = s.p;
   q('form').innerHTML = s.f.map(campo).join('');
@@ -540,10 +541,15 @@ q('form').addEventListener('click', function(ev){
 q('form').addEventListener('keydown', function(ev){ if(ev.key === 'Enter' && ev.target.tagName === 'INPUT' && !ev.target.dataset.it && !ev.target.dataset.pd){ ev.preventDefault(); siguiente(); } });
 itEnlazar(q('form')); pdEnlazar(q('form')); portadaEnlazar(q('form'));
 q('next').addEventListener('click', siguiente);
-/* Los números de los pasos ya completados regresan a ese paso */
+/* Los números llevan a cualquier paso al que ya se haya llegado */
 q('steps').addEventListener('click', function(ev){
-  var b = ev.target.closest('[data-paso]'); if(!b || +b.dataset.paso >= paso) return;
-  paso = +b.dataset.paso; mostrar(); sincronizar(); window.scrollTo(0, 0);
+  var b = ev.target.closest('[data-paso]'); if(!b) return;
+  var n = +b.dataset.paso, mal = '';
+  if(n === paso || n > maxPaso) return;
+  /* Al adelantar se revisa lo de en medio: si algo quedó incompleto, se queda en ese paso y avisa */
+  for(var i = paso; i < n; i++){ mal = validar(i); if(mal){ n = i; break; } }
+  if(n !== paso){ paso = n; mostrar(); sincronizar(); window.scrollTo(0, 0); }
+  if(mal){ q('err').textContent = mal; q('err').className = 'err'; }
 });
 q('back').addEventListener('click', function(){
   if(paso){ paso--; mostrar(); sincronizar(); window.scrollTo(0, 0); }
@@ -572,10 +578,11 @@ Guardia.iniciar({
   sinSalida: true,                                   // la ventana se cierra sin animación
   /* Borrador automático: al recargar la página se recupera lo escrito y el paso en el que ibas */
   clave: 'brindi_crear_borrador',
-  guardar: function(){ return { D: D, paso: paso }; },
+  guardar: function(){ return { D: D, paso: paso, max: maxPaso }; },
   restaurar: function(o){
     Guardia.fusionar(D, o.D);
     paso = (o.paso | 0) >= 0 && (o.paso | 0) < STEPS.length ? (o.paso | 0) : 0;
+    maxPaso = Math.min(STEPS.length - 1, Math.max(paso, o.max | 0));
     sucio = true; mostrar(); vista();
   }
 });
