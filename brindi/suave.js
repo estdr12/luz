@@ -1,4 +1,4 @@
-/* Transiciones suaves de Brindi. No cambia colores, acomodo ni lógica: solo anima lo que antes cambiaba de golpe. */
+/* Animaciones de Brindi. No cambia colores, acomodo ni lógica: solo anima lo que antes cambiaba de golpe. */
 (function(){
   if(!document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var CURVA = 'cubic-bezier(.2,.8,.2,1)';
@@ -7,21 +7,51 @@
     '.foto-full{aspect-ratio:auto 3/4}';          // aparta el espacio de la foto mientras se descarga
   document.head.appendChild(st);
 
-  function aparecer(el, sube){
-    el.animate([{ opacity: 0, translate: '0 ' + (sube || 0) + 'px' }, { opacity: 1, translate: '0 0' }], { duration: 280, easing: CURVA });
+  /* Mismo estilo de las animaciones de Brindi: cosas que suben, se deslizan o se despliegan */
+  function mover(el, desde, ms, espera){
+    el.animate([desde, { opacity: 1, translate: '0 0', scale: '1' }], { duration: ms || 320, delay: espera || 0, easing: CURVA, fill: 'backwards' });
+  }
+  function subir(el, px, espera){ mover(el, { opacity: 0, translate: '0 ' + px + 'px' }, 450, espera); }
+  function escalonar(lista, px, paso){ [].slice.call(lista, 0, 10).forEach(function(e, i){ subir(e, px, i * paso); }); }
+  function desplegar(el){
+    var alto = el.offsetHeight; if(!alto) return;
+    var antes = el.style.overflow; el.style.overflow = 'hidden';
+    el.animate([{ height: '0px', translate: '0 -8px', scale: '.98' }, { height: alto + 'px', translate: '0 0', scale: '1' }], { duration: 350, easing: CURVA })
+      .onfinish = function(){ el.style.overflow = antes; };
+  }
+  function aparecer(el){
+    if(el.matches('.velo,.gd-velo')){                // las ventanas que ya tienen su entrada se dejan igual
+      var h = el.firstElementChild;
+      if(h && getComputedStyle(h).animationName === 'none') mover(h, { opacity: 0, translate: '0 40px' }, 300);
+    }
+    else if(el.matches('main')) escalonar(el.children, 24, 60);
+    else if(el.matches('#vLibre,#vPers,#vMsg,#rPers,#fPers,[id^="vista"]')) mover(el, { opacity: .3, translate: '36px 0' });
+    else if(el.matches('.estado')) return;
+    else desplegar(el);
   }
   function esVentana(n){ return n.matches('.velo,.gd-velo,.nv-velo'); }
   function esAviso(n){ return n.matches('.nav-av') || (n.style.position === 'fixed' && n.style.zIndex === '900'); }
 
-  /* Una copia se desvanece mientras el original ya está cerrado, así nada tiene que esperar */
+  /* Al cerrar: la hoja baja hasta salir de la pantalla. Se mueve una copia, así nada tiene que esperar */
   function despedir(el){
-    var f = el.cloneNode(true);
+    var f = el.cloneNode(true), op = { duration: 300, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' };
     f.hidden = false; f.classList.add('sv-fantasma'); f.setAttribute('aria-hidden', 'true'); f.inert = true;
     document.body.appendChild(f);
-    f.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
-    if(esVentana(el) && f.firstElementChild)
-      f.firstElementChild.animate([{ translate: '0 0' }, { translate: '0 40px' }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
-    setTimeout(function(){ f.remove(); }, 230);
+    if(esVentana(el)){
+      var fondo = getComputedStyle(f).backgroundColor;
+      f.animate([{ backgroundColor: fondo }, { backgroundColor: 'transparent' }], op);
+      if(f.firstElementChild) f.firstElementChild.animate([{ translate: '0 0' }, { translate: '0 100vh' }], op);
+    } else f.animate([{ translate: '0 0' }, { translate: '0 160%' }], op);
+    setTimeout(function(){ f.remove(); }, 310);
+  }
+
+  /* La pantalla de carga sube como telón y la portada entra por partes */
+  function telon(carga){
+    var f = carga.cloneNode(true); f.classList.add('sv-fantasma');
+    f.style.cssText = 'position:fixed;inset:0;z-index:2000;max-width:480px;margin:0 auto;background:#fffaf5;box-shadow:0 12px 30px rgba(60,40,30,.18)';
+    document.body.appendChild(f);
+    f.animate([{ translate: '0 0' }, { translate: '0 -105%' }], { duration: 800, delay: 120, easing: 'cubic-bezier(.7,0,.2,1)', fill: 'forwards' })
+      .onfinish = function(){ f.remove(); };
   }
 
   var tocado = 0;                                  // para animar listas solo cuando la persona hizo algo
@@ -29,7 +59,7 @@
 
   new MutationObserver(function(cambios){
     var vistos = new Set();
-    function una(el, sube){ if(!vistos.has(el)){ vistos.add(el); aparecer(el, sube); } }
+    function una(el){ if(!vistos.has(el)){ vistos.add(el); aparecer(el); } }
     cambios.forEach(function(m){
       var el = m.target;
       if(el.nodeType !== 1 || el.closest('.sv-fantasma')) return;
@@ -38,7 +68,7 @@
         if(m.attributeName === 'hidden'){ antes = m.oldValue !== null; ahora = el.hidden; }
         else { antes = /(^|\s)hide(\s|$)/.test(m.oldValue || ''); ahora = el.classList.contains('hide'); }
         if(antes === ahora) return;
-        if(!ahora) una(el, el.matches('main,.velo,.gd-velo') ? 0 : 8);
+        if(!ahora) una(el);
         else if(esVentana(el)) despedir(el);
         return;
       }
@@ -46,12 +76,20 @@
         if(el === document.body && n.nodeType === 1 && !n.classList.contains('sv-fantasma') && (esVentana(n) || esAviso(n))) despedir(n);
       });
       if(!m.addedNodes.length) return;
-      if(el.id === 'app' && el.querySelector(':scope > .hero, :scope > .estado')) una(el);           // la invitación
-      else if(el.id === 'form' && document.getElementById('steps')){ una(el, 14); una(document.getElementById('h'), 8); una(document.getElementById('p'), 8); }
-      else if(el.id === 'lista' && Date.now() - tocado < 1500) una(el, 8);                           // invitados
-      else if(el.matches('button,.fb,.msg,.fmsg,#titulo,#sub')) una(el);                             // textos e iconos que cambian
+      if(el.id === 'app' && el.querySelector(':scope > .hero')){                     // la invitación terminó de cargar
+        var carga = [].filter.call(m.removedNodes, function(n){ return n.nodeType === 1 && n.matches('.estado'); })[0];
+        if(carga){ telon(carga); escalonar(el.querySelector(':scope > .hero').children, 40, 130); }
+      }
+      else if(el.id === 'form' && document.getElementById('steps')){                 // pasos de Crear
+        mover(el, { opacity: .3, translate: '36px 0' });
+        ['h', 'p'].forEach(function(i){ mover(document.getElementById(i), { opacity: .3, translate: '36px 0' }); });
+      }
+      else if(el.id === 'lista' && Date.now() - tocado < 1500) escalonar(el.children, 20, 45);
+      else if(el.matches('button,.fb,.msg,.fmsg,#titulo,#sub') && !vistos.has(el)){  // textos e iconos: un pequeño rebote
+        vistos.add(el); el.animate([{ scale: '.92' }, { scale: '1.04' }, { scale: '1' }], { duration: 300, easing: CURVA });
+      }
     });
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeOldValue: true, attributeFilter: ['hidden', 'class'] });
 
-  document.addEventListener('load', function(ev){ if(ev.target.classList && ev.target.classList.contains('foto-full')) aparecer(ev.target); }, true);
+  document.addEventListener('load', function(ev){ if(ev.target.classList && ev.target.classList.contains('foto-full')) subir(ev.target, 24); }, true);
 })();
