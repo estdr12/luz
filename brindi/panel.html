@@ -249,6 +249,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 <script src="supabase-config.js?v=2"></script>
 <script src="fotos.js?v=2"></script>
 <script src="musica.js?v=4"></script>
+<script src="vista.js?v=1"></script>
 <script>
 var KEY = 'brindi_borrador';
 /* Cierra la sesión de este navegador. Es local a propósito: no depende de que el servidor responda,
@@ -487,6 +488,7 @@ async function iniciar(){
     if(!inv){ await limpiarFotos(); location.replace('crear.html'); return; }
     inv = await subirFotos(inv);
     inv = await subirMusica(inv);
+    inv = await ponerVista(inv);
     limpiarFotos();
 
     var resumen = { invitados: 0, confirmados: 0, pases: 0 };
