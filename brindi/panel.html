@@ -557,6 +557,8 @@ q('cLibre').addEventListener('click', function(){ copiar(q('urlLibre').textConte
 q('menos').addEventListener('click', function(){ if(pasesN > 1){ pasesN--; pintarPases(); } });
 q('mas').addEventListener('click', function(){ if(pasesN < 20){ pasesN++; pintarPases(); } });
 q('otro').addEventListener('click', function(){ reiniciarPers(); q('gNombre').focus(); });
+/* Compara nombres sin fijarse en mayúsculas, acentos ni espacios de más */
+function claveNombre(n){ return String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
 q('fPers').addEventListener('submit', async function(ev){
   ev.preventDefault();
   var nombre = q('gNombre').value.trim(), msg = q('mPers'), b = q('crearLink');
@@ -564,6 +566,12 @@ q('fPers').addEventListener('submit', async function(ev){
   if(!nombre){ msg.textContent = 'Escribe el nombre del invitado o de la familia.'; q('gNombre').focus(); return; }
   b.disabled = true; b.textContent = 'Creando…';
   try {
+    var ya = await sb.from('invitados').select('nombre').eq('invitacion_id', ACTUAL.id);
+    if(ya.error) throw ya.error;
+    if(ya.data.some(function(g){ return claveNombre(g.nombre) === claveNombre(nombre); })){
+      msg.textContent = 'Ya tienes un invitado con ese nombre. Usa otro, por ejemplo agrega un apellido.';
+      b.disabled = false; b.textContent = 'Crear link'; q('gNombre').focus(); return;
+    }
     var r = await sb.from('invitados').insert({ invitacion_id: ACTUAL.id, tipo: 'personalizado', nombre: nombre, pases_asignados: pasesN }).select('codigo').single();
     if(r.error || !r.data) throw (r.error || new Error('sin respuesta'));
     var url = urlInv(r.data.codigo);
