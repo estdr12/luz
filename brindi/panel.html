@@ -398,6 +398,17 @@ async function subirFotos(inv){
 /* ---------- Pantalla ---------- */
 function linkInvitacion(inv){ return 'inv?i=' + encodeURIComponent(inv.slug); }
 var ACTUAL = null, RESUMEN = null;
+/* El aviso de «guardado» se desvanece y se encoge, para que la página suba sin brincos */
+function ocultarAviso(){
+  var t = q('toast');
+  if(t.hidden) return;
+  if(!t.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ t.hidden = true; return; }
+  t.style.overflow = 'hidden';
+  t.animate([{ opacity: 1, height: t.offsetHeight + 'px' },
+             { opacity: 0, transform: 'translateY(-10px)', height: t.offsetHeight + 'px', offset: .45 },
+             { opacity: 0, transform: 'translateY(-10px)', height: '0px', paddingTop: '0px', paddingBottom: '0px', marginBottom: '0px' }],
+            { duration: 600, easing: 'ease-in-out' }).onfinish = function(){ t.hidden = true; t.style.overflow = ''; };
+}
 function pintar(inv, resumen, nuevo){
   ACTUAL = inv; RESUMEN = resumen;
   var d = inv.datos;
@@ -418,6 +429,8 @@ function pintar(inv, resumen, nuevo){
   q('toast').hidden = !(aviso || nuevo);
   var falta = [d.pendientes ? 'tus fotos' : '', d.musica === 'propia' ? 'tu canción' : ''].filter(Boolean).join(' y ');
   if(falta){ q('toast').textContent = 'No pudimos subir ' + falta + '. Agrégalas de nuevo en Editar.'; q('toast').hidden = false; }
+  clearTimeout(ocultarAviso.t);
+  if(!falta && !q('toast').hidden) ocultarAviso.t = setTimeout(ocultarAviso, 3500);   // el aviso de que falló una subida sí se queda
   document.title = 'XV de ' + d.nombre + ' · Brindi';
   q('cargando').hidden = true; q('error').hidden = true; q('panel').hidden = false;
   if(location.hash === '#compartir' && !window.__abierto){ window.__abierto = true; abrirHoja(); pestana(true); }   // viene de «Agregar» en Invitados
