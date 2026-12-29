@@ -32,8 +32,11 @@ padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bott
 @media(max-width:420px){.top{gap:8px}.top .logo{font-size:26px}.ses{padding:4px 4px 4px 12px;gap:6px;font-size:13px}.ses button{padding:6px 11px;font-size:13px}.top .ses{max-width:205px}}
 
 /* eliminar invitación */
-.borrar{display:block;margin:34px auto 0;background:none;border:0;color:#b3261e;font:500 15px var(--sans);cursor:pointer;padding:10px 8px;text-decoration:underline;text-underline-offset:3px;opacity:.85}
-.borrar:hover{opacity:1}
+.verfila{display:flex;align-items:center;gap:10px;margin-top:22px}
+.verfila .btn{flex:1;min-width:0;width:auto;margin:0}
+.borrar{flex:none;width:54px;height:54px;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--mut);cursor:pointer}
+.borrar:hover{color:#b3261e}
+.borrar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .otra-cuenta{display:block;width:100%;margin:12px 0 0;background:none;border:0;color:var(--mut);font:500 15px var(--sans);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px 8px}
 .otra-cuenta:hover{color:var(--acc)}
 .btn.peligro{background:#b3261e;box-shadow:0 10px 24px rgba(179,38,30,.28)}
@@ -153,7 +156,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     <div class="fe" id="fe"></div>
   </section>
 
-  <a class="btn" id="ver" href="#" target="_blank" rel="noopener">Ver invitación completa</a>
+  <div class="verfila">
+    <a class="btn" id="ver" href="#" target="_blank" rel="noopener">Ver invitación completa</a>
+    <button class="borrar" type="button" id="borrar" aria-label="Eliminar invitación" title="Eliminar invitación"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3"/></svg></button>
+  </div>
 
   <div class="stats" aria-label="Resumen de confirmaciones">
     <div class="stat"><b id="sInv">0</b><span>Invitados</span></div>
@@ -167,7 +173,6 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
     <button class="act" type="button" id="abrirCompartir"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.3 10.8 7.4-3.6M8.3 13.2l7.4 3.6"/></svg>Compartir</button>
   </div>
 
-  <button class="borrar" type="button" id="borrar">Eliminar invitación</button>
 </main>
 
 <div class="velo" id="veloRep" hidden>
