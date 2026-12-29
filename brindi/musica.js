@@ -61,6 +61,11 @@ async function subirMusica(inv){
     '.mu-caja .mu-permiso{display:flex;gap:12px;align-items:center;margin:0 0 12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid var(--line,#e2d9d0);font:400 14px/1.4 var(--sans);cursor:pointer}' +
     '.mu-caja .mu-permiso input{appearance:none;-webkit-appearance:none;flex:none;width:24px;height:24px;margin:0;padding:0;border:2px solid var(--acc);border-radius:8px;background:#fff;cursor:pointer;display:grid;place-content:center}' +
     '.mu-caja .mu-permiso input:checked{background:var(--acc)}.mu-caja .mu-permiso input:checked::after{content:"✓";color:#fff;font:700 15px var(--sans)}' +
+    '.mu-caja .mia{display:flex;align-items:center;gap:14px;margin-top:10px;padding:14px 16px;border:1px solid var(--line,#e2d9d0);border-radius:22px;background:#fff;box-shadow:0 8px 24px rgba(60,40,30,.07)}' +
+    '.mu-play{flex:none;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}' +
+    '.mu-av{flex:1;min-width:0}.mu-av b{display:block;font:600 14px var(--sans)}' +
+    '.mu-caja .mu-av input{width:100%;margin:6px 0 2px;padding:0;border:0;box-shadow:none;background:transparent;accent-color:var(--acc)}' +
+    '.mu-av small{display:flex;justify-content:space-between;font:400 12px var(--sans);color:var(--mut,#6e6468)}' +
     '.mu-caja [hidden]{display:none!important}.mu-caja .fbtn:has(input:disabled){opacity:.5;cursor:default}';
   var estilo = document.createElement('style'); estilo.textContent = CSS; document.head.appendChild(estilo);
   function montar(campo){
@@ -75,7 +80,9 @@ async function subirMusica(inv){
     caja.innerHTML = '<button type="button" class="mu-sel" aria-expanded="false">♪ <span></span><i>▾</i></button>' +
       '<div class="mu-lista">' + opcion('', 'Sin música') +
         CANCIONES.map(function(c){ return opcion(c.archivo, c.nombre); }).join('') + '</div>' +
-      '<div class="mia" hidden style="margin-top:10px"><audio controls preload="none" style="width:100%"></audio></div>' +
+      '<div class="mia" hidden><audio preload="metadata"></audio>' +
+        '<button type="button" class="mu-play" aria-label="Reproducir tu canción"></button>' +
+        '<div class="mu-av"><b>Tu canción</b><input type="range" min="0" max="1000" value="0" aria-label="Avance de la canción"><small><span>0:00</span><span>--:--</span></small></div></div>' +
       '<button type="button" class="abrir" style="' + BOTON + ';margin-top:12px">¿Tienes tu canción? Subir archivo</button>' +
       '<div class="subir" hidden style="margin-top:12px">' +
         '<label class="mu-permiso"><input type="checkbox"><span>Confirmo que tengo permiso para usar esta canción</span></label>' +
@@ -86,6 +93,27 @@ async function subirMusica(inv){
         ok = caja.querySelector('input[type="checkbox"]'), file = caja.querySelector('input[type="file"]'),
         sel = caja.querySelector('.mu-sel'), lista = caja.querySelector('.mu-lista'),
         msg = caja.querySelector('.fmsg'), prueba = new Audio(), sonando = null;
+    /* Reproductor de la canción propia */
+    var bp = mia.querySelector('.mu-play'), barra = mia.querySelector('input'), tiempos = mia.querySelectorAll('span');
+    function reloj(x){ return isFinite(x) ? Math.floor(x / 60) + ':' + ('0' + Math.floor(x % 60)).slice(-2) : '--:--'; }
+    function icono(){
+      var suena = !audioMio.paused;
+      bp.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+        (suena ? '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/>' : '<path d="M8 5.5v13l11-6.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>') + '</svg>';
+      bp.setAttribute('aria-label', suena ? 'Pausar tu canción' : 'Reproducir tu canción');
+    }
+    function avance(){
+      tiempos[0].textContent = reloj(audioMio.currentTime); tiempos[1].textContent = reloj(audioMio.duration);
+      barra.value = audioMio.duration ? Math.round(audioMio.currentTime / audioMio.duration * 1000) : 0;
+    }
+    bp.addEventListener('click', function(){
+      if(!audioMio.paused){ audioMio.pause(); return; }
+      parar(); audioMio.play().catch(function(){ msg.textContent = 'No se pudo reproducir esa canción.'; });
+    });
+    barra.addEventListener('input', function(ev){ ev.stopPropagation(); if(audioMio.duration) audioMio.currentTime = barra.value / 1000 * audioMio.duration; });
+    ['play', 'pause', 'emptied'].forEach(function(n){ audioMio.addEventListener(n, icono); });
+    ['loadedmetadata', 'timeupdate', 'emptied'].forEach(function(n){ audioMio.addEventListener(n, avance); });
+    icono();
     function parar(){ prueba.pause(); if(sonando) sonando.textContent = '▶ Escuchar'; sonando = null; }
     function propia(v){ return v === 'propia' || /^https:/.test(v); }
     function pintar(){
@@ -96,7 +124,7 @@ async function subirMusica(inv){
       var elegida = CANCIONES.filter(function(c){ return c.archivo === v; })[0];
       sel.querySelector('span').textContent = elegida ? elegida.nombre : propia(v) ? 'Tu canción' : 'Elegir canción';
       mia.hidden = !propia(v);
-      if(/^https:/.test(v)) audioMio.src = v;
+      if(/^https:/.test(v)){ if(audioMio.getAttribute('src') !== v) audioMio.src = v; }
       else if(v === 'propia') cajaMusica().then(function(a){ if(a) audioMio.src = URL.createObjectURL(a); }).catch(function(){});
     }
     function poner(v){ campo.value = v; campo.dispatchEvent(new Event('input', { bubbles: true })); pintar(); }
@@ -110,7 +138,7 @@ async function subirMusica(inv){
       var b = ev.target.closest('[data-oir]'); if(!b) return;
       var otra = sonando !== b; parar();
       if(!otra) return;
-      sonando = b; b.textContent = '❚❚ Pausar'; prueba.src = b.dataset.oir;
+      audioMio.pause(); sonando = b; b.textContent = '❚❚ Pausar'; prueba.src = b.dataset.oir;
       prueba.play().catch(function(){ parar(); msg.textContent = 'No se pudo reproducir esa canción.'; });
     });
     prueba.addEventListener('ended', parar);

@@ -93,7 +93,7 @@ p{margin:6px 0;font-size:20px;line-height:1.45}
 .fb.ok{color:#2e7d4f}.fb.err{color:#b3261e}
 .priv{text-align:center;font-size:14px;line-height:1.45;opacity:.75;margin:6px auto 0;max-width:340px}.priv a{color:inherit;text-underline-offset:3px}
 .player{display:flex;align-items:center;gap:16px;max-width:360px;margin:6px auto 0;padding:18px;background:#fff;border:1px solid var(--acc);border-radius:24px;box-shadow:0 10px 30px rgba(60,40,30,.08)}
-.player button{flex:none;width:60px;height:60px;border:0;border-radius:50%;background:var(--acc);color:#fff;font-size:20px;cursor:pointer}
+.player button{flex:none;width:60px;height:60px;border:0;border-radius:50%;background:var(--acc);color:#fff;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .pm{flex:1;min-width:0}
 .eq{display:flex;align-items:flex-end;justify-content:space-between;height:28px}
 .eq i{width:4px;height:28px;border-radius:4px;background:var(--acc);transform-origin:bottom;transform:scaleY(.25);animation:eq .9s ease-in-out infinite alternate paused}
@@ -404,10 +404,14 @@ function render(){
 function musicaValida(u){
   return typeof u === 'string' && (/^cancion-[123]\.mp3$/.test(u) || u.indexOf(SUPABASE_URL + '/storage/v1/object/public/musica/') === 0);
 }
+function iconoMusica(suena){
+  return '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    (suena ? '<rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/>' : '<path d="M8 5.5v13l11-6.5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>') + '</svg>';
+}
 function musicaSec(c){
   if(!musicaValida(c.musica)) return '';
   return '<section data-s="musica" class="rv"><h2>Mi canción</h2><div class="player" id="player">' +
-    '<button type="button" id="pl" aria-label="Reproducir canción">▶</button>' +
+    '<button type="button" id="pl" aria-label="Reproducir canción">' + iconoMusica(false) + '</button>' +
     '<div class="pm"><div class="eq" aria-hidden="true">' + new Array(17).join('<i></i>') + '</div>' +
     '<input type="range" id="pr" min="0" max="1000" value="0" aria-label="Avance de la canción">' +
     '<div class="pt"><span id="pa">0:00</span><span id="pd">--:--</span></div></div></div></section>';
@@ -419,7 +423,7 @@ function activarMusica(){
   function t(s){ return isFinite(s) ? Math.floor(s / 60) + ':' + ('0' + Math.floor(s % 60)).slice(-2) : '--:--'; }
   function estadoBoton(){
     var suena = !audio.paused;
-    b.textContent = suena ? '❚❚' : '▶'; b.setAttribute('aria-label', suena ? 'Pausar canción' : 'Reproducir canción');
+    b.innerHTML = iconoMusica(suena); b.setAttribute('aria-label', suena ? 'Pausar canción' : 'Reproducir canción');
     caja.classList.toggle('suena', suena);
   }
   b.addEventListener('click', function(){ if(audio.paused) audio.play().catch(function(e){ console.error(e); }); else audio.pause(); });
