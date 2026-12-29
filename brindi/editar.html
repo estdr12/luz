@@ -15,7 +15,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--sans);overflow-x:clip;
 padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-.wrap{max-width:640px;margin:0 auto;padding:0 16px 24px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
 [hidden]{display:none!important}
 
 .top{display:flex;align-items:center;padding:16px 0 6px}
@@ -590,7 +590,7 @@ cargar();
 </script>
 <script>
 (function(){
-  var N = { musica:'Nuestra canción', mensaje:'Mensaje para tus invitados', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Código de vestimenta', regalo:'Sugerencia de regalo', confirmar:'Confirmación de asistencia' };
+  var N = { musica:'Mi canción', mensaje:'Mensaje para tus invitados', cuenta:'Cuenta regresiva', familia:'Mi familia', lugar:'Ceremonia y recepción', itinerario:'Itinerario', vestimenta:'Código de vestimenta', regalo:'Sugerencia de regalo', confirmar:'Confirmación de asistencia' };
   function orden(campo){
     var f = document.querySelector('[data-k="foto"]'), n = f ? f.value.split(' ').filter(Boolean).length : 0;
     var base = Object.keys(N), l = campo.value.split(' ').filter(Boolean);
@@ -628,7 +628,7 @@ cargar();
     if(ev.pointerType !== 'mouse' && !ev.target.closest('.asa')) return;   // en celular se arrastra del asa, para poder deslizar la página
     ev.preventDefault();
     var agarre = ev.clientY - fila.getBoundingClientRect().top, y = ev.clientY;
-    fila.style.position = 'relative'; fila.style.zIndex = 5; fila.style.boxShadow = '0 12px 28px rgba(60,30,40,.2)';
+    fila.style.position = 'relative'; fila.style.zIndex = 5; fila.style.boxShadow = '0 12px 28px rgba(60,40,30,.18)'; fila.style.outline = '2px solid var(--acc)';
     function colocar(){
       fila.style.transform = '';
       var h = fila.offsetHeight, centro = y - agarre + h / 2;
@@ -642,20 +642,23 @@ cargar();
     function mover(e){ y = e.clientY; if(y < 60) scrollBy(0, -12); else if(y > innerHeight - 60) scrollBy(0, 12); colocar(); }
     function soltar(){
       removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); removeEventListener('pointercancel', soltar);
-      fila.style.transform = fila.style.boxShadow = fila.style.zIndex = '';
+      var desde = fila.style.transform, quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      fila.style.transform = '';
+      if(desde && !quieto && fila.animate) fila.animate([{ transform: desde }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      setTimeout(function(){ fila.style.boxShadow = fila.style.outline = fila.style.zIndex = fila.style.position = ''; }, quieto ? 0 : 290);
       guardar(c, caja);
     }
     addEventListener('pointermove', mover); addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
   }
   /* ---------- Ojito: mostrar u ocultar cada sección ---------- */
   var SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
-  var FALTA = { mensaje:['un mensaje para tus invitados', '[data-k="mensaje"]', 0], familia:['el nombre de tus padres', '[data-k="padres"]', 2],
+  var FALTA = { musica:['una canción', '.mu-sel', 0], mensaje:['un mensaje para tus invitados', '[data-k="mensaje"]', 0], familia:['el nombre de tus padres', '[data-k="padres"]', 2],
     lugar:['el lugar de la ceremonia o recepción', '[data-k="ceremonia.lugar"]', 1], itinerario:['al menos una actividad', '#itin input, [data-k="itin"]', 1],
     vestimenta:['el código de vestimenta', '[data-k="vestimenta"]', 2], regalo:['un mensaje de regalo o una cuenta', '[data-k="regalos.texto"]', 3] };
   function t(v){ return String(v || '').trim(); }
   function llena(k){
     if(!FALTA[k]) return true;
-    return !!{ mensaje: t(D.mensaje), familia: t(D.padres), lugar: t(D.ceremonia.lugar) || t(D.recepcion.lugar),
+    return !!{ musica: t(D.musica), mensaje: t(D.mensaje), familia: t(D.padres), lugar: t(D.ceremonia.lugar) || t(D.recepcion.lugar),
       itinerario: (D.itin || []).some(function(i){ return t(i.evento); }), vestimenta: t(D.vestimenta), regalo: t(D.regalos.texto) || t(D.regalos.cuenta) }[k];
   }
   function ocultas(){ return (D.ocultas || '').split(' ').filter(Boolean); }
@@ -674,7 +677,7 @@ cargar();
       var f = FALTA[k];
       if(typeof STEPS !== 'undefined' && typeof mostrar === 'function'){ paso = f[2]; mostrar(); }   // en crear, ir al paso
       var el = document.querySelector(f[1]) || document.getElementById('itin');
-      var av = document.createElement('p'); av.setAttribute('role', 'alert'); av.textContent = 'Para mostrar esta sección, escribe ' + f[0] + '.';
+      var av = document.createElement('p'); av.setAttribute('role', 'alert'); av.textContent = 'Para mostrar esta sección, ' + (k === 'musica' ? 'elige ' : 'escribe ') + f[0] + '.';
       av.style.cssText = 'color:var(--acc);font-weight:600;margin:8px 0';
       if(el){ el.before(av); av.scrollIntoView({ behavior: 'smooth', block: 'center' }); if(el.focus) el.focus({ preventScroll: true }); setTimeout(function(){ av.remove(); }, 6000); }
       return;
@@ -693,15 +696,15 @@ cargar();
     var l = orden(c); caja.textContent = '';
     l.forEach(function(k){
       var fila = document.createElement('div'); fila.dataset.o = k;
-      fila.style.cssText = 'display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px;margin-bottom:8px;cursor:grab;user-select:none;-webkit-user-select:none';
+      fila.style.cssText = 'display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 6px;margin-bottom:8px;cursor:grab;user-select:none;-webkit-user-select:none';
       var asa = document.createElement('span'); asa.className = 'asa'; asa.textContent = '≡'; asa.setAttribute('aria-hidden', 'true');
-      asa.style.cssText = 'touch-action:none;padding:6px 12px;font-size:22px;color:var(--mut)';
-      var t = document.createElement('span'); t.style.flex = '1'; t.textContent = N[k] || 'Foto ' + k.slice(4);
+      asa.style.cssText = 'flex:none;touch-action:none;padding:6px 8px;font-size:22px;color:var(--mut)';
+      var t = document.createElement('span'); t.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35'; t.textContent = N[k] || 'Foto ' + k.slice(4);
       fila.append(asa, t);
       [-1, 1].forEach(function(d){
         var b = document.createElement('button'); b.type = 'button'; b.textContent = d < 0 ? '↑' : '↓';
         b.setAttribute('aria-label', (d < 0 ? 'Subir ' : 'Bajar ') + t.textContent);
-        b.style.cssText = 'width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--bg);color:var(--acc);font-size:18px;cursor:pointer';
+        b.style.cssText = 'width:36px;height:36px;padding:0;flex:none;border:0;border-radius:50%;background:var(--bg);color:var(--acc);font-size:18px;cursor:pointer';
         b.addEventListener('click', function(){
           var otra = d < 0 ? fila.previousElementSibling : fila.nextElementSibling; if(!otra) return;
           animar(caja, function(){ if(d < 0) otra.before(fila); else otra.after(fila); });
@@ -710,16 +713,16 @@ cargar();
         fila.appendChild(b);
       });
       var o = document.createElement('button'); o.type = 'button'; o.className = 'ojo';
-      o.style.cssText = 'width:40px;height:40px;flex:none;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center';
+      o.style.cssText = 'width:36px;height:36px;padding:0;flex:none;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center';
       o.addEventListener('click', function(){ tocarOjo(c, k); });
       t.after(o);
       fila.addEventListener('pointerdown', function(ev){ arrastrar(ev, c, caja, fila); });
       caja.appendChild(fila);
     });
     topes(caja); ojos();
-    if(!caja.nextElementSibling || !caja.nextElementSibling.matches('.reset')){
+    if(!c.previousElementSibling || !c.previousElementSibling.matches('.reset')){
       var r = document.createElement('button'); r.type = 'button'; r.className = 'reset'; r.textContent = 'Restablecer orden';
-      r.style.cssText = 'display:block;margin:8px auto 0;padding:11px 22px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--acc);font:600 15px var(--sans);cursor:pointer';
+      r.style.cssText = 'display:block;margin:4px 0 12px;padding:9px 18px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--acc);font:600 15px var(--sans);cursor:pointer';
       r.addEventListener('click', function(){
         var antes = {}; filas(caja).forEach(function(e){ antes[e.dataset.o] = e.getBoundingClientRect().top; });
         c.value = ''; c.dispatchEvent(new Event('input', { bubbles: true })); pintar();
@@ -729,7 +732,7 @@ cargar();
           if(d && e.animate) e.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
         });
       });
-      caja.after(r);
+      c.before(r);
     }
   }
   new MutationObserver(function(ms){
