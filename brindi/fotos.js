@@ -2,7 +2,7 @@
    quitadas: enlaces que se acaban de quitar; se borran de inmediato.
    Las demás fotos sin usar se borran solo si tienen más de un día, para no tocar una subida reciente sin guardar. */
 function fotosDe(d){
-  return [].concat((d && d.fotos) || [], (d && d.foto) || [], (d && d.musica) || []).filter(Boolean);
+  return [].concat((d && d.fotos) || [], (d && d.vista) || [], (d && d.foto) || [], (d && d.musica) || []).filter(Boolean);
 }
 async function limpiarFotos(quitadas){
   function archivo(u){ return decodeURIComponent(String(u).split('?')[0].split('/').pop()); }
