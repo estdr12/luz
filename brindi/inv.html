@@ -443,17 +443,29 @@ async function avisoOrden(){
     var r = await sb.from('invitaciones').select('id').eq('slug', SLUG).eq('owner_id', ses.user.id);
     if(r.error || !r.data.length) return;
     var caja = document.createElement('div');
-    caja.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);padding:6px 6px 6px 18px;background:#fff;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.22);font:500 14px/1.35 system-ui,sans-serif;color:#2a2125;text-align:left';
+    caja.style.cssText = 'box-sizing:border-box;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:900;display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100% - 24px);padding:6px 6px 6px 18px;background:#fff;border-radius:99px;box-shadow:0 10px 30px rgba(0,0,0,.22);font:500 14px/1.35 system-ui,sans-serif;color:#2a2125;text-align:left';
     caja.innerHTML = '<span>¿No te gusta el orden de las secciones?</span>' +
       '<a href="editar.html#orden" style="flex:none;padding:11px 16px;border-radius:99px;background:#a85a69;color:#fff;font-weight:600;text-decoration:none">Cambiar</a>' +
       '<button type="button" aria-label="Cerrar aviso" style="flex:none;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#6e6468;font-size:22px;cursor:pointer">&times;</button>';
     caja.querySelector('button').addEventListener('click', function(){       // la X pregunta antes de quitarlo
+      var antes = caja.getBoundingClientRect();
       var est = 'flex:none;padding:11px 16px;border-radius:99px;font:600 14px system-ui,sans-serif;cursor:pointer;';
       caja.style.flexWrap = 'wrap'; caja.style.justifyContent = 'center'; caja.style.borderRadius = '24px'; caja.style.padding = '14px';
       caja.innerHTML = '<span style="width:100%;text-align:center;margin-bottom:6px">¿Cómo quieres cerrar este aviso?</span>' +
         '<button type="button" style="' + est + 'border:1px solid #e2d9d0;background:#fff;color:#2a2125">Solo cerrar</button>' +
         '<button type="button" style="' + est + 'border:0;background:#a85a69;color:#fff">No volver a mostrar</button>';
       var b = caja.querySelectorAll('button');
+      /* El recuadro crece del tamaño anterior al nuevo y el contenido nuevo aparece suave */
+      if(caja.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+        var ahora = caja.getBoundingClientRect(), curva = 'cubic-bezier(.2,.8,.2,1)';
+        caja.style.overflow = 'hidden';
+        caja.animate([{ width: antes.width + 'px', height: antes.height + 'px', borderRadius: '99px' },
+                      { width: ahora.width + 'px', height: ahora.height + 'px', borderRadius: '24px' }],
+                     { duration: 380, easing: curva }).onfinish = function(){ caja.style.overflow = ''; };
+        [].forEach.call(caja.children, function(el){
+          el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 100, easing: curva, fill: 'backwards' });
+        });
+      }
       b[0].addEventListener('click', function(){ caja.remove(); });
       b[1].addEventListener('click', function(){ try { localStorage.setItem(NO_VER, '1'); } catch(e){} caja.remove(); });
     });
