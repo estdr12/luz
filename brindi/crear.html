@@ -188,7 +188,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
-<script src="guardia.js?v=2"></script>
+<script src="guardia.js?v=3"></script>
 <script>
 /* ---------- Datos de la invitación (mismos nombres que CONFIG de inv.html) ---------- */
 var D = {
@@ -522,10 +522,17 @@ q('back').addEventListener('click', function(){
 
 mostrar(); vista();
 
+/* Borra las fotos y la canción guardadas en este navegador, salvo que haya una invitación esperando cuenta */
+function borrarArchivos(){
+  try { if(localStorage.getItem('brindi_borrador')) return Promise.resolve(); } catch(e){}
+  var borrado = Promise.all([cajaFotos([]), cajaMusica(null)]).catch(function(){});
+  return Promise.race([borrado, new Promise(function(ok){ setTimeout(ok, 1500); })]);
+}
+
 /* Si ya escribió algo y intenta salir (botón Atrás, botón del teléfono o enlaces), avisa que se perderá */
 Guardia.iniciar({
   haySinGuardar: function(){ return sucio; },
-  descartar: function(){ sucio = false; },
+  descartar: function(){ sucio = false; return borrarArchivos(); },
   destino: 'index.html',
   titulo: '¿Salir sin terminar?',
   texto: 'Todo lo que llevas escrito de tu invitación se perderá y tendrás que empezar de nuevo.',
@@ -554,6 +561,7 @@ if(typeof sb !== 'undefined'){
   async function cerrarSesion(){
     var b = q('salir'); b.disabled = true; b.textContent = 'Saliendo…';
     try { await sb.auth.signOut(); } catch(e){}
+    if(sucio) await borrarArchivos();
     sucio = false;
     location.href = 'login.html';
   }
@@ -749,7 +757,7 @@ function cajaFotos(valor){
         var file = ev.target, msg = caja.querySelector('p');
         try {
           for(var a of [].slice.call(file.files, 0, 4 - FOTOS.length)) FOTOS.push(await reducir(a));
-          await cajaFotos(FOTOS); pintar();
+          sucio = true; await cajaFotos(FOTOS); pintar();
         } catch(e){ msg.textContent = 'No se pudo agregar esa foto. Podrás subirla en Editar.'; }
         file.value = '';
       });
@@ -774,5 +782,6 @@ function cajaFotos(valor){
 </script>
 <script src="musica.js?v=6"></script>
 <script src="orden-tarjetas.js?v=2"></script>
+<script src="navegador.js?v=1"></script>
 </body>
 </html>

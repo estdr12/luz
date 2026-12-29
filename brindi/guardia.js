@@ -72,7 +72,7 @@ var Guardia = (function(){
     if(focoPrevio && focoPrevio.focus) focoPrevio.focus();
   }
   function salirA(url){
-    if(cfg && cfg.haySinGuardar()) preguntar(function(){ cfg.descartar(); location.href = url; });
+    if(cfg && cfg.haySinGuardar()) preguntar(function(){ Promise.resolve(cfg.descartar()).then(function(){ location.href = url; }); });
     else location.href = url;
   }
 
@@ -86,8 +86,11 @@ var Guardia = (function(){
     if(cfg.haySinGuardar()){
       history.pushState({ brindiGuardia: 1 }, '', location.href);                       // nos quedamos aquí mientras la persona decide
       preguntar(function(){
-        saliendo = true; cfg.descartar(); history.go(-2);
-        setTimeout(function(){ location.href = cfg.destino || 'index.html'; }, 400);    // si no había página anterior
+        saliendo = true;
+        Promise.resolve(cfg.descartar()).then(function(){
+          history.go(-2);
+          setTimeout(function(){ location.href = cfg.destino || 'index.html'; }, 400);  // si no había página anterior
+        });
       });
     } else {
       saliendo = true; history.back();
@@ -150,7 +153,7 @@ var Guardia = (function(){
       if((a.target && a.target !== '_self') || a.hasAttribute('download') || !h || h.charAt(0) === '#' || /^(mailto:|tel:|javascript:)/i.test(h)) return;
       if(!cfg.haySinGuardar()) return;
       ev.preventDefault();
-      preguntar(function(){ cfg.descartar(); location.href = a.href; });
+      preguntar(function(){ Promise.resolve(cfg.descartar()).then(function(){ location.href = a.href; }); });
     });
     /* Cerrar la pestaña o recargar: aquí el navegador pone su propio aviso, que no se puede personalizar */
     window.addEventListener('pagehide', volcar);
