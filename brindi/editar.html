@@ -289,7 +289,10 @@ function aDatos(){
     portada: portadaValida(D.portada),
     marco: marcoValido(D.marco),
     fuente: fuenteValida(D.fuente),
-    mensajeWa: (INV.datos && INV.datos.mensajeWa) || ''
+    mensajeWa: (INV.datos && INV.datos.mensajeWa) || '',
+    vista: (INV.datos && INV.datos.vista) || '',
+    vistaDe: (INV.datos && INV.datos.vistaDe) || '',
+    zona: (INV.datos && INV.datos.zona) || Intl.DateTimeFormat().resolvedOptions().timeZone || ''
   };
 }
 
@@ -321,9 +324,12 @@ function dibujar(){
 }
 
 /* ---------- Validación (mismas reglas que al crear) ---------- */
+function hoy(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function validar(){
   if(!D.nombre.trim()) return [0, 'Escribe el nombre de la quinceañera.'];
   if(!D.fecha) return [0, 'Elige la fecha de tu fiesta.'];
+  /* Solo si cambió la fecha: después de la fiesta se puede seguir editando lo demás */
+  if(D.fecha !== (INV.datos && INV.datos.fecha) && D.fecha < hoy()) return [0, 'Esa fecha ya pasó. Revisa el día y el año.'];
   var n = 0;
   for(var k of ['ceremonia', 'recepcion']){
     var e = D[k];
@@ -745,6 +751,6 @@ cargar();
 </script>
 <script src="musica.js?v=6"></script>
 <script src="orden-tarjetas.js?v=2"></script>
-<script src="suave.js?v=3"></script>
+<script src="suave.js?v=4"></script>
 </body>
 </html>

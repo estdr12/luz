@@ -284,10 +284,12 @@ function vista(){
 }
 
 /* ---------- Validación y envío ---------- */
+function hoy(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function validar(i){
   if(i === 0){
     if(!D.nombre.trim()) return 'Escribe el nombre de la quinceañera.';
     if(!D.fecha) return 'Elige la fecha de tu fiesta.';
+    if(D.fecha < hoy()) return 'Esa fecha ya pasó. Revisa el día y el año.';
   }
   if(i === 1){
     var n = 0;
@@ -309,7 +311,7 @@ function validar(i){
 }
 function crear(){
   var itin = itLimpio().slice(0, 30);
-  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, musica: D.musica, foto: '', orden: D.orden ? D.orden.split(' ') : null, ocultas: (D.ocultas || '').split(' ').filter(Boolean), pendientes: (window.FOTOS || []).length, ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
+  var o = { nombre: D.nombre.trim(), mensaje: D.mensaje.trim(), fecha: D.fecha, zona: Intl.DateTimeFormat().resolvedOptions().timeZone || '', musica: D.musica, foto: '', orden: D.orden ? D.orden.split(' ') : null, ocultas: (D.ocultas || '').split(' ').filter(Boolean), pendientes: (window.FOTOS || []).length, ceremonia: D.ceremonia, recepcion: D.recepcion, itinerario: itin,
     padres: D.padres.trim(), padrinos: pdTexto(), vestimenta: D.vestimenta.trim(), notaVestimenta: D.notaVestimenta.trim(), regalos: D.regalos, color: D.color, portada: portadaValida(D.portada), marco: marcoValido(D.marco), fuente: fuenteValida(D.fuente) };
   /* El panel lee este borrador, lo guarda en la base de datos y arma los links.
      Si no hay sesión, el panel manda a crear cuenta y vuelve a guardarlo. */
@@ -783,6 +785,6 @@ function cajaFotos(valor){
 <script src="musica.js?v=6"></script>
 <script src="orden-tarjetas.js?v=2"></script>
 <script src="navegador.js?v=1"></script>
-<script src="suave.js?v=3"></script>
+<script src="suave.js?v=4"></script>
 </body>
 </html>

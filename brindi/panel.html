@@ -199,7 +199,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
   </div>
 </div>
 
-<div class="velo" id="velo" hidden>
+<div class="velo" id="velo" data-sin-salida hidden>
   <div class="hoja" id="hoja" role="dialog" aria-modal="true" aria-labelledby="hTit" tabindex="-1">
     <button class="x" type="button" id="cerrar" aria-label="Cerrar">&times;</button>
     <h2 id="hTit">Compartir invitación</h2>
@@ -264,7 +264,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
 <script src="fotos.js?v=2"></script>
-<script src="musica.js?v=4"></script>
+<script src="musica.js?v=6"></script>
 <script src="vista.js?v=1"></script>
 <script>
 var KEY = 'brindi_borrador';
@@ -295,7 +295,7 @@ function limpiar(b){
   function ev(e){ e = e || {}; return { hora: s(e.hora, 5), lugar: s(e.lugar, 120), direccion: s(e.direccion, 200), mapa: /^https?:\/\//i.test(e.mapa || '') ? s(e.mapa, 500) : '' }; }
   var r = b.regalos || {};
   return {
-    nombre: s(b.nombre, 40).trim(), mensaje: s(b.mensaje, 600), fecha: b.fecha, foto: '',
+    nombre: s(b.nombre, 40).trim(), mensaje: s(b.mensaje, 600), fecha: b.fecha, zona: s(b.zona, 60), foto: '',
     ceremonia: ev(b.ceremonia), recepcion: ev(b.recepcion),
     itinerario: (Array.isArray(b.itinerario) ? b.itinerario : []).slice(0, 30).map(function(i){ return { hora: s(i && i.hora, 5), evento: s(i && i.evento, 120) }; }),
     padres: s(b.padres, 120), padrinos: s(b.padrinos, 500), vestimenta: s(b.vestimenta, 60), notaVestimenta: s(b.notaVestimenta, 200),
@@ -306,7 +306,7 @@ function limpiar(b){
     fuente: ['caligrafica', 'elegante', 'moderna'].indexOf(b.fuente) > -1 ? b.fuente : 'caligrafica',
     orden: Array.isArray(b.orden) ? b.orden.slice(0, 20).map(function(k){ return s(k, 20); }) : null,
     ocultas: (Array.isArray(b.ocultas) ? b.ocultas : []).slice(0, 20).map(function(k){ return s(k, 20); }),
-    musica: /^(cancion-[123]\.mp3|propia)$/.test(b.musica) ? b.musica : '',
+    musica: /^(cancion-\d+\.mp3|propia)$/.test(b.musica) ? b.musica : '',
     pendientes: Math.min(4, Math.max(0, parseInt(b.pendientes, 10) || 0))
   };
 }
@@ -548,10 +548,18 @@ function copiar(txt, btn){
   if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, viejo); else viejo();
 }
 function pestana(pers){
+  var hoja = q('hoja'), antes = hoja.offsetHeight;
   q('tabsC').classList.toggle('pers', pers);
   q('tLibre').classList.toggle('on', !pers); q('tPers').classList.toggle('on', pers);
   q('vLibre').hidden = pers; q('vPers').hidden = !pers;
   q('mPers').textContent = '';
+  /* La hoja cambia de alto suavemente; el contenido no se desvanece, para que no destelle */
+  var ahora = hoja.offsetHeight;
+  if(antes && antes !== ahora && hoja.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    hoja.style.overflow = 'hidden';
+    hoja.animate([{ height: antes + 'px' }, { height: ahora + 'px' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' })
+      .onfinish = function(){ hoja.style.overflow = ''; };
+  }
 }
 function pintarPases(){ q('gPases').innerHTML = '<b>' + pasesN + '</b> ' + (pasesN === 1 ? 'pase' : 'pases'); }
 function reiniciarPers(){
@@ -699,6 +707,6 @@ q('salir').addEventListener('click', async function(){
 q('reintentar').addEventListener('click', iniciar);
 iniciar();
 </script>
-<script src="suave.js?v=3"></script>
+<script src="suave.js?v=4"></script>
 </body>
 </html>

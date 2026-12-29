@@ -136,7 +136,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc,#a85a69);outlin
 <body>
 <div id="app"><div class="estado" role="status"><div class="spin"></div><p>Cargando invitación…</p></div></div>
 
-<script src="suave.js?v=3"></script>
+<script src="suave.js?v=4"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script src="supabase-config.js?v=2"></script>
 <script>
@@ -152,7 +152,7 @@ var MAX_LIBRE = 6;          // pases a elegir en el link libre
 var CONFIG = null;          // datos de la invitación (vienen de la base)
 var INV = null;             // invitado del link personalizado: { nombre, pases, estado }
 
-var BASE = { musica: '', nombre: '', foto: '', fotos: null, orden: null, ocultas: null, mensaje: '', fecha: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco', fuente: 'caligrafica' };
+var BASE = { musica: '', nombre: '', foto: '', fotos: null, orden: null, ocultas: null, mensaje: '', fecha: '', zona: '', ceremonia: {}, recepcion: {}, padres: '', padrinos: '', vestimenta: '', notaVestimenta: '', itinerario: [], regalos: {}, color: '#b76e79', portada: 'clasica', marco: 'arco', fuente: 'caligrafica' };
 function normalizar(d){
   var c = {};
   for(var k in BASE) c[k] = (d && d[k] != null) ? d[k] : BASE[k];
@@ -359,13 +359,31 @@ function plantilla(c){
 }
 
 /* ============ CUENTA REGRESIVA ============ */
+/* Convierte la hora del lugar de la fiesta al momento exacto, sin importar dónde esté el invitado.
+   Sin zona guardada (invitaciones anteriores) usa la hora del celular, como antes. */
+function momento(y, m, d, h, min){
+  try {
+    if(!CONFIG.zona) throw 0;
+    var f = new Intl.DateTimeFormat('en-US', { timeZone: CONFIG.zona, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+    var meta = Date.UTC(y, m - 1, d, h, min), t = meta;
+    for(var i = 0; i < 2; i++){                       // la segunda vuelta ajusta los cambios de horario
+      var v = {}; f.formatToParts(new Date(t)).forEach(function(p){ v[p.type] = +p.value; });
+      t += meta - Date.UTC(v.year, v.month - 1, v.day, v.hour, v.minute);
+    }
+    return new Date(t);
+  } catch(e){ return new Date(y, m - 1, d, h, min); }
+}
+function hoyEnLaFiesta(p){
+  var n = new Date(), inicio = momento(+p[0], +p[1], +p[2], 0, 0);
+  return n >= inicio && n - inicio < 864e5;
+}
 function tick(){
   var box = $('cd'); if(!box) return;
   if(!CONFIG.fecha){ box.innerHTML = ''; return; }
   var p = CONFIG.fecha.split('-'), t = ((CONFIG.ceremonia && CONFIG.ceremonia.hora) || (CONFIG.recepcion && CONFIG.recepcion.hora) || '00:00').split(':');
-  var diff = new Date(p[0], p[1]-1, p[2], t[0], t[1]) - new Date();
+  var diff = momento(+p[0], +p[1], +p[2], +t[0], +t[1]) - new Date();
   if(diff < 0){
-    var esHoy = new Date(p[0], p[1]-1, p[2]).toDateString() === new Date().toDateString();
+    var esHoy = hoyEnLaFiesta(p);
     box.innerHTML = esHoy ? '<p>¡Hoy es el gran día!</p>' : '<p>¡Gracias por acompañarme!</p>';
     return;
   }
@@ -403,7 +421,7 @@ function render(){
 
 /* ============ CANCIÓN: sección con reproductor; se descarga solo al tocar play ============ */
 function musicaValida(u){
-  return typeof u === 'string' && (/^cancion-[123]\.mp3$/.test(u) || u.indexOf(SUPABASE_URL + '/storage/v1/object/public/musica/') === 0);
+  return typeof u === 'string' && (/^cancion-\d+\.mp3$/.test(u) || u.indexOf(SUPABASE_URL + '/storage/v1/object/public/musica/') === 0);
 }
 function iconoMusica(suena){
   return '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
