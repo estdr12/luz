@@ -5,14 +5,14 @@
 
 <!-- 🔒 Bloquea zoom en móvil -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta property="og:title" content="Susan XV" />
-  <meta property="og:image" content="https://luzinvitaciones.com/Susan/img/pre.png" />
+<meta property="og:title" content="Keyla XV" />
+  <meta property="og:image" content="https://luzinvitaciones.com/Keyla/img/preb.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:type" content="website" />
 
 
-<title>Susan XV</title>
+<title>Keyla XV</title>
 
 <style>
 
@@ -75,7 +75,7 @@ body::-webkit-scrollbar {
 .botonfotos {
   display: inline-block;
   padding: 12px 24px;
-  background: #73101b;
+  background: #c252b9;
   color: white;
   text-decoration: none;
   border-radius: 30px;
@@ -421,7 +421,7 @@ a:focus {
 
   border: none;              /* 🔥 quita el borde */
   border-radius: 30px;       /* 🔥 esquinas redondas */
-  background: #c26863;          /* 🔥 color del botón */
+  background: #ab6ad0;          /* 🔥 color del botón */
   color: white;              /* 🔥 color del texto */
 }
 
@@ -569,7 +569,7 @@ html, body {
 .boton-mapa {
   display: inline-block;
   padding: 12px 24px;
-  background: #73101b;
+  background: #ae9b5f;
   color: white;
   text-decoration: none;
   border-radius: 30px;
@@ -599,7 +599,7 @@ html, body {
   text-align: center;
   box-sizing: border-box;
 
-    background-image: url(../img/tiempo1\ copia.webp);
+    background-image: url(../img/tiempo2\ copia.webp);
   background-size: 100% 100%;   /* 🔥 ESTIRA aunque se deforme */
   background-position: center;
   background-repeat: no-repeat;
@@ -654,7 +654,7 @@ html, body {
 /* Estado normal */
 .rsvp-form button {
   transition: background 0.8s ease, transform 0.2s ease;
-  background: #73101b;
+  background: #ab6ad0;
 }
 
 
@@ -860,6 +860,51 @@ html, body {
   background-color: transparent;
   color: #c4a03e;
 }
+
+/* ======================= */
+/* BOTÓN FLOTANTE AUTO-SCROLL */
+/* ======================= */
+#btn-autoscroll {
+  position: fixed;
+  bottom: 24px;
+  right: 20px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #c4a03e; /* Dorado a juego con tu barra de música */
+  color: #ffffff;
+  border: none;
+
+  cursor: pointer;
+  z-index: 9000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+#btn-autoscroll.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+#btn-autoscroll:active {
+  transform: scale(0.92);
+}
+
+#btn-autoscroll svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 </style>
 </head>
 
@@ -884,11 +929,18 @@ html, body {
 <!-- HERO -->
 <!-- ======================= -->
 <div class="hero">
-  <img style="width: 100%; height: auto; display: block;" src="../img/p.webp" alt="Fondo">
+  
+  <img style="width: 100%; height: auto; display: block;" src="../img/portada.webp" alt="Fondo">
 
 <video style="width: 100%; height: auto; display: block;" autoplay muted loop playsinline>
-  <source src="../img/p1.mp4" type="video/mp4">
+  <source src="../img/portadav.mp4" type="video/mp4">
 </video>
+
+<button id="btn-autoscroll" onclick="reanudarAutoScroll()" aria-label="Continuar desplazamiento">
+  <svg viewBox="0 0 24 24">
+    <polyline points="6 9 12 15 18 9"></polyline>
+  </svg>
+</button>
 
 </div>
 
@@ -928,12 +980,12 @@ html, body {
 </div>
 
 <div class="imagen-abajo">
-  <img src="../img/fechabienbien.webp" alt="Imagen inferior">
+  <img src="../img/fecha.webp" alt="Imagen inferior">
 </div>
 
 
 <div class="imagen-abajo seccion">
-  <img src="../xv/f1.jpg" alt="Imagen inferior">
+  <img src="../xv/1.JPG" alt="Imagen inferior">
 </div>
 <!-- ======================= -->
 <!-- SECCIÓN MÚSICA -->
@@ -951,9 +1003,10 @@ html, body {
 </div>
 
 <div class="controles">
-  <img src="../img/prev.webp" onclick="anterior()" alt="Prev">
-  <img src="../img/play.webp" id="playBtn" onclick="playPause()" alt="Play">
+  <!--
   <img src="../img/next.webp" onclick="siguiente()" alt="Next">
+  <img src="../img/prev.webp" onclick="anterior()" alt="Prev">-->
+  <img src="../img/play.webp" id="playBtn" onclick="playPause()" alt="Play">
 </div>
 
     <audio id="audio"></audio>
@@ -963,19 +1016,19 @@ html, body {
 </div>
 
 <div class="imagen-abajo">
-  <img src="../img/padrinosb.webp" alt="Imagen inferior">
+  <img src="../img/padrinosbien.webp" alt="Imagen inferior">
 </div>
-<!--
+
 <div class="imagen-abajo">
-  <img src="../img/ceremonia copia 2.webp" alt="Imagen inferior">
+  <img src="../img/ceremonia2.webp" alt="Imagen inferior">
 </div>
 
 <div class="mapa-contenedor mapa-alt">
 
   <div class="info-evento">
-    <h2>Parroquia Señor de la Misericordia</h2>
-    <p>⏰ 7:00 PM</p>
-    <p>📍 M. Bobadilla #17, Primero Hermosillo, 83116 Hermosillo, Son.</p>
+    <h2>Iglesia del Sagrado Corazón de Jesús</h2>
+    <p>⏰ 6:00 PM</p>
+    <p>📍 Felicitas Zermeño, Centro, 83000 Hermosillo, Son.</p>
   </div>
 
   <div class="mapa">
@@ -984,12 +1037,12 @@ html, body {
 </div>
  </div>
 
-  <a class="boton-mapa" href="https://maps.app.goo.gl/F5Nc7BqdXUoSKC7n8" target="_blank">
+  <a class="boton-mapa" href="https://maps.app.goo.gl/LgnWHWm83Ha2Xa9i9" target="_blank">
     📍 Ver en Google Maps
   </a>
 
 </div>
--->
+
 <!--<div class="mapa-contenedor">
 
   <div class="info-evento">
@@ -1009,15 +1062,15 @@ html, body {
 </div>-->
 
 <div class="imagen-abajo">
-  <img src="../img/fiesta copiajpg copia.webp" alt="Imagen inferior">
+  <img src="../img/fiesta2.webp" alt="Imagen inferior">
 </div>
 
 <div class="mapa-contenedor">
 
   <div class="info-evento">
-    <h2>Eventos La Cumbre</h2>
-    <p>⏰ 8:00 PM</p>
-    <p>📍 Av. Sufragio Efectivo 40, Centro, 83000 Hermosillo, Son.</p>
+    <h2>Campestre Monsal</h2>
+    <p>⏰ 9:00 PM</p>
+    <p>📍 Carr. 26 Km 2.8, San JOSE DE LAS MINITAS, 83285 Hermosillo, Son.</p>
   </div>
 
   <div class="mapa">
@@ -1026,18 +1079,18 @@ html, body {
 </div>
  </div>
 
-  <a class="boton-mapa" href="https://maps.app.goo.gl/D56wq9rKnpjTErDJ8" target="_blank">
+  <a class="boton-mapa" href="https://maps.app.goo.gl/NYkwDzkj2NVk8F3Q8" target="_blank">
     📍 Ver en Google Maps
   </a>
 
 </div>
 
 <div class="imagen-abajo seccion">
-  <img src="../xv/f2.jpg" alt="Imagen inferior">
+  <img src="../xv/2.JPG" alt="Imagen inferior">
 </div>
 
 <div class="imagen-abajo seccion">
-  <img src="../xv/f3.jpg" alt="Imagen inferior">
+  <img src="../xv/3.JPG" alt="Imagen inferior">
 </div>
 
 <!--<div class="mapa-contenedor mapa-alt">
@@ -1067,7 +1120,7 @@ html, body {
 </div>
 -->
 <div class="imagen-abajo">
-  <img src="../img/itinerarioo copia.webp" alt="Imagen inferior">
+  <img src="../img/itinerarioelmejor.webp" alt="Imagen inferior">
 </div>
 
 <!-- ======================= -->
@@ -1091,37 +1144,37 @@ html, body {
 
   <input 
     type="text" 
-    name="entry.1105608513" 
+    name="entry.909380634" 
     placeholder="Nombre completo 1" 
     required
   >
 
- <input 
+<input 
     type="text" 
-    name="entry.810908454" 
+    name="entry.1334336573" 
     placeholder="Nombre completo 2" 
   >
 
-  <!--<input
+ <!--  <input
     type="text" 
-    name="entry.290530599" 
+    name="entry.924139779" 
     placeholder="Nombre completo 3" 
   >
 
   <input 
     type="text" 
-    name="entry.1650184721" 
+    name="entry.474160811" 
     placeholder="Nombre completo 4" 
   >
     <input 
     type="text" 
-    name="entry.1185234848" 
+    name="entry.83024030" 
     placeholder="Nombre completo 5"
   > -->
 
     <input 
     type="number" 
-    name="entry.542131430" 
+    name="entry.224778914" 
     placeholder="Número de teléfono (10 dígitos)" 
     required 
   >
@@ -1135,7 +1188,7 @@ html, body {
 <div class="imagen-abajo">
   <img src="../img/Sin título-7 copia.webp" alt="Imagen inferior">
 </div>
-
+<!--
 <div class="imagen-abajo">
   <img src="../img/fotos.webp" alt="Imagen inferior">
 </div>
@@ -1144,14 +1197,19 @@ html, body {
   <a class="botonfotos" href="https://photos.app.goo.gl/66Vjsf42uuFx5xAs8" target="_blank">
     Subir o ver fotos
   </a>
-</div>
-
+</div>-->
+<!--
 <div class="imagen-abajo seccion">
   <img src="../xv/f4.jpg" alt="Imagen inferior">
-</div>
+</div>-->
 
 <div class="imagen-abajo">
   <img src="../img/codigobb.webp" alt="Imagen inferior">
+</div>
+
+
+<div class="imagen-abajo seccion">
+  <img src="../xv/5.JPG" alt="Imagen inferior">
 </div>
 
 <div class="imagen-abajo">
@@ -1169,14 +1227,14 @@ html, body {
 
   <input 
     type="text" 
-    name="entry.1061122471" 
+    name="entry.124627809" 
     placeholder="Nombre" 
     required
   >
 
   <input 
     type="text" 
-    name="entry.1945052743" 
+    name="entry.651768922" 
     placeholder="Mensaje" 
     required
   >
@@ -1188,7 +1246,7 @@ html, body {
 </div>
 
 <div class="imagen-abajo seccion">
-  <img src="../xv/f5.jpg" alt="Imagen inferior">
+  <img src="../xv/4.JPG" alt="Imagen inferior">
 </div>
 
 <div class="imagen-abajo">
@@ -1203,7 +1261,7 @@ html, body {
 <!-- SCRIPT CONTADOR -->
 <!-- ======================= -->
 <script>
-const fechaEvento = new Date("2026-11-28T20:00:00");
+const fechaEvento = new Date("2027-01-15T20:00:00");
 
 function actualizarContador() {
   const ahora = new Date();
@@ -1297,9 +1355,76 @@ document.querySelectorAll(".seccion").forEach(el => observer.observe(el));
 <script>
 document.body.style.overflow = "hidden";
 
+let autoScrollActivo = false;
+let animacionScroll;
+
+function iniciarAutoScroll() {
+  const btnScroll = document.getElementById("btn-autoscroll");
+  if (btnScroll) btnScroll.classList.remove("visible"); // Oculta el botón mientras baja
+
+  autoScrollActivo = true;
+  const velocidad = 1.2;
+
+  function pasoScroll() {
+    if (!autoScrollActivo) return;
+
+    window.scrollBy(0, velocidad);
+
+    // Si llega al final de la invitación, se detiene y no muestra el botón
+    if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 2) {
+      autoScrollActivo = false;
+      return;
+    }
+
+    animacionScroll = requestAnimationFrame(pasoScroll);
+  }
+
+  animacionScroll = requestAnimationFrame(pasoScroll);
+}
+
+function detenerAutoScroll(e) {
+  // Ignorar si el toque fue directamente en el botón de reanudar
+  if (e && e.target && e.target.closest("#btn-autoscroll")) return;
+
+  if (autoScrollActivo) {
+    autoScrollActivo = false;
+    cancelAnimationFrame(animacionScroll);
+
+    // Mostrar el botón circular solo si aún no llegan al final de la página
+    const btnScroll = document.getElementById("btn-autoscroll");
+    const llegoAlFinal = (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10;
+    if (btnScroll && !llegoAlFinal) {
+      btnScroll.classList.add("visible");
+    }
+  }
+}
+
+function reanudarAutoScroll() {
+  iniciarAutoScroll();
+}
+
+window.addEventListener("touchstart", detenerAutoScroll, { passive: true });
+window.addEventListener("wheel", detenerAutoScroll, { passive: true });
+
+// Ocultar el botón si el usuario baja manualmente hasta el fondo
+window.addEventListener("scroll", () => {
+  const btnScroll = document.getElementById("btn-autoscroll");
+  if (!btnScroll) return;
+  if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10) {
+    btnScroll.classList.remove("visible");
+  }
+}, { passive: true });
+
 function abrirInvitacion() {
   const portada = document.getElementById("portada-sobre");
   const contenido = document.getElementById("contenido-invitacion");
+  const audio = document.getElementById("audio");
+
+  if (audio) {
+    audio.play().catch(error => {
+      console.log("El navegador bloqueó la reproducción automática:", error);
+    });
+  }
 
   portada.classList.add("abierto");
 
@@ -1307,15 +1432,17 @@ function abrirInvitacion() {
     portada.classList.add("oculto");
     contenido.style.display = "block";
     document.body.style.overflow = "auto";
+
+    setTimeout(() => {
+      iniciarAutoScroll();
+    }, 1500);
   }, 1000);
 }
 </script>
 
 <script>
 const canciones = [
-  { nombre: "A Stranger - Faye Webster", src: "../music/stra.mp3"},
-    {nombre: "20191009 I Like Her -  Mac DeMarco", src: "../music/ilike.mp3"},
-    {nombre: "Dance With You Tonight - Laufey", src: "../music/dance.mp3"}
+    {nombre: "Ocean - Karol G", src: "../music/k.mp3"}
 ];
 
 let indice = 0;
@@ -1514,8 +1641,8 @@ function copiarCuenta() {
 </script>
 
 <script>
-const URL_ASISTENCIAS = "https://script.google.com/macros/s/AKfycbzAXinJ5-9BR4F_20OVXUQTWRyf_2fXX0g0FTqb8kdAfuZxnJWXH799JmK_6-iIz0zB/exec";
-const URL_MENSAJES = "https://script.google.com/macros/s/AKfycbx_71bHonYnfkFv4jeQzpkskUNKA3QDn62xgslWx5M1wRvzxmThm4a2WR_Ms4ePRy02/exec";
+const URL_ASISTENCIAS = "https://script.google.com/macros/s/AKfycbxVuekAzRJbW8fRP-zcxcooMIxdtsWuWjjw73yDrR37qKVferFc_PYLHX9u6Am33gZT/exec";
+const URL_MENSAJES = "https://script.google.com/macros/s/AKfycbwxHOcQLqOYAb_at8R5fWl26JMk0InHc843qM61o-4-PVwOmtoSgZc1moHqGPfyP7v6/exec";
 
 function configurarFormulario(formId, btnId, scriptUrl, textoOriginal, mensajeExito) {
   const form = document.getElementById(formId);
